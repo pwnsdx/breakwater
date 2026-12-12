@@ -19,7 +19,6 @@ pub const EPOCH_SLOTS: usize = 120;
 pub const MIN_REQUEST_BYTES: usize = 45;
 
 pub(crate) const PREFILL_MS: u64 = 14;
-const MAX_EPOCHS: usize = 1000;
 const CLOSING_SLOTS: usize = 3;
 const MIN_RETURN: usize = 128;
 const MIN_RESERVE: usize = 5;
@@ -34,7 +33,6 @@ pub enum Fault {
     Calibration,
     Latency,
     Clock,
-    Limit,
     Overload,
     Reply,
     Timeout,
@@ -46,7 +44,6 @@ impl fmt::Display for Fault {
             Self::Calibration => "inconsistent return size calibration",
             Self::Latency => "exit delay exceeds the shaping reserve",
             Self::Clock => "invalid shaping clock",
-            Self::Limit => "shaping epoch limit reached",
             Self::Overload => "traffic exceeds the shaping budget",
             Self::Reply => "unexpected cover response",
             Self::Timeout => "cover responses stalled",
@@ -268,9 +265,6 @@ impl Controller {
         }
         let quantum = SLOT_BYTES;
         let initial = self.prefill();
-        if self.slots == initial + MAX_EPOCHS * EPOCH_SLOTS {
-            return self.fail(Fault::Limit);
-        }
         if uplink_bytes > quantum {
             return self.fail(Fault::Overload);
         }
@@ -281,8 +275,10 @@ impl Controller {
             return self.fail(Fault::Clock);
         };
         self.due_ms = next;
-        let left = EPOCH_SLOTS - self.slots.saturating_sub(initial) % EPOCH_SLOTS;
-        self.slots += 1;
+        // Store only the position in the current accounting period. Never
+        // reset the ledger, clock, admission state or outstanding replies.
+        let left = EPOCH_SLOTS - self.slots.saturating_sub(initial);
+        self.slots = if left == 1 { initial } else { self.slots + 1 };
         if quantum - uplink_bytes < MIN_REQUEST_BYTES {
             self.charge(-(quantum as i32))?;
             return Ok(None);

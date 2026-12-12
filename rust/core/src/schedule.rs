@@ -82,7 +82,8 @@ impl Schedule {
                     return None;
                 }
                 self.deferred = false;
-                self.sent += 1;
+                // Only the startup count matters. Stay admitted indefinitely.
+                self.sent = (self.sent + 1).min(ctrl.prefill());
                 self.next = Event::Prepare;
                 if self.sent < ctrl.prefill() {
                     0

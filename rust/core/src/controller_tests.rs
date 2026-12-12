@@ -320,13 +320,47 @@ fn modest_bursts_can_drain_but_persistent_imbalance_faults() {
 }
 
 #[test]
-fn maximum_runtime_is_finite_even_with_a_responsive_peer() {
+fn a_day_on_the_virtual_clock_never_restarts_prefill_or_forgets_debt() {
     let mut ctrl = controller();
-    for _ in 0..PREFILL_SLOTS + 1000 * EPOCH_SLOTS {
+    let mut clock = crate::schedule::Schedule::new();
+    let mut admissions = 0;
+    for _ in 0..PREFILL_SLOTS + 19_000 * EPOCH_SLOTS {
+        let prepare = clock.deadline();
+        assert_eq!(
+            clock.tick(prepare, &ctrl, true),
+            Some(crate::schedule::Event::Prepare)
+        );
+        let target = ctrl.slot(prepare, 0).unwrap().unwrap();
+        let write = clock.deadline();
+        let Some(crate::schedule::Event::Transmit { admit, read }) = clock.tick(write, &ctrl, true)
+        else {
+            panic!()
+        };
+        admissions += usize::from(admit);
+        assert!(admissions == 0 || read);
+        ctrl.observe(write, usize::from(target) - 25, true).unwrap();
+    }
+    assert!(clock.deadline() > 86_400_000);
+    assert_eq!(admissions, 1);
+    assert_eq!(ctrl.slots, PREFILL_SLOTS);
+    assert!(ctrl.pending.is_empty());
+    assert_eq!(ctrl.balance, 0);
+}
+
+#[test]
+fn rollover_preserves_inflight_credit_and_the_original_timeout() {
+    let mut ctrl = controller();
+    for _ in 0..PREFILL_SLOTS + EPOCH_SLOTS - 1 {
         immediate(&mut ctrl);
     }
-    assert_eq!(ctrl.slot(ctrl.next_ms(), 0), Err(Fault::Limit));
-    assert_eq!(ctrl.next_ms(), u64::MAX);
+    let at = ctrl.next_ms();
+    issue(&mut ctrl);
+    ctrl.observe(at, 128, false).unwrap();
+    assert_eq!(ctrl.slots, ctrl.prefill());
+    issue(&mut ctrl);
+    assert_eq!(ctrl.balance, 128);
+    assert_eq!(ctrl.pending.len(), 2);
+    assert_eq!(ctrl.check(at + REPLY_TIMEOUT_MS), Err(Fault::Timeout));
 }
 
 #[test]
