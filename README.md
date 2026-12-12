@@ -4,19 +4,43 @@
 
 [Read the paper](paper/breakwater.pdf) · [LaTeX source](paper/breakwater.tex) · [Data dictionary](data/README.md) · [Results by block](results/blocks.csv) · [All results](results/summary.json)
 
-Can a VPN client make idle time and bursts harder to distinguish while both servers keep running stock OpenVPN? Breakwater studies that question in an isolated Linux lab.
+Can a VPN client hide the difference between silence and a burst of messages while both OpenVPN servers run stock software? Breakwater studies that question in an isolated Linux lab.
 
-The experimental client runs a TCP tunnel through a UDP entry. It paces the inner stream and uses encrypted diagnostic replies to keep data returning during quiet periods. Real traffic displaces part of this cover. The client can deliver some complete records earlier while leaving their bytes queued for the normal socket reads.
+The experimental client paces a TCP tunnel inside a UDP tunnel. During quiet periods it requests encrypted replies. As applications send and receive data, those messages replace part of the cover. The **Economy** schedule keeps the clock running even when applications are idle.
 
-This repository contains **research data, offline analysis and a receiver model**. The client used for collection is proprietary and excluded. Nothing here connects to a VPN or requires credentials.
+**Research release** · Includes the paper, measurements, offline analysis and receiver model. The VPN client used to collect the data is proprietary and excluded. No account or network access is needed for replay.
 
-## What we found
+## Breakwater and Mullvad DAITA
 
-![The Economy classifier identified 24 of 96 windows. Two protected WireGuard references scored 79 and 80. Economy had much higher burst latency.](results/comparison.svg)
+Both designs aim to reduce what a passive observer can learn from encrypted packet sizes, directions and timing on the client’s access link.
 
-The primary classifier tried to distinguish idle, evenly spaced and bursty traffic. Fewer correct labels mean that specific classifier had more difficulty. Mirror and Paired use Mullvad’s public DAITA-capable WireGuard engine with laboratory policies. The live service selects policies privately. **The experiment cannot establish parity with or superiority to production DAITA.**
+| Design choice | Breakwater · Economy | [Mullvad DAITA v2](https://mullvad.net/en/blog/daita-version-2-now-available-on-all-platforms) |
+| --- | --- | --- |
+| Who shapes the traffic? | Client software, using two stock OpenVPN servers | DAITA-capable WireGuard client and relay |
+| How are downloads shaped? | Paced reads influence TCP flow control. Diagnostic replies supply cover. | Both endpoints insert cover under coordinated policies. |
+| Packet sizes | A full write typically yields a 1,016-byte outer IPv4 packet in our lab. TCP can vary the result. | Pads tunnel packets to a common size. |
+| Connection setup | Six probes select a reserve. The 38 ms schedule stays fixed. | The relay assigns a dynamic configuration per connection. |
+| Cost when idle | Sustained cover even during silence | Depends on the assigned policy and traffic |
+| Evidence | Short synthetic sessions in an isolated Linux lab | Deployed service with a private policy distribution |
+| Censorship resistance | Untested. The regular clock may be recognizable. | [Separate from Mullvad’s anti-censorship features](https://mullvad.net/en/help/connecting-to-mullvad-vpn-from-restrictive-locations) |
 
-Economy passed **three of six** planned comparisons. It had fewer correctly classified windows against both references and lower byte cost against Mirror. It lost both latency comparisons. Its pooled byte ratio was lower than Paired’s, but it was cheaper in only five of sixteen matched blocks.
+### What we actually measured
+
+**No live Mullvad sessions were measured.** Mirror and Paired use Mullvad’s public DAITA-capable engine with two lab configurations. Mirror repeats four historical client machines at both ends. Paired rotates 24 client and relay policy pairs derived from a public research artifact. [Configuration details and sources](METHODS.md#public-reference-configurations)
+
+| Held-out metric | Breakwater | DAITA lab · Mirror | DAITA lab · Paired | Stock OpenVPN | WireGuard |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Correct activity labels out of 96 | 24 | 79 | 80 | 96 | 96 |
+| Correct even vs. burst labels out of 64 | 31 | 48 | 57 | 64 | 64 |
+| Outer bytes per payload byte | 18.73 | 32.31 | 19.40 | 1.22 | 1.25 |
+| Estimated outer traffic (MB/h) | 228.4 | 394.0 | 236.5 | 14.8 | 15.3 |
+| Burst delivery p95, both directions (ms) | 281.5 | 36.3 | 36.1 | 35.9 | 36.3 |
+
+![Five-arm study. Breakwater had fewer correctly identified windows and markedly higher burst latency than either protected WireGuard reference.](results/comparison.svg)
+
+Each arm used 16 held-out sessions of 10.8 seconds each. Hourly volumes extrapolate those short measurements. The primary centroid classifier distinguished idle, evenly spaced and bursty traffic. Random guessing averages 32 correct labels out of 96. A below-chance result can reflect a poor classifier.
+
+**Three of six planned comparisons passed.** The classifier identified fewer Breakwater windows against both references. Breakwater used fewer bytes than Mirror in all 16 blocks, but beat Paired on cost in only five despite the lower pooled ratio. Both references delivered bursts faster in every block. The experiment cannot establish superiority to production DAITA.
 
 ### A later experiment reduced download delay
 
@@ -30,6 +54,12 @@ The five-arm comparison predates read-ahead. A separate follow-up enabled read-a
 | Timing classifier accuracy | 30.6% | 37.0% |
 
 **One of 96 sessions failed** on the longer path with read-ahead off. The follow-up is descriptive. Across the 35 complete test pairs, the timing classifier rose from 29.0% to 38.1%. We cannot rule out additional timing leakage. The study used scheduled synthetic messages with known window boundaries. It did not measure browsing privacy.
+
+### Who might benefit?
+
+The design is most relevant to research on short, low-volume messaging where the *timing of an exchange* could be sensitive. The final build averaged approximately 233 MB/h even in idle windows. Its inner stream ceiling is 192 kbit/s per direction before overhead. The measured delays and sustained cover make it a poor fit for calls, games, streaming, large transfers or metered connections.
+
+We have no evidence that Breakwater conceals VPN use, resists blocking in mainland China or protects a person against an observer watching both ends of a connection. It is experimental and unsuitable as a sole safeguard for high-risk communication.
 
 ## Reproduce the analysis
 
