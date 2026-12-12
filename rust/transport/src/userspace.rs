@@ -5,6 +5,8 @@
 use crate::ingress::{Ingress, LOOKAHEAD};
 #[path = "tcp.rs"]
 mod tcp;
+#[path = "window.rs"]
+mod window;
 
 #[cfg(feature = "test-peer")]
 pub mod test_peer {
@@ -15,7 +17,7 @@ pub mod test_peer {
 use breakwater_core::{
     controller::{Controller, Fault as ControllerFault, PROBES, SLOT_BYTES},
     schedule::{Event, Schedule},
-    slots::{FRAMING, fit, ipv4, receipt, request},
+    slots::{FRAMING, fit, ipv4, padding, receipt, request},
 };
 use smoltcp::time::Instant;
 use std::{collections::VecDeque, net::SocketAddrV4, os::fd::RawFd};
@@ -213,6 +215,7 @@ impl Calibration {
             schedule: Schedule::new(),
             stream: VecDeque::with_capacity(STREAM_CAP),
             packets: VecDeque::new(),
+            windows: window::Windows::default(),
             expected: 0,
             grant: false,
             admitted: false,
@@ -227,6 +230,7 @@ struct Shaper {
     schedule: Schedule,
     stream: VecDeque<u8>,
     packets: VecDeque<Vec<u8>>,
+    windows: window::Windows,
     expected: usize,
     grant: bool,
     admitted: bool,
@@ -243,7 +247,9 @@ impl Shaper {
             if self.packets.len() >= MAX_PENDING {
                 return Err(Fault);
             }
-            self.packets.push_back(ip.to_vec());
+            let mut ip = ip.to_vec();
+            self.windows.outbound(&mut ip);
+            self.packets.push_back(ip);
         }
         Ok(())
     }
@@ -260,6 +266,7 @@ impl Shaper {
             )
             .map_err(|_| Fault)?;
         if self.admitted && !cover && ipv4(packet) && app >= 0 {
+            self.windows.inbound(packet);
             if framing == Framing::Raw {
                 return device_write(app, packet);
             }
@@ -282,10 +289,16 @@ impl Shaper {
         let (count, fill) = fit(carry, input).map_err(|_| Fault)?;
         let target = self
             .controller
-            .slot(elapsed, SLOT_BYTES - fill)
-            .map_err(|_| Fault)?
-            .ok_or(Fault)?;
-        send(tun, request(&mut [0; SLOT_BYTES], fill, target))?;
+            .paced_slot(elapsed, SLOT_BYTES - fill)
+            .map_err(|_| Fault)?;
+        let mut buf = [0; SLOT_BYTES];
+        send(
+            tun,
+            match target {
+                Some(size) => request(&mut buf, fill, size),
+                None => padding(&mut buf, fill),
+            },
+        )?;
         self.expected = carry + fill;
         for packet in self.packets.drain(..count) {
             self.expected += packet.len() + FRAMING;

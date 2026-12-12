@@ -17,6 +17,65 @@ fn queued() -> Controller {
     c
 }
 
+// Keep one receipt behind a full-rate download. No other request should
+// enter the FIFO, even across accounting boundaries.
+fn download(slots: usize) -> (Controller, u64) {
+    let mut c = queued();
+    for _ in 0..c.prefill() {
+        let now = c.next_ms();
+        let reply = c.paced_slot(now, 0).unwrap().unwrap() as usize - 25;
+        c.observe(now, reply, true).unwrap();
+    }
+    let first = c.next_ms();
+    assert!(c.paced_slot(first, 0).unwrap().is_some());
+    for n in 1..=slots {
+        let now = c.next_ms();
+        assert_eq!(now, first + n as u64 * SLOT_MS);
+        c.observe(now, SLOT_BYTES, false).unwrap();
+        assert_eq!(c.backpressured(), n >= MAX_PENDING);
+        assert_eq!(c.paced_slot(now, 0), Ok(None));
+        assert_eq!(c.pending.len(), 1);
+        assert_eq!(c.pending.front().unwrap().sent, first);
+    }
+    (c, first)
+}
+
+#[test]
+fn padding_preserves_a_live_receipt_and_does_not_grant_credit_to_its_successor() {
+    let (mut c, _) = download(EPOCH_SLOTS + 1);
+    let now = c.next_ms();
+    let oldest = c.pending.front().unwrap().size;
+    c.observe(now, oldest, true).unwrap();
+    assert!(!c.backpressured());
+    assert_eq!(c.paced_slot(now, 0), Ok(Some(MIN_RETURN as u16 + 25)));
+    assert_eq!(c.check(now + REPLY_TIMEOUT_MS), Err(Fault::Timeout));
+
+    let (mut c, _) = download(EPOCH_SLOTS + 1);
+    let oldest = c.pending.front().unwrap().size;
+    assert_eq!(c.observe(c.next_ms(), oldest - 1, true), Err(Fault::Reply));
+    assert_eq!(c.paced_slot(c.next_ms(), 0), Err(Fault::Reply));
+}
+
+#[test]
+fn padding_never_excuses_silence_or_unbounded_service() {
+    let (mut c, _) = download(EPOCH_SLOTS + 1);
+    let expiry = c.last_ms + REPLY_TIMEOUT_MS;
+    assert_eq!(c.check(expiry - 1), Ok(()));
+    assert_eq!(c.check(expiry), Err(Fault::Timeout));
+
+    let (mut c, first) = download(3 * EPOCH_SLOTS - 1);
+    assert_eq!(c.check(first + 3 * MAX_QUEUED_MS - 1), Ok(()));
+    assert_eq!(c.check(first + 3 * MAX_QUEUED_MS), Err(Fault::Timeout));
+}
+
+#[test]
+fn early_or_overfilled_writes_are_never_padding() {
+    let mut c = queued();
+    assert!(c.paced_slot(0, 0).unwrap().is_some());
+    assert_eq!(c.paced_slot(1, 0), Err(Fault::Clock));
+    assert_eq!(queued().paced_slot(0, SLOT_BYTES), Err(Fault::Overload));
+}
+
 #[test]
 fn service_time_requires_settled_whole_slots_and_never_excuses_a_stall() {
     for (bytes, deadline) in [(0, 900), (911, 900), (912, 938), (1824, 976)] {

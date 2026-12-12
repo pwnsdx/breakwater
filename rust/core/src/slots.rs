@@ -19,12 +19,23 @@ const LOAD: u8 = 3;
 /// Panics if the request cannot fit between [`MIN_REQUEST_BYTES`] and
 /// [`SLOT_BYTES`] inclusive.
 pub fn request(storage: &mut [u8; SLOT_BYTES], wire_len: usize, target: u16) -> &[u8] {
+    let out = control(storage, wire_len, REQUEST);
+    out[17..19].copy_from_slice(&target.to_be_bytes());
+    out
+}
+
+/// Pad a paid slot with an OCC_MTU_LOAD. The peer consumes the load
+/// locally without queuing a reply. Same size range as [`request`].
+pub fn padding(storage: &mut [u8; SLOT_BYTES], wire_len: usize) -> &[u8] {
+    control(storage, wire_len, LOAD)
+}
+
+fn control(storage: &mut [u8; SLOT_BYTES], wire_len: usize, opcode: u8) -> &mut [u8] {
     assert!((MIN_REQUEST_BYTES..=SLOT_BYTES).contains(&wire_len));
     let out = &mut storage[..wire_len - FRAMING];
     out.fill(0);
     out[..16].copy_from_slice(&MAGIC);
-    out[16] = REQUEST;
-    out[17..19].copy_from_slice(&target.to_be_bytes());
+    out[16] = opcode;
     out
 }
 
@@ -112,6 +123,18 @@ mod tests {
         assert!(ipv4(&ip));
         ip[0] = 0x46;
         assert!(!ipv4(&ip));
+    }
+
+    #[test]
+    fn one_way_load_has_the_same_wire_size_without_a_request_target() {
+        let mut scratch = [0xff; SLOT_BYTES];
+        for size in MIN_REQUEST_BYTES..=SLOT_BYTES {
+            let bytes = padding(&mut scratch, size);
+            assert_eq!(bytes.len() + FRAMING, size);
+            assert!(receipt(bytes));
+            assert!(!ipv4(bytes));
+            assert!(bytes[17..].iter().all(|&b| b == 0));
+        }
     }
 
     #[test]

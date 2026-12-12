@@ -1,5 +1,8 @@
 //! Two independent TCP endpoints over an in-memory entry tunnel. No physical
 //! sockets, routing changes, account credentials or network access.
+#[path = "sustained_tests.rs"]
+mod sustained_tests;
+
 use super::*;
 use std::os::{
     fd::AsRawFd,

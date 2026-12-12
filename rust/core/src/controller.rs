@@ -29,7 +29,8 @@ pub const MAX_RESERVE: usize = 11;
 const MAX_PENDING: usize = 24;
 const REPLY_TIMEOUT_MS: u64 = 900;
 const MAX_IMBALANCE_SLOTS: i32 = 16;
-// One accounting period is the absolute limit, even on a busy stream.
+// One accounting period for a request on every write. Paid slots add
+// no pending reply. Bound that extra service by two more periods.
 const MAX_QUEUED_MS: u64 = EPOCH_SLOTS as u64 * SLOT_MS;
 
 #[derive(Debug)]
@@ -39,12 +40,16 @@ struct Pending {
     // Settled wire bytes at issue. A previous burst cannot buy time for
     // later requests, nor can a peek or an unauthenticated TCP read.
     settled: u64,
+    padded: u64,
 }
 
 #[derive(Debug, Default)]
 struct Progress {
     settled: u64,
+    padded: u64,
     last_ms: u64,
+    last_reply_slots: u64,
+    last_ip_ms: Option<u64>,
 }
 
 impl Progress {
@@ -54,9 +59,10 @@ impl Progress {
 
     fn draining(&self, head: &Pending, now_ms: u64) -> bool {
         let age = now_ms - head.sent;
-        age < MAX_QUEUED_MS
+        let paid = (self.padded - head.padded).min(2 * EPOCH_SLOTS as u64);
+        age < MAX_QUEUED_MS + paid * SLOT_MS
             && now_ms - self.last_ms < REPLY_TIMEOUT_MS
-            && age < REPLY_TIMEOUT_MS + self.slots_since(head).min(EPOCH_SLOTS as u64) * SLOT_MS
+            && age < REPLY_TIMEOUT_MS + self.slots_since(head).min(3 * EPOCH_SLOTS as u64) * SLOT_MS
     }
 }
 
@@ -218,10 +224,16 @@ impl Controller {
         }
     }
 
-    /// Hold new application input at the original queue limit. The relay
+    /// Hold new input at the queue limit in replies or served slots. The relay
     /// must keep sending and reading on the same clock while replies drain.
     pub fn backpressured(&self) -> bool {
-        self.progress.is_some() && self.pending.len() >= MAX_PENDING
+        self.progress.as_ref().is_some_and(|p| {
+            self.pending.len() >= MAX_PENDING
+                || self
+                    .pending
+                    .front()
+                    .is_some_and(|head| p.slots_since(head) >= MAX_PENDING as u64)
+        })
     }
 
     /// The first terminal ledger error, if any. Contains no packet data.
@@ -302,12 +314,17 @@ impl Controller {
     pub fn observe(&mut self, now_ms: u64, record_bytes: usize, cover: bool) -> Result<(), Fault> {
         self.check_return(now_ms, record_bytes, cover, std::iter::empty())?;
         if cover {
-            self.pending.pop_front();
+            if let (Some(head), Some(p)) = (self.pending.pop_front(), &mut self.progress) {
+                p.last_reply_slots = p.slots_since(&head);
+            }
             // Already charged when the request was scheduled.
         } else {
             self.charge(record_bytes as i32)?;
         }
         if let Some(progress) = &mut self.progress {
+            if !cover {
+                progress.last_ip_ms = Some(now_ms);
+            }
             progress.settled = progress.settled.saturating_add(record_bytes as u64);
             progress.last_ms = now_ms;
         }
@@ -319,13 +336,33 @@ impl Controller {
     /// even if there is no space for a request. A returned target commits
     /// exactly one request. Early calls leave the schedule unchanged.
     pub fn slot(&mut self, now_ms: u64, uplink_bytes: usize) -> Result<Option<u16>, Fault> {
+        self.schedule(now_ms, uplink_bytes, false)
+    }
+
+    /// Prepare a due userspace slot with space reserved by [`crate::slots::fit`].
+    /// `None` requires one-way [`crate::slots::padding`] of the same wire size.
+    /// An early call is a clock error, never a padding opportunity.
+    pub fn paced_slot(&mut self, now_ms: u64, uplink_bytes: usize) -> Result<Option<u16>, Fault> {
+        self.schedule(now_ms, uplink_bytes, true)
+    }
+
+    fn schedule(
+        &mut self,
+        now_ms: u64,
+        uplink_bytes: usize,
+        paced: bool,
+    ) -> Result<Option<u16>, Fault> {
         self.check(now_ms)?;
         if now_ms < self.due_ms {
-            return Ok(None);
+            return if paced {
+                self.fail(Fault::Clock)
+            } else {
+                Ok(None)
+            };
         }
         let quantum = SLOT_BYTES;
         let initial = self.prefill();
-        if uplink_bytes > quantum {
+        if uplink_bytes > quantum || (paced && quantum - uplink_bytes < MIN_REQUEST_BYTES) {
             return self.fail(Fault::Overload);
         }
         let prefill = self.slots < initial;
@@ -343,6 +380,42 @@ impl Controller {
             self.charge(-(quantum as i32))?;
             return Ok(None);
         }
+
+        // A new head can be young while the previous reply waited behind
+        // a long download. Keep both samples, but only while IP records
+        // are settling. Allow two reads for a spanning record and one
+        // boundary for feedback. Old cover alone never triggers this.
+        let delayed = paced
+            && !prefill
+            && self.progress.as_ref().is_some_and(|p| {
+                let recent = p
+                    .last_reply_slots
+                    .max(self.pending.front().map_or(0, |h| p.slots_since(h)));
+                recent >= MAX_RESERVE as u64
+                    && p.last_ip_ms.is_some_and(|t| now_ms - t <= 3 * SLOT_MS)
+            });
+        // Short or unused grants cannot be replayed. During verified
+        // congestion allow one reserve of return debt, then reduce the
+        // goal instead of generating new replies to fill past gaps.
+        let budget = if delayed {
+            (self.balance + (MAX_RESERVE * quantum) as i32).clamp(0, quantum as i32) as usize
+        } else {
+            quantum
+        };
+        // A mandatory minimum reply per slot would keep adding 128 bytes
+        // to an already full FIFO. Spend a whole surplus slot above the
+        // startup cushion, or drain a measured backlog. Always keep an
+        // outstanding request so that the stall clock stays armed.
+        if paced
+            && !prefill
+            && !self.pending.is_empty()
+            && (self.balance >= (3 * quantum) as i32 || delayed)
+            && let Some(p) = &mut self.progress
+        {
+            p.padded = p.padded.saturating_add(1);
+            self.charge(-(budget as i32))?;
+            return Ok(None);
+        }
         // Grow past the normal bound only as fast as authenticated records
         // actually clear the head of the byte stream. Never forget a request.
         if self.pending.len() >= MAX_PENDING
@@ -356,17 +429,21 @@ impl Controller {
 
         let committed = self.pending.iter().map(|p| p.size).sum::<usize>();
         // After a gap, replacing every full reply with a full request can
-        // keep the input gate closed forever. At a balanced ledger, use
+        // keep the input gate closed forever. Without a surplus, use
         // cover already in flight above the entire startup prefill to meet
         // part of this slot's return goal. Neither grant an extra read nor
         // retire a receipt. The upload is still exactly one full slot.
-        let goal = if self.backpressured() && self.balance == 0 {
+        let goal = if delayed {
+            budget.max(MIN_RETURN)
+        } else if self.backpressured() && self.balance <= 0 {
             let excess = committed.saturating_sub(initial * quantum);
             quantum.saturating_sub(excess).max(MIN_RETURN)
         } else {
             quantum
         };
-        let bytes = if left <= CLOSING_SLOTS {
+        let bytes = if delayed {
+            MIN_RETURN
+        } else if left <= CLOSING_SLOTS {
             // Allocate the still-unpaid target across the remaining slots.
             // Carry infeasible shortfalls or excess into the next epoch.
             let left = left as i32;
@@ -385,6 +462,7 @@ impl Controller {
             sent: now_ms,
             size: bytes,
             settled: self.progress.as_ref().map_or(0, |p| p.settled),
+            padded: self.progress.as_ref().map_or(0, |p| p.padded),
         });
         // Calibration bounds ensure 65..=975. One encrypted reply never
         // exceeds the full outbound quantum, even for a short request.

@@ -27,8 +27,11 @@ The [MIT userspace TCP adapter](rust/transport) runs over an existing IPv4 packe
 | [Buffered delivery](rust/transport/src/tests.rs) | The decoder saw the third queued record two periods earlier on the short-path setting. | Best case with three full records already present |
 | [Queued replies](rust/core/src/queued_tests.rs) | The userspace policy delivered all 44 application records and stayed connected for three periods at 56, 84 and 140 ms round trips. | Synthetic, lossless stream with fixed read and write grants |
 | [Delayed TCP](rust/transport/src/mobile_tests.rs) | Four application exchanges completed at each tested round trip up to 334 ms. At 300 ms they also resumed after a 450 ms return pause. | Two simulated TCP endpoints. The larger receive window may change burst patterns. |
-| [Long sessions](rust/core/src/controller_tests.rs) | 19,000 accounting periods, one admission, existing deadlines preserved | Virtual clock, no device uptime claim |
+| [Sustained downloads](rust/transport/src/sustained_tests.rs) | All 61 small queries completed in each 182.4 s simulation. With one TCP download, the slowest took 760 ms at 35 ms RTT and 1,178 ms at 320 ms RTT. | Synthetic lossless FIFO, virtual clock, no device or privacy inference |
+| [Long sessions](rust/core/src/controller_tests.rs) | 19,000 accounting periods, one admission on the reference path | Virtual clock, no device uptime claim |
 | [Upload pressure](rust/relay/src/relay.rs) | Pause input at 48 queued IP packets and resume when space opens. | The OS can still drop excess traffic |
+
+Under sustained load the userspace adapter can send one-way padding and limit the advertised receive window on eligible TCP flows. The 192 kbit/s ceiling is unchanged. The updated return pattern may affect observability. The classifier results below predate [these changes](rust/README.md#sustained-downloads).
 
 ## Breakwater and Mullvad DAITA
 

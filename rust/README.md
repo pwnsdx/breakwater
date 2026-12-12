@@ -59,27 +59,48 @@ updates. Each read grant still consumes at most 912 bytes. The larger
 window can change packet bursts on the entry link. The published
 classification results predate this change.
 
-Application data and cover replies share one ordered TCP stream. A burst
-can leave a valid reply behind several scheduled reads. The userspace
-adapter enables `Controller::enable_queue_tolerance` before the first slot.
-For each pending reply, every 912 bytes of complete authenticated records
-settled since its request adds 38 ms to the 900 ms deadline. A preview
-alone earns no time. A 900 ms gap in settlement with a reply outstanding
-or a reply age of 4.56 s still ends the session. The Linux reference relay
-keeps its original 900 ms deadline.
+### Sustained downloads
 
-At 24 outstanding requests the adapter finishes any partial record and
-holds new application packets while continuing scheduled cover. After
-a pause, replacing each full reply with a new full request could leave
-the application blocked indefinitely. While input is on hold and the
-return balance is zero, the adapter reduces the next reply goal by at
-most the outstanding cover bytes above the initial prefill. The minimum
-reply remains 128 bytes. Every receipt must still arrive in order. Each
-additional pending request requires another slot of settled bytes since
-the oldest request. The ledger holds at most 120 requests. The adapter
-discards device datagrams above the 1,280-byte MTU locally. Neither case
-grants extra reads or writes. See the [ordered stream regression](core/src/queued_tests.rs)
-for a synthetic burst that exceeded the original deadline.
+Application data and cover replies share an ordered TCP stream. Asking for
+even the minimum 128-byte reply every 38 ms would require another 27 kbit/s
+on a saturated return path. The userspace adapter keeps the 912-byte write
+and the scheduled read grant. After prefill, it can replace an OCC request
+with an equally sized one-way OCC load. A stock OpenVPN peer consumes that
+load locally. No receipt is expected for it.
+
+The controller spends a whole slot of surplus above the startup cushion,
+or drains a measured backlog. To qualify as backlogged, the current or
+last completed request must have waited behind at least 11 slots of settled
+records, with IP data settling in the last three intervals. During that
+drain the return goal can shrink once debt reaches 11 slots. Missed reads
+cannot be made up later. If no request remains, the controller asks for
+at least 128 bytes to keep the reply clock running.
+
+At 24 pending requests or 24 slots of service ahead of the oldest request,
+the adapter holds new application packets. It finishes partial records and
+continues the same schedule. Excess outstanding cover above prefill can
+reduce the next goal after a pause. The ledger holds at most 120 requests.
+Every requested receipt must match in order. Only complete, authenticated
+records settled since issue earn time, 38 ms per 912 bytes beyond the
+initial 900 ms. A preview alone earns nothing. A gap of 900 ms in settlement
+with a reply outstanding still ends the session. The separate 4.56 s age
+limit gains 38 ms for each subsequent one-way slot, up to 13.68 s total.
+The Linux reference relay retains its original 900 ms deadline.
+
+For eligible IPv4 TCP connections, the [adapter](transport/src/window.rs)
+limits the advertised receive window to 16 KiB, about 680 ms of service
+before overhead. It tracks up to 128 handshakes, respects negotiated
+scaling and smaller windows, and updates the TCP checksum. It skips
+fragments, unsupported options and untracked connections. UDP and the
+aggregate of concurrent senders can still overwhelm the queue.
+
+The [sustained tests](transport/src/sustained_tests.rs) exercise a growing
+TCP sender and a separate stream of 2,800 datagrams at 35, 160 and 320 ms
+round trips. Each run mixes in 61 small queries across 40 periods. They
+check the write clock, aggregate read volume and delivery. A short read
+can still reveal a transition back to idle. Neither these synthetic
+workloads nor the [ordered burst test](core/src/queued_tests.rs) establish
+equivalent privacy on the wire.
 
 The [delayed TCP tests](transport/src/mobile_tests.rs) run two smoltcp
 endpoints on a virtual clock. They check four application exchanges at
