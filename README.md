@@ -1,4 +1,4 @@
-# Breakwater
+# ![Breakwater](assets/breakwater.svg)
 
 **Client-side traffic shaping for OpenVPN and IKEv2/IPsec**
 
