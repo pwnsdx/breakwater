@@ -1,0 +1,275 @@
+//! Two independent TCP endpoints over an in-memory entry tunnel. No physical
+//! sockets, routing changes, account credentials or network access.
+use super::*;
+use std::os::{
+    fd::AsRawFd,
+    unix::net::{UnixDatagram, UnixStream},
+};
+use std::time::Duration;
+
+fn datagrams() -> (UnixDatagram, UnixDatagram) {
+    let (a, b) = UnixDatagram::pair().unwrap();
+    b.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
+    (a, b)
+}
+
+fn relay(framing: Framing) -> Relay {
+    Relay::new(
+        "10.0.0.2".parse().unwrap(),
+        "192.0.2.1:443".parse().unwrap(),
+        88,
+        framing,
+    )
+    .unwrap()
+}
+
+fn frame(len: u16) -> Vec<u8> {
+    let mut frame = vec![0; usize::from(len) + 4];
+    frame[..4].copy_from_slice(&AF_INET.to_be_bytes());
+    frame[4] = 0x45;
+    frame[6..8].copy_from_slice(&len.to_be_bytes());
+    frame
+}
+
+#[test]
+fn the_only_tcp_path_is_the_entry_and_the_app_waits() {
+    let (entry, network) = datagrams();
+    let (codec, local) = UnixStream::pair().unwrap();
+    let (app, system) = datagrams();
+    let mut client = relay(Framing::Darwin);
+    let mut peer = client.link.reverse();
+    let mut buf = [0; 2048];
+    let mut step = |at| {
+        client
+            .step(
+                at,
+                Channels {
+                    entry: entry.as_raw_fd(),
+                    codec: codec.as_raw_fd(),
+                    tun: -1,
+                    app: app.as_raw_fd(),
+                },
+            )
+            .map(|()| i32::from(client.admitted()))
+            .unwrap_or(-1)
+    };
+    // App input is never processed during negotiation. An unrelated IP packet
+    // must not elicit a TCP reset or be forwarded to the local codec.
+    system.send(&frame(600)).unwrap();
+    network.send(&frame(32)).unwrap();
+    send(local.as_raw_fd(), b"hello").unwrap();
+    assert_eq!(step(0), 0);
+    let len = network.recv(&mut buf).unwrap();
+    assert!(Framing::Darwin.packet(&buf[..len]).is_some());
+    assert_eq!(&buf[16..24], &[10, 0, 0, 2, 192, 0, 2, 1]);
+    assert_eq!(buf[17 + 20] & 2, 2);
+    peer.accept(Instant::from_millis(1), network.as_raw_fd(), &buf[4..len])
+        .unwrap();
+    assert_eq!(step(2), 0);
+    for _ in 0..2 {
+        let len = network.recv(&mut buf).unwrap();
+        peer.accept(Instant::from_millis(3), network.as_raw_fd(), &buf[4..len])
+            .unwrap();
+    }
+    assert_eq!(peer.read(&mut buf), Ok(5));
+    assert_eq!(&buf[..5], b"hello");
+    peer.write(b"authenticated").unwrap();
+    peer.poll(Instant::from_millis(4), network.as_raw_fd(), None)
+        .unwrap();
+    assert_eq!(step(5), 0);
+    assert_eq!(receive(local.as_raw_fd(), &mut buf), Ok(Some(13)));
+    assert_eq!(&buf[..13], b"authenticated");
+    assert_eq!(receive(app.as_raw_fd(), &mut buf), Ok(Some(604)));
+    assert_eq!(step(1), -1);
+    assert_eq!(step(6), -1);
+}
+
+fn load(size: usize) -> Vec<u8> {
+    let mut reply = request(&mut [0; SLOT_BYTES], size, 128).to_vec();
+    reply[16] = 3;
+    reply
+}
+
+fn calibrate(delay: u64, wrong_size: usize) -> Result<Shaper> {
+    let (tun, engine) = datagrams();
+    let mut calibration = Calibration::default();
+    let mut measured = None;
+    let mut now = 0;
+    for (number, target) in PROBES.into_iter().enumerate() {
+        calibration.probe(now, tun.as_raw_fd())?;
+        let mut request = [0; SLOT_BYTES];
+        assert_eq!(engine.recv(&mut request).unwrap() + FRAMING, SLOT_BYTES);
+        assert_eq!(&request[17..19], &target.to_be_bytes());
+        now += delay;
+        let size = usize::from(target) + if number == 1 { wrong_size } else { 0 };
+        measured = calibration.observe(now, &load(size))?;
+        assert_eq!(measured.is_some(), number + 1 == PROBES.len());
+    }
+    measured.ok_or(Fault)
+}
+
+fn prepared(shape: &mut Shaper, tun: RawFd, engine: &UnixDatagram) -> u64 {
+    let at = shape.schedule.deadline() + shape.start;
+    shape.tick(at, tun, |_| panic!("early write")).unwrap();
+    let mut buf = [0; SLOT_BYTES];
+    let len = engine.recv(&mut buf).unwrap();
+    assert_eq!(buf[16], 2);
+    shape.stream.extend(vec![1; len + FRAMING]);
+    shape.schedule.deadline() + shape.start
+}
+
+#[test]
+fn prefill_admits_once_then_a_long_record_spans_two_slots() {
+    let (tun, engine) = datagrams();
+    let (app, system) = datagrams();
+    let mut shape = calibrate(30, 0).unwrap();
+    let ip = frame(1280);
+    let mut packet = vec![0; 1500];
+    shape.queue(Framing::Darwin, &ip).unwrap();
+    assert!(shape.packets.is_empty());
+    let mut now = prepared(&mut shape, tun.as_raw_fd(), &engine);
+    for slot in 1..=shape.controller.prefill() {
+        let mut transmitted = 0;
+        shape
+            .tick(now, tun.as_raw_fd(), |slot| {
+                transmitted += slot.len();
+                Ok(())
+            })
+            .unwrap();
+        assert_eq!(transmitted, SLOT_BYTES);
+        assert_eq!(shape.admitted, slot == shape.controller.prefill());
+        let mut reply = vec![0; 4];
+        reply.extend(load(SLOT_BYTES));
+        shape
+            .observe(now, Framing::Darwin, app.as_raw_fd(), &mut reply)
+            .unwrap();
+        assert_eq!(receive(system.as_raw_fd(), &mut packet), Ok(None));
+        if !shape.admitted {
+            // The next prefill preparation coincides with the write.
+            let n = engine.recv(&mut packet).unwrap();
+            shape.stream.extend(vec![1; n + FRAMING]);
+            now = shape.schedule.deadline() + shape.start;
+        }
+    }
+    shape.queue(Framing::Darwin, &ip).unwrap();
+    now = prepared(&mut shape, tun.as_raw_fd(), &engine);
+    let n = engine.recv(&mut packet).unwrap();
+    assert_eq!(&packet[..n], &ip[4..]);
+    shape.stream.extend(vec![2; n + FRAMING]);
+    shape
+        .tick(now, tun.as_raw_fd(), |slot| {
+            assert_eq!(slot.len(), SLOT_BYTES);
+            assert_eq!(slot[0], 1);
+            assert_eq!(slot[SLOT_BYTES - 1], 2);
+            Ok(())
+        })
+        .unwrap();
+    let carry = shape.stream.len();
+    assert!(carry > 0);
+    now = prepared(&mut shape, tun.as_raw_fd(), &engine);
+    shape
+        .tick(now, tun.as_raw_fd(), |slot| {
+            assert_eq!(&slot[..carry], &vec![2; carry]);
+            assert_eq!(&slot[carry..], &vec![1; SLOT_BYTES - carry]);
+            Ok(())
+        })
+        .unwrap();
+    shape
+        .observe(now, Framing::Darwin, app.as_raw_fd(), &mut ip.clone())
+        .unwrap();
+    let n = system.recv(&mut packet).unwrap();
+    assert_eq!(&packet[..n], ip);
+}
+
+#[test]
+fn rejects_bad_calibration_invalid_peers_stalls_and_missed_writes() {
+    for peer in [
+        "0.0.0.0:443",
+        "224.1.1.1:443",
+        "10.0.0.2:443",
+        "192.0.2.1:0",
+    ] {
+        assert!(
+            Relay::new(
+                "10.0.0.2".parse().unwrap(),
+                peer.parse().unwrap(),
+                1,
+                Framing::Raw
+            )
+            .is_err()
+        );
+    }
+    assert!(calibrate(30, 1).is_err());
+    assert!(calibrate(900, 0).is_err());
+    let (tun, engine) = datagrams();
+    for truncated in [true, false] {
+        let mut shape = calibrate(30, 0).unwrap();
+        let now = prepared(&mut shape, tun.as_raw_fd(), &engine);
+        if truncated {
+            shape.stream.pop_back();
+        }
+        assert!(
+            shape
+                .tick(now, tun.as_raw_fd(), |_| {
+                    assert!(!truncated);
+                    Err(Fault)
+                })
+                .is_err()
+        );
+        assert!(!shape.admitted && !shape.grant);
+    }
+    let mut calibration = Calibration::default();
+    calibration.probe(5, tun.as_raw_fd()).unwrap();
+    assert!(calibration.probe(2005, tun.as_raw_fd()).is_err());
+}
+
+#[test]
+fn raw_ipv4_for_both_sides_and_no_acceptance_of_darwin_frames() {
+    let (entry, network) = datagrams();
+    let (codec, _engine) = UnixStream::pair().unwrap();
+    let (app, system) = datagrams();
+    let mut client = relay(Framing::Raw);
+    let mut io = Channels {
+        entry: entry.as_raw_fd(),
+        codec: codec.as_raw_fd(),
+        tun: -1,
+        app: -1,
+    };
+    client.step(0, io).unwrap();
+    let mut buf = [0; 2048];
+    let len = network.recv(&mut buf).unwrap();
+    assert!(ipv4(&buf[..len]));
+    assert_eq!(&buf[12..20], &[10, 0, 0, 2, 192, 0, 2, 1]);
+    assert!(Framing::Darwin.packet(&buf[..len]).is_none());
+    io.app = app.as_raw_fd();
+    client.step(1, io).unwrap();
+    assert!(client.step(2, Channels { app: -1, ..io }).is_err());
+    assert!(client.step(3, io).is_err());
+    let mut shape = calibrate(30, 0).unwrap();
+    shape.admitted = true;
+    let mut packet = frame(410);
+    assert!(device_read(io.app, &mut buf).is_err());
+    app.set_nonblocking(true).unwrap();
+    system.send(&packet[4..]).unwrap();
+    let n = device_read(io.app, &mut buf).unwrap().unwrap();
+    shape.queue(Framing::Raw, &packet).unwrap();
+    assert!(shape.packets.is_empty());
+    shape.queue(Framing::Raw, &buf[..n]).unwrap();
+    assert_eq!(shape.packets[0], packet[4..]);
+    shape
+        .observe(shape.start, Framing::Raw, io.app, &mut packet)
+        .unwrap();
+    let len = system.recv(&mut buf).unwrap();
+    assert_eq!(&buf[..len], &packet[4..]);
+}
+
+#[test]
+fn queue_memory_is_bounded_even_when_the_device_is_faster_than_the_exit() {
+    let mut shape = calibrate(30, 0).unwrap();
+    shape.admitted = true;
+    for _ in 0..MAX_PENDING {
+        shape.queue(Framing::Darwin, &frame(1280)).unwrap();
+    }
+    assert!(shape.queue(Framing::Darwin, &frame(1280)).is_err());
+    assert_eq!(shape.packets.len(), MAX_PENDING);
+}

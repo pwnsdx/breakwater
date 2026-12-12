@@ -1,4 +1,4 @@
-# Breakwater for Linux
+# Breakwater Rust libraries and Linux relay
 
 The Rust relay shapes IPv4 traffic through an established **OpenVPN or
 IKEv2/IPsec entry**. It connects a separate **OpenVPN TCP exit** through that
@@ -19,11 +19,37 @@ each direction before protocol overhead. Historical trials used roughly
 0.19–0.27 GB/hour combined. Actual usage depends on the entry and link.
 Slow links, CPU contention and sustained transfers can end a session.
 
+## Userspace TCP
+
+The [adapter](transport/src/lib.rs) connects to a TCP exit through an existing
+packet tunnel. It runs one smoltcp connection, with no system route to the exit.
+The caller supplies a trusted entry, a private local stream to an exit codec,
+a private socket carrying **authenticated** plaintext and load receipts,
+and a protected device. It must own the policy, endpoints, DNS and capture
+throughout setup and teardown. It must also block bypass traffic including
+IPv6. This crate alone cannot provide a system kill switch.
+
+Drive one `Relay` with elapsed monotonic milliseconds. Attach the exit
+datagram socket after authentication and expose the device only after
+`admitted()`. Discard the generation on any error. The optional `test-peer`
+feature exposes a synthetic remote endpoint only for tests.
+
+```sh
+cd rust
+cargo test --locked -p breakwater-core -p breakwater-transport
+```
+
+The scheduler now rolls the position within each 120-slot period without
+resetting the reply ledger. A virtual-clock test runs 19,000 periods (over
+24 hours) with one admission. This removes the old 1,000-period software
+limit. It says nothing about network uptime, codec rekeying or battery life.
+
 ## Reuse the Rust crates
 
 | Package | Responsibility |
 | --- | --- |
 | [breakwater-core](core/src/lib.rs) | Portable Economy controller, timing, slot packing and authenticated return accounting. Uses the Rust standard library without external dependencies. |
+| [breakwater-transport](transport/src/lib.rs) | Userspace TCP over an existing entry on Unix. Accepts raw IPv4 or Darwin frames. |
 | [breakwater-relay](relay/src/lib.rs) | Linux socket binding, codec launch, TUN handoff, calibration, pacing, buffering and optional arrival preview. |
 | [breakwater-cli](cli/src/main.rs) | The standalone `breakwater` binary. Its [provider adapter](cli/src/options.rs) handles entry names, trust files and the exit profile. |
 

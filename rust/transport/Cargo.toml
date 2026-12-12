@@ -1,0 +1,19 @@
+[package]
+name = "breakwater-transport"
+version = "0.1.0"
+license = "MIT"
+description = "Single-owner userspace TCP over an IPv4 entry tunnel for Breakwater"
+repository = "https://github.com/pwnsdx/breakwater"
+edition = "2024"
+publish = false
+
+[features]
+test-peer = []
+
+[target.'cfg(unix)'.dependencies]
+breakwater-core = { path = "../core" }
+libc = "0.2"
+smoltcp = { version = "0.14.0", default-features = false, features = ["alloc", "medium-ip", "proto-ipv4", "socket-tcp"] }
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
