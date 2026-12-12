@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=24pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref,bookmark}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{ink}{HTML}{102B3C}
+\definecolor{sea}{HTML}{006F68}
+\definecolor{rust}{HTML}{AB492D}
+\definecolor{slate}{HTML}{445F70}
+\definecolor{fog}{HTML}{ECF5F4}
+\definecolor{line}{HTML}{C8D9DF}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={Breakwater -- Testing strongSwan as a client-side traffic shaper},
+ pdfauthor={pwnsdx},pdfsubject={Access-link traffic analysis in an isolated Linux testbed}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{ink}BREAKWATER\hspace{9pt}\textcolor{sea}{/}\hspace{9pt}\textcolor{slate}{IPsec study}}
+\fancyhead[R]{\sffamily\small\color{slate}12 December 2026}
+\fancyfoot[L]{\sffamily\small\href{https://github.com/pwnsdx/breakwater}{github.com/pwnsdx/breakwater}}
+\fancyfoot[R]{\sffamily\small\color{slate}Research supplement\qquad\textcolor{ink}{\textbf{\thepage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .7pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.055}\raggedbottom
+\newcommand{\sectionpage}[3]{\clearpage\pdfbookmark[0]{#2}{s#1}%
+ {\small\sffamily\bfseries\color{sea}#1\hspace{8pt}/\hspace{8pt}#3\par}\vspace{3pt}
+ {\fontsize{23}{26}\selectfont\sffamily\bfseries #2\par}\vspace{3pt}}
+\newcommand{\topic}[1]{\par\vspace{6pt}{\sffamily\large\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par{\small\sffamily\color{slate}#1\par}}
+\newcommand{\callout}[1]{\par\vspace{4pt}\begingroup\setlength{\fboxsep}{10pt}%
+ \colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\color{ink}#1}}\par\endgroup}
+\newcommand{\tblstart}[1]{\par\vspace{2pt}\begingroup\small\sffamily
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\tblend}{\bottomrule\end{tabular*}\par\endgroup}
+\input{../results/ipsec-tables}
+\begin{document}
+\color{ink}
+\pdfbookmark[0]{IPsec and Breakwater}{title}
+{\sffamily\bfseries\color{sea}\small RESEARCH SUPPLEMENT\hspace{8pt}/\hspace{8pt}CLIENT-SIDE TRAFFIC SHAPING\par}
+\vspace{4pt}
+{\sffamily\bfseries\fontsize{28}{32}\selectfont Can strongSwan hide a burst?\par}
+{\sffamily\color{slate}pwnsdx\quad$\cdot$\quad Independent research\quad$\cdot$\quad 12 December 2026\par}
+
+A client can pace what it sends through IPsec. What can an observer still infer from the return traffic? We tested a single IPsec tunnel and a hybrid that carries a paced OpenVPN TCP connection through IPsec. Both use a stock strongSwan gateway.
+\callout{\textbf{Main finding.} With a clock and uniform sizes, the classifier identified \textbf{27 of 90} activity windows from uploads alone. Downloads alone identified \textbf{90 of 90}. With the hybrid, the same download classifier identified \textbf{32 of 90}.}
+
+\topic{Two ways to use IPsec}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small\sffamily]
+\fill[fog,rounded corners=3pt] (0,0) rectangle (161,42);
+\foreach \y/\name/\send/\back in {30/Paced IPsec/Fixed upload opportunities/Ordinary downloads,11/Hybrid/Paced stream and cover requests/TCP flow control and cover replies}{
+ \node[anchor=west,text=ink,font=\small\sffamily\bfseries] at (3,\y) {\name};
+ \draw[->,rust,thick] (36,\y+1)--(125,\y+1);
+ \draw[<-,sea,thick] (36,\y-1)--(125,\y-1);
+ \node[text=rust] at (80.5,\y+4.4) {\send};
+ \node[text=sea] at (80.5,\y-4.4) {\back};
+}
+\node[align=center] at (143,30) {IPsec\\gateway};
+\node[align=center] at (143,11) {Gateway\\and TCP exit};
+\draw[line] (4,20.5)--(157,20.5);
+\end{tikzpicture}
+\note{The observer sits on the client access link. The two hybrid server roles share a network namespace in this experiment. There is no separate geographic hop.}
+
+\topic{How many activity windows did each observer identify?}
+\tblstart{lrrrrr}
+&\multicolumn{3}{c}{\textbf{Centroid by direction}}&\multicolumn{2}{c}{\textbf{Both directions}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Configuration & Upload & Download & Both & Timing & Rank forest\\\midrule
+\directionResults
+\tblend
+\note{Correct labels out of 90 per column and configuration. Each session has two idle, two evenly spaced and two burst windows. Uniform guessing averages 30 correct. A low score may reflect a weak classifier.}
+
+A passive observer can always ignore one direction. For a fixed traffic distribution, the best possible joint accuracy satisfies
+\[
+ A^{*}(U,D)\ \geq\ \max\{A^{*}(U),\,A^{*}(D)\}.
+\]
+The bound follows by allowing a joint classifier to use either input alone. A fitted model can score lower after adding features. The two directional tests expose information a particular joint model may miss.
+
+\sectionpage{02}{What did the clock cost?}{MEASUREMENTS}
+One application message can replace cover every 38\,ms. If several arrive together, the rest wait. The native gateway sends downloads as the workload offers them. In the hybrid, TCP flow control also limits the rate of returning data.
+
+\topic{Traffic volume and burst delivery}
+\tblstart{lrrrrrr}
+&\multicolumn{2}{c}{\textbf{Outer MB/h}}&\multicolumn{2}{c}{\textbf{Upload ms}}&\multicolumn{2}{c}{\textbf{Download ms}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Configuration & All & Idle & Median & p95 & Median & p95\\\midrule
+\latencyResults
+\tblend
+\note{Main study, 15 matched test sessions per configuration, 360 burst datagrams per direction. Delays include local queues, tunnel processing and link transit. Decimal MB/h extrapolate both directions from 10.8\,s sessions, including 3.6\,s of idle windows.}
+
+The paced IPsec client sends a 712-byte IPv4 packet per opportunity under the tested size limit. With no missed slots the nominal upload rate alone is
+\[
+ \frac{712\ \text{bytes}}{0.038\ \text{s}}\ \frac{3600\ \text{s}}{10^6\ \text{bytes/MB}}
+ \ \simeq\ 67.45\ \text{MB/h}.
+\]
+Hybrid delivered bursts sooner at p95 in 8 of 15 pairs. Its pooled p95 was higher. Three sessions disabled read-ahead at startup. Restricting both arms to the other 12 pairs gave 187.2\,ms for hybrid and 219.9\,ms for Economy. This subset was exploratory.
+
+\topic{What explains the hybrid's byte cost?}
+We added a separate control after seeing early cost differences. The inner TCP connection kept its Economy schedule. We tested a padded OpenVPN entry, a stock OpenVPN entry and a strongSwan entry on fresh matched workloads.
+\tblstart{lrrrr}
+&\multicolumn{3}{c}{\textbf{Outer MB/h}}&\textbf{Burst download}\\
+\cmidrule(lr){2-4}
+Configuration & Upload & Download & Total & p95 (ms)\\\midrule
+\controlResults
+\tblend
+\note{Exploratory control, 12 matched blocks. Each configuration ran in every block. The comparison uses all complete blocks and has no classifier training split.}
+
+\callout{\textbf{Which comparison matters?} Hybrid used fewer bytes than the padded entry in all 12 blocks, but more than the plain entry in all 12. The bandwidth saving depends on the baseline. The control did not measure privacy.}
+
+\sectionpage{03}{Design and limits of the evidence}{METHODS}
+\topic{What ran on each endpoint?}
+We built strongSwan 6.2.0 from its published source. The gateway used the unmodified daemon with Linux kernel ESP. The client used userspace ESP (libipsec). Both negotiated IKEv2 with an ephemeral pre-shared key, AES-256-GCM and UDP encapsulation. A separate client build added traffic flow confidentiality (TFC) bytes before ESP alignment padding, restricted to this experiment's IPv4 pair and sizes.
+
+\textbf{Stock} forwarded the application normally. \textbf{Padded} expanded each eligible outgoing inner packet to 648 bytes. \textbf{Paced} added an application queue. Empty opportunities produced ESP dummies with Next Header 59. All three used the same gateway. The synthetic uploads have at most 620 payload bytes plus 28 bytes of inner IP and UDP headers.
+
+\textbf{Hybrid} used stock client ESP to carry the inner OpenVPN TCP connection. \textbf{Economy} carried it through a padded OpenVPN UDP entry. Both used the same client-side read grants, cover requests and startup rule for buffered read-ahead. The main experiment kept the server software unchanged.
+
+\topic{Collection and analysis}
+The primary study verified 11,424 datagrams in 119 of 120 attempts. An Economy send failed with a network-unreachable error. We retained the failure and omitted block 13 from the main comparisons. All 36 control sessions completed and delivered 3,456 datagrams. The isolated link added 16\,ms in each direction with 2\,ms jitter. Up to four containers ran concurrently. Each block randomized submission order. Each session permuted six 1.8\,s intervals. Each active interval sent 24 alternating datagrams, either evenly spaced or in three clusters of eight. Each download was scheduled independently of upload completion. Requests that trigger further downloads could behave differently.
+
+The main study trained separate models per configuration on blocks 0--7. Blocks 8--23 supplied test windows. Observers received signed IPv4 lengths and times with known boundaries. The timing centroid adds 38\,ms counts and volumes. The rank forest can compare windows from one session. We report nearest-rank percentiles. Shared sessions make windows dependent. No significance or equivalence threshold was set.
+
+\topic{How the gateway accounted for cover}
+Each of the 24 paced sessions recorded a Linux \texttt{XfrmInStateProtoError} count equal to its dummy sends, 5,980 in total including warm-up. The other IPsec arms recorded zero. The counter belongs to the whole gateway network namespace. A matching count is consistent with the Linux dummy discard path. It cannot diagnose individual authentication failures. Operators may need to distinguish these events in their monitoring.
+
+\topic{Scope}
+These traces measure scheduled messages on one short link. They give no evidence of resistance to website fingerprinting, censorship or an observer at both ends. The CPU and battery cost of userspace ESP on mobile devices remains unknown.
+\vfill
+\note{\textbf{Sources and replay}\quad
+\href{https://www.rfc-editor.org/rfc/rfc4303}{RFC 4303, ESP and TFC} \quad
+\href{https://www.rfc-editor.org/rfc/rfc7296\#section-1.3.1}{RFC 7296, peer support} \quad
+\href{https://github.com/strongswan/strongswan/tree/6.2.0}{strongSwan 6.2.0}\\
+\href{https://github.com/pwnsdx/breakwater/blob/main/research/ipsec.md}{Measurements, methods and kernel references}
+\quad Run \texttt{make verify} to replay the public traces.}
+\end{document}

@@ -1,0 +1,513 @@
+{
+  "attempted": 36,
+  "completed": {
+    "economy": 12,
+    "hybrid": 12,
+    "plain": 12
+  },
+  "exploratory_diagnostics": {
+    "economy": {
+      "gateway": null,
+      "proto_error_mismatch_blocks": [],
+      "read_ahead_disabled": [],
+      "session_dummy_sends": 0,
+      "sessions": 12
+    },
+    "hybrid": {
+      "gateway": {
+        "in": 7329,
+        "out": 4872,
+        "proto_errors": 0
+      },
+      "proto_error_mismatch_blocks": [],
+      "read_ahead_disabled": [],
+      "session_dummy_sends": 0,
+      "sessions": 12
+    },
+    "plain": {
+      "gateway": null,
+      "proto_error_mismatch_blocks": [],
+      "read_ahead_disabled": [],
+      "session_dummy_sends": 0,
+      "sessions": 12
+    }
+  },
+  "failures": [],
+  "matched": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "measurements": {
+    "economy": {
+      "by_block": {
+        "down_burst_p95_ms": [
+          170.063,
+          174.924,
+          193.472,
+          172.03,
+          186.639,
+          174.885,
+          196.513,
+          189.197,
+          186.811,
+          162.328,
+          163.941,
+          178.969
+        ],
+        "outer_bytes": [
+          806394,
+          808807,
+          808097,
+          808232,
+          812704,
+          805909,
+          813425,
+          809934,
+          815632,
+          811340,
+          807594,
+          808600
+        ],
+        "up_burst_p95_ms": [
+          109.175,
+          122.366,
+          131.645,
+          95.71,
+          99.267,
+          135.12,
+          98.874,
+          120.049,
+          120.136,
+          102.51,
+          113.362,
+          117.199
+        ]
+      },
+      "delivered": 1152,
+      "latency_ms": {
+        "both_all": {
+          "median": 90.9725,
+          "n": 1152,
+          "p95": 174.924
+        },
+        "both_burst": {
+          "median": 94.5235,
+          "n": 576,
+          "p95": 168.031
+        },
+        "both_even": {
+          "median": 72.4705,
+          "n": 576,
+          "p95": 178.335
+        },
+        "down_all": {
+          "median": 129.6815,
+          "n": 576,
+          "p95": 187.232
+        },
+        "down_burst": {
+          "median": 124.0695,
+          "n": 288,
+          "p95": 184.43
+        },
+        "down_even": {
+          "median": 133.8655,
+          "n": 288,
+          "p95": 188.278
+        },
+        "up_all": {
+          "median": 59.9185,
+          "n": 576,
+          "p95": 106.626
+        },
+        "up_burst": {
+          "median": 72.203,
+          "n": 288,
+          "p95": 116.981
+        },
+        "up_even": {
+          "median": 52.1425,
+          "n": 288,
+          "p95": 70.002
+        }
+      },
+      "mb_hour": 269.9074444444,
+      "mb_hour_by_label": {
+        "burst": 269.7044166667,
+        "even": 271.0505,
+        "idle": 268.9674166667
+      },
+      "outer_bytes": 9716668,
+      "payload_bytes": 439676,
+      "ratio": 22.0996097126,
+      "session_dummy_sends": 0,
+      "sessions": 12,
+      "traffic": {
+        "down": {
+          "bytes": 3282524,
+          "distinct_sizes": 42,
+          "max_bytes": 1108,
+          "mb_hour": 91.1812222222,
+          "min_bytes": 100,
+          "modal_bytes": 1016,
+          "modal_packets": 3106,
+          "packets": 4106,
+          "packets_per_second": 31.6820987654
+        },
+        "up": {
+          "bytes": 6434144,
+          "distinct_sizes": 2,
+          "max_bytes": 1172,
+          "mb_hour": 178.7262222222,
+          "min_bytes": 1016,
+          "modal_bytes": 1016,
+          "modal_packets": 6229,
+          "packets": 6319,
+          "packets_per_second": 48.7577160494
+        }
+      }
+    },
+    "hybrid": {
+      "by_block": {
+        "down_burst_p95_ms": [
+          189.42,
+          229.07,
+          159.418,
+          182.745,
+          160.937,
+          172.013,
+          181.366,
+          175.247,
+          182.507,
+          178.028,
+          173.165,
+          179.243
+        ],
+        "outer_bytes": [
+          567932,
+          569392,
+          571480,
+          569540,
+          566920,
+          572392,
+          569772,
+          570220,
+          572508,
+          569872,
+          571480,
+          569656
+        ],
+        "up_burst_p95_ms": [
+          125.533,
+          126.918,
+          126.094,
+          104.949,
+          115.814,
+          116.292,
+          87.489,
+          116.543,
+          124.147,
+          92.768,
+          118.79,
+          119.221
+        ]
+      },
+      "delivered": 1152,
+      "latency_ms": {
+        "both_all": {
+          "median": 89.5545,
+          "n": 1152,
+          "p95": 173.288
+        },
+        "both_burst": {
+          "median": 95.1565,
+          "n": 576,
+          "p95": 168.172
+        },
+        "both_even": {
+          "median": 74.244,
+          "n": 576,
+          "p95": 175.777
+        },
+        "down_all": {
+          "median": 130.0645,
+          "n": 576,
+          "p95": 183.923
+        },
+        "down_burst": {
+          "median": 124.2835,
+          "n": 288,
+          "p95": 181.946
+        },
+        "down_even": {
+          "median": 135.0065,
+          "n": 288,
+          "p95": 185.667
+        },
+        "up_all": {
+          "median": 60.0905,
+          "n": 576,
+          "p95": 110.128
+        },
+        "up_burst": {
+          "median": 72.7595,
+          "n": 288,
+          "p95": 123.41
+        },
+        "up_even": {
+          "median": 52.0985,
+          "n": 288,
+          "p95": 71.508
+        }
+      },
+      "mb_hour": 190.0323333333,
+      "mb_hour_by_label": {
+        "burst": 190.4906666667,
+        "even": 189.9793333333,
+        "idle": 189.627
+      },
+      "outer_bytes": 6841164,
+      "payload_bytes": 439676,
+      "ratio": 15.5595574923,
+      "session_dummy_sends": 0,
+      "sessions": 12,
+      "traffic": {
+        "down": {
+          "bytes": 3290940,
+          "distinct_sizes": 6,
+          "max_bytes": 1028,
+          "mb_hour": 91.415,
+          "min_bytes": 116,
+          "modal_bytes": 1028,
+          "modal_packets": 3097,
+          "packets": 3992,
+          "packets_per_second": 30.8024691358
+        },
+        "up": {
+          "bytes": 3550224,
+          "distinct_sizes": 3,
+          "max_bytes": 1028,
+          "mb_hour": 98.6173333333,
+          "min_bytes": 116,
+          "modal_bytes": 116,
+          "modal_packets": 3123,
+          "packets": 6225,
+          "packets_per_second": 48.0324074074
+        }
+      }
+    },
+    "plain": {
+      "by_block": {
+        "down_burst_p95_ms": [
+          176.737,
+          189.046,
+          192.311,
+          187.156,
+          191.878,
+          203.545,
+          178.078,
+          169.04,
+          190.926,
+          166.328,
+          172.221,
+          153.52
+        ],
+        "outer_bytes": [
+          557360,
+          559704,
+          565096,
+          561944,
+          560024,
+          567277,
+          556736,
+          560304,
+          559600,
+          562776,
+          560536,
+          564000
+        ],
+        "up_burst_p95_ms": [
+          111.03,
+          123.644,
+          117.96,
+          96.229,
+          110.14,
+          114.756,
+          96.615,
+          99.945,
+          133.154,
+          99.182,
+          114.875,
+          111.354
+        ]
+      },
+      "delivered": 1152,
+      "latency_ms": {
+        "both_all": {
+          "median": 94.348,
+          "n": 1152,
+          "p95": 179.809
+        },
+        "both_burst": {
+          "median": 96.668,
+          "n": 576,
+          "p95": 178.078
+        },
+        "both_even": {
+          "median": 73.856,
+          "n": 576,
+          "p95": 181.385
+        },
+        "down_all": {
+          "median": 132.6085,
+          "n": 576,
+          "p95": 190.804
+        },
+        "down_burst": {
+          "median": 129.936,
+          "n": 288,
+          "p95": 190.334
+        },
+        "down_even": {
+          "median": 135.198,
+          "n": 288,
+          "p95": 190.872
+        },
+        "up_all": {
+          "median": 58.8415,
+          "n": 576,
+          "p95": 105.342
+        },
+        "up_burst": {
+          "median": 72.301,
+          "n": 288,
+          "p95": 114.875
+        },
+        "up_even": {
+          "median": 51.138,
+          "n": 288,
+          "p95": 69.725
+        }
+      },
+      "mb_hour": 187.09325,
+      "mb_hour_by_label": {
+        "burst": 186.8418333333,
+        "even": 187.7773333333,
+        "idle": 186.6605833333
+      },
+      "outer_bytes": 6735357,
+      "payload_bytes": 439676,
+      "ratio": 15.3189098336,
+      "session_dummy_sends": 0,
+      "sessions": 12,
+      "traffic": {
+        "down": {
+          "bytes": 3258237,
+          "distinct_sizes": 6,
+          "max_bytes": 1016,
+          "mb_hour": 90.5065833333,
+          "min_bytes": 100,
+          "modal_bytes": 1016,
+          "modal_packets": 2841,
+          "packets": 4130,
+          "packets_per_second": 31.8672839506
+        },
+        "up": {
+          "bytes": 3477120,
+          "distinct_sizes": 5,
+          "max_bytes": 1016,
+          "mb_hour": 96.5866666667,
+          "min_bytes": 100,
+          "modal_bytes": 1016,
+          "modal_packets": 3102,
+          "packets": 6228,
+          "packets_per_second": 48.0555555556
+        }
+      }
+    }
+  },
+  "paired": {
+    "hybrid_vs_economy": {
+      "outer_bytes": {
+        "losses": 0,
+        "median_reduction": 239179.5,
+        "reductions": [
+          238462,
+          239415,
+          236617,
+          238692,
+          245784,
+          233517,
+          243653,
+          239714,
+          243124,
+          241468,
+          236114,
+          238944
+        ],
+        "ties": 0,
+        "wins": 12
+      }
+    },
+    "hybrid_vs_plain": {
+      "outer_bytes": {
+        "losses": 12,
+        "median_reduction": -8642.0,
+        "reductions": [
+          -10572,
+          -9688,
+          -6384,
+          -7596,
+          -6896,
+          -5115,
+          -13036,
+          -9916,
+          -12908,
+          -7096,
+          -10944,
+          -5656
+        ],
+        "ties": 0,
+        "wins": 0
+      }
+    },
+    "plain_vs_economy": {
+      "outer_bytes": {
+        "losses": 0,
+        "median_reduction": 248799.0,
+        "reductions": [
+          249034,
+          249103,
+          243001,
+          246288,
+          252680,
+          238632,
+          256689,
+          249630,
+          256032,
+          248564,
+          247058,
+          244600
+        ],
+        "ties": 0,
+        "wins": 12
+      }
+    }
+  },
+  "verified_by_arm": {
+    "economy": 1152,
+    "hybrid": 1152,
+    "plain": 1152
+  },
+  "verified_datagrams": 3456
+}

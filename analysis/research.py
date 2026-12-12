@@ -1,4 +1,4 @@
-"""Reproduce the seven follow-up investigations separately from the original paper."""
+"""Reproduce the follow-up studies separately from the original paper."""
 
 import argparse
 import json
@@ -9,6 +9,9 @@ from . import (
     arrival_chart,
     envelopes,
     interactive,
+    ipsec,
+    ipsec_control,
+    ipsec_report,
     observers,
     overlap,
     receiver_study,
@@ -60,6 +63,12 @@ def main():
     folder = ROOT / "results"
     values = results()
     trials = normalized(arrival.run())
+    rows = ipsec.load()
+    main_ipsec = normalized(ipsec.cohort(rows))
+    cost_control = normalized(ipsec_control.run())
+    if not main_ipsec["classifiers_fit"] or not cost_control["matched"]:
+        raise SystemExit("Insufficient matched measurements for the IPsec supplement")
+    sample = main_ipsec["held_out"][0]
 
     def encode(data):
         return (
@@ -71,6 +80,10 @@ def main():
         "interactive.svg": draw(interactive.load()).encode(),
         "arrival.json": encode(trials),
         "arrival.svg": arrival_chart.draw(trials).encode(),
+        "ipsec.json": encode(main_ipsec),
+        "ipsec-control.json": encode(cost_control),
+        "ipsec.svg": ipsec_report.draw(rows, sample).encode(),
+        "ipsec-tables.tex": ipsec_report.tables(main_ipsec, cost_control).encode(),
     }
     for name, content in artifacts.items():
         path = folder / name
@@ -84,6 +97,10 @@ def main():
         if options.check
         else "Wrote " + ", ".join(artifacts)
     )
+    for group, r in (("primary", main_ipsec), ("cost control", cost_control)):
+        print(
+            f"IPsec {group} sessions completed {sum(r['completed'].values())}/{r['attempted']}."
+        )
     for group, r in trials.items():
         print(
             f"Arrival {group} sessions completed {sum(r['completed'].values())}/{r['attempted']}."

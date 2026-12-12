@@ -4,6 +4,12 @@
 
 These exploratory studies follow the original paper. They use four kinds of evidence. A new measurement runs real tunnel software on an isolated link. A reanalysis asks a new question of existing traces. A simulation estimates what could happen under explicit assumptions. A mathematical bound applies only to its stated model.
 
+## StrongSwan and the return path
+
+[Study and packet traces](ipsec.md) · [Supplement](../paper/ipsec.pdf) · [Five configurations](../results/ipsec.json) · [Entry cost control](../results/ipsec-control.json)
+
+The next experiment changed the entry transport. All 4,249 paced IPsec uploads in the matched test set had the same length. The observer still identified 90/90 windows from downloads alone. Carrying the TCP exit through IPsec reduced this to 32/90. See the [startup and latency caveats](ipsec.md#what-did-the-protection-cost) before comparing throughput or delay.
+
 ## Findings and next steps
 
 | Area | Evidence | Candidate and decision |

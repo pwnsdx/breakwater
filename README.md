@@ -2,7 +2,7 @@
 
 **Client-side traffic shaping for OpenVPN**
 
-[Read the paper](paper/breakwater.pdf) · [LaTeX source](paper/breakwater.tex) · [Data dictionary](data/README.md) · [Results by block](results/blocks.csv) · [Follow-up research](research/README.md)
+[Read the paper](paper/breakwater.pdf) · [LaTeX source](paper/breakwater.tex) · [Data dictionary](data/README.md) · [Results by block](results/blocks.csv) · [Follow-up research](research/README.md) · [IPsec supplement](paper/ipsec.pdf)
 
 Can a VPN client hide the difference between silence and a burst of messages while both OpenVPN servers run stock software? Breakwater studies that question in an isolated Linux lab.
 
@@ -96,6 +96,24 @@ The next experiment compared ordinary read-ahead with an extra preview between s
 
 The largest interactive gains came from a pair where only one build enabled read-ahead at startup. Across the 19 pairs where both enabled it, median savings were within half a millisecond of zero. **Ordinary read-ahead remains the default.**
 
+## Can strongSwan carry Breakwater?
+
+[Read the experiment](research/ipsec.md) · [Research supplement](paper/ipsec.pdf) · [LaTeX source](paper/ipsec.tex) · [Data and results](results/ipsec.json)
+
+**Yes, as the entry to a paced TCP tunnel.** In a separate five-arm lab experiment, pacing IPsec uploads alone left the activity pattern visible in downloads. The passive observer distinguished every test window from those downloads. A hybrid that retained the OpenVPN TCP exit substantially reduced classification accuracy on this workload.
+
+![Block 8. Native pacing fills the upload timeline during idle, even and burst windows. Downloads still reveal the workload. Both nested configurations send in both directions while idle.](results/ipsec.svg)
+
+| Configuration | Upload labels / 90 | Download labels / 90 | MB/h | Burst download p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Stock IPsec | 90 | 90 | 15.2 | 21.5 ms |
+| Padded IPsec | 90 | 90 | 19.0 | 21.0 ms |
+| Paced IPsec | 27 | 90 | 74.8 | 22.2 ms |
+| Hybrid | 34 | 32 | 189.9 | 309.8 ms |
+| Padded-entry Economy | 28 | 28 | 267.3 | 219.8 ms |
+
+The two label columns use separately trained centroid classifiers. Uniform guessing averages 30 correct. One Economy session failed, leaving 15 complete test blocks out of 16. The main comparison changes both the entry protocol and the padding policy. In a [separate cost control](research/ipsec.md#does-the-choice-of-baseline-explain-the-bandwidth-difference), the hybrid used fewer bytes than the padded entry and more than a plain OpenVPN entry in every one of 12 blocks.
+
 ## Reproduce the analysis
 
 Use Python 3.10 or later. The replay uses the standard library and runs offline. From the repository root, run
@@ -114,9 +132,9 @@ python3 -m analysis.research --check
 python3 -m analysis.read_ahead
 ```
 
-The verifier checks the ten original data files and both follow-up datasets against their SHA-256 manifests, reconstructs the scheduled workloads and recomputes the classifiers, matched tests, bootstrap screens and figures. It compares all generated outputs byte for byte with the saved versions. The model prints a synthetic three-tick example of early delivery and delayed feedback.
+The verifier checks the ten original data files and four follow-up datasets against their SHA-256 manifests, reconstructs the scheduled workloads and recomputes the classifiers, matched tests, bootstrap screens and figures. It compares all generated outputs byte for byte with the saved versions. The model prints a synthetic three-tick example of early delivery and delayed feedback.
 
-To regenerate the outputs after editing the analysis, run `make replay`. To compile the paper, run `make paper` with pdfLaTeX, Latin Modern, TikZ, booktabs, fancyhdr, microtype, hyperref and bookmark installed. The PDF is included for readers without TeX. Different TeX releases can produce different PDF bytes.
+To regenerate the outputs after editing the analysis, run `make replay`. To compile the paper, run `make paper` with pdfLaTeX, Latin Modern, TikZ, booktabs, fancyhdr, microtype, hyperref and bookmark installed. Use `make ipsec-paper` for the IPsec supplement. Both PDFs are included for readers without TeX. Different TeX releases can produce different PDF bytes.
 
 ## Explore the experiments
 
