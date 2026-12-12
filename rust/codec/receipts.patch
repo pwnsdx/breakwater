@@ -1,0 +1,40 @@
+--- a/src/openvpn/occ.c
++++ b/src/openvpn/occ.c
+@@ -360,4 +360,7 @@
+ process_received_occ_msg(struct context *c)
+ {
++    /* Modified 2026-12-12 for Breakwater under the OpenVPN 2.7.10 license. */
++    /* Keep a view of the authenticated datagram before parsing its header. */
++    const struct buffer receipt = c->c2.buf;
+     ASSERT(buf_advance(&c->c2.buf, OCC_STRING_SIZE));
+     switch (buf_read_u8(&c->c2.buf))
+@@ -367,5 +370,28 @@
+             c->c2.occ_op = OCC_REPLY;
+             break;
+-
++
++        case OCC_MTU_LOAD:
++        {
++            /* Breakwater accounts for load replies via the client's local
++             * datagram socket. A normal TUN must never see these messages. */
++            const struct tuntap *device = c->c1.tuntap;
++            if (c->options.tls_client && c->options.ce.proto == PROTO_TCP_CLIENT
++                && device && device->backend_driver == DRIVER_AFUNIX)
++            {
++                /* P_DATA_V2, packet ID, GCM tag. TCP length is external. */
++                const int overhead = 4 + 4 + 16;
++                if (c->c2.original_recv_size - receipt.len != overhead)
++                {
++                    msg(M_FATAL, "Breakwater: unexpected data channel framing");
++                }
++                if (send(device->fd, BPTR(&receipt), receipt.len, MSG_DONTWAIT | MSG_NOSIGNAL)
++                    != receipt.len)
++                {
++                    msg(M_FATAL, "Breakwater: receipt delivery failed");
++                }
++            }
++            break;
++        }
++
+         case OCC_MTU_REQUEST:
+             dmsg(D_PACKET_CONTENT, "RECEIVED OCC_MTU_REQUEST");

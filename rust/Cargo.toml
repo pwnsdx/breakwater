@@ -1,0 +1,27 @@
+[package]
+name = "breakwater"
+version = "0.1.0"
+license = "MIT"
+description = "Linux Economy relay for OpenVPN and IKEv2/IPsec entry tunnels"
+repository = "https://github.com/pwnsdx/breakwater"
+edition = "2024"
+publish = false
+
+[features]
+# Experimental, Linux-only. The ordinary Economy build keeps its original receive schedule.
+arrival-preview = ["nix/event"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+getrandom = "0.4"
+libc = "0.2"
+nix = { version = "0.32.0", default-features = false, features = ["sched","fs","net","signal","socket","process","poll","uio","user","resource","time","ioctl"] }
+socket2 = { version = "0.6", features = ["all"] }
+tempfile = "3.27.0"
+zeroize = "1.9"
+serde_json = "1"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+strip = true

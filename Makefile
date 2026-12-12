@@ -25,3 +25,21 @@ paper: verify
 ipsec-paper: verify
 	cd paper && $(LATEX) -halt-on-error -interaction=nonstopmode ipsec.tex
 	cd paper && $(LATEX) -halt-on-error -interaction=nonstopmode ipsec.tex
+
+# Linux only. These checks do not start a VPN or require privileges.
+.PHONY: rust-check codec-check ci
+
+rust-check:
+	cd rust && cargo fmt --all -- --check
+	cd rust && cargo clippy --locked --all-targets --all-features -- -D warnings
+	cd rust && cargo test --locked
+	cd rust && cargo test --locked --all-features
+	cd rust && cargo build --release --locked
+
+codec-check:
+	@test -n "$(OPENVPN_ARCHIVE)" || { echo "Set OPENVPN_ARCHIVE to the OpenVPN 2.7.10 source tarball" >&2; exit 1; }
+	mkdir -p rust/target
+	rust/codec/build.sh "$(OPENVPN_ARCHIVE)" rust/target/breakwater-openvpn
+	rust/target/breakwater-openvpn --version
+
+ci: verify model rust-check codec-check

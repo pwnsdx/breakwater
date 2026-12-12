@@ -1,14 +1,21 @@
 # Breakwater
 
-**Client-side traffic shaping for OpenVPN**
+**Client-side traffic shaping for OpenVPN and IKEv2/IPsec**
 
-[Read the paper](paper/breakwater.pdf) · [LaTeX source](paper/breakwater.tex) · [Data dictionary](data/README.md) · [Results by block](results/blocks.csv) · [Follow-up research](research/README.md) · [IPsec supplement](paper/ipsec.pdf)
+[Rust implementation](rust/README.md) · [OpenVPN paper](paper/breakwater.pdf) · [IPsec supplement](paper/ipsec.pdf) · [Replay the analysis](#reproduce-the-analysis) · [Follow-up research](research/README.md)
 
-Can a VPN client hide the difference between silence and a burst of messages while both OpenVPN servers run stock software? Breakwater studies that question in an isolated Linux lab.
+Breakwater aims to make quiet periods and bursts of activity harder to distinguish on a VPN connection. The entry tunnel can use **OpenVPN** or **IKEv2/IPsec (strongSwan)**. Both paths require a **separate OpenVPN TCP exit**. The gateways can run stock software.
 
-The experimental client paces a TCP tunnel inside a UDP tunnel. During quiet periods it requests encrypted replies. As applications send and receive data, those messages replace part of the cover. The **Economy** schedule keeps the clock running even when applications are idle.
+| Entry tunnel | Exit tunnel | Lab evidence |
+| --- | --- | --- |
+| OpenVPN over UDP or TCP | OpenVPN over TCP | [Original study with a UDP entry](paper/breakwater.pdf) |
+| IKEv2/IPsec via strongSwan | OpenVPN over TCP | [Hybrid study](research/ipsec.md) |
 
-**Research release** · Includes the paper, measurements, offline analysis and receiver model. The VPN client used to collect the data is proprietary and excluded. No account or network access is needed for replay.
+The client paces the inner TCP stream. When applications are quiet, encrypted diagnostic replies supply cover. Application data replaces part of that cover as traffic picks up. The **Economy** schedule keeps running even at idle, so [bandwidth and latency costs](#who-might-benefit) matter.
+
+Use the [standalone Rust implementation](rust/README.md) only where you have permission to run two tunnels and send sustained diagnostic traffic. The results below come from earlier Linux lab experiments with a proprietary VPN client that remains outside this repository. You can [replay the results](#reproduce-the-analysis) offline without a VPN account.
+
+On Linux, run `make rust-check` to test and build the relay without starting a VPN. The [setup guide](rust/README.md) covers the dedicated exit client, lab requirements and verified entry modes.
 
 ## Breakwater and Mullvad DAITA
 
@@ -16,9 +23,9 @@ Both designs aim to reduce what a passive observer can learn from encrypted pack
 
 | Design choice | Breakwater · Economy | [Mullvad DAITA v2](https://mullvad.net/en/blog/daita-version-2-now-available-on-all-platforms) |
 | --- | --- | --- |
-| Who shapes the traffic? | Client software, using two stock OpenVPN servers | DAITA-capable WireGuard client and relay |
+| Who shapes the traffic? | Client software, with an OpenVPN or IKEv2/IPsec entry and an OpenVPN TCP exit | DAITA-capable WireGuard client and relay |
 | How are downloads shaped? | Paced reads influence TCP flow control. Diagnostic replies supply cover. | Both endpoints insert cover under coordinated policies. |
-| Packet sizes | A full write typically yields a 1,016-byte outer IPv4 packet in our lab. TCP can vary the result. | Pads tunnel packets to a common size. |
+| Packet sizes | With the original OpenVPN UDP entry, a full write typically yielded a 1,016-byte outer IPv4 packet. TCP can vary the result. | Pads tunnel packets to a common size. |
 | Connection setup | Six probes select a reserve. The 38 ms schedule stays fixed. | The relay assigns a dynamic configuration per connection. |
 | Cost when idle | Sustained cover even during silence | Depends on the assigned policy and traffic |
 | Evidence | Short synthetic sessions in an isolated Linux lab | Deployed service with a private policy distribution |
@@ -26,7 +33,9 @@ Both designs aim to reduce what a passive observer can learn from encrypted pack
 
 ### What we actually measured
 
-**No live Mullvad sessions were measured.** Mirror and Paired use Mullvad’s public DAITA-capable engine with two lab configurations. Mirror repeats four historical client machines at both ends. Paired rotates 24 client and relay policy pairs derived from a public research artifact. [Configuration details and sources](METHODS.md#public-reference-configurations)
+The DAITA comparison used Breakwater with an **OpenVPN UDP entry**. The [strongSwan experiment](#can-strongswan-carry-breakwater) ran separately. **No live Mullvad sessions were measured.**
+
+Mirror and Paired use Mullvad’s public DAITA-capable engine with two lab configurations. Mirror repeats four historical client machines at both ends. Paired rotates 24 client and relay policy pairs derived from a public research artifact. [Configuration details and sources](METHODS.md#public-reference-configurations)
 
 | Held-out metric | Breakwater | DAITA lab · Mirror | DAITA lab · Paired | Stock OpenVPN | WireGuard |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -100,7 +109,7 @@ The largest interactive gains came from a pair where only one build enabled read
 
 [Read the experiment](research/ipsec.md) · [Research supplement](paper/ipsec.pdf) · [LaTeX source](paper/ipsec.tex) · [Data and results](results/ipsec.json)
 
-**Yes, as the entry to a paced TCP tunnel.** In a separate five-arm lab experiment, pacing IPsec uploads alone left the activity pattern visible in downloads. The passive observer distinguished every test window from those downloads. A hybrid that retained the OpenVPN TCP exit substantially reduced classification accuracy on this workload.
+**Yes.** In the hybrid configuration, strongSwan used IKEv2 to establish an IPsec tunnel to the entry gateway. The OpenVPN TCP connection to the exit ran inside that tunnel. With IPsec upload pacing alone, a classifier using only downloads recognized 90 of 90 test windows. With the hybrid it recognized 32 of 90.
 
 ![Block 8. Native pacing fills the upload timeline during idle, even and burst windows. Downloads still reveal the workload. Both nested configurations send in both directions while idle.](results/ipsec.svg)
 
@@ -151,6 +160,6 @@ To regenerate the outputs after editing the analysis, run `make replay`. To comp
 
 ## Citation and licensing
 
-Cite *Breakwater — Client-side traffic shaping for OpenVPN*, pwnsdx, 2026. See [CITATION.cff](CITATION.cff). Please identify the commit used for a replay.
+For the software, cite *Breakwater — Client-side traffic shaping for OpenVPN and IKEv2/IPsec*, pwnsdx, 2026 ([CITATION.cff](CITATION.cff)). Include the commit used. The [original paper](paper/breakwater.tex) and [IPsec supplement](paper/ipsec.tex) describe separate experiments.
 
-The [MIT License](LICENSE) covers the analysis, tests and build files. The [paper, documentation, measurements and results](LICENSE-DATA.md) are available under CC BY 4.0. Third-party projects retain their own licenses. This independent study has no affiliation with Mullvad or the OpenVPN project.
+The [Rust relay and its tests](rust/LICENSE) and the [analysis and build files](LICENSE) use the MIT license. The separate [OpenVPN client patch](rust/codec/README.md#license) uses GPLv2 with OpenVPN’s linking exceptions. The [paper, documentation, measurements and results](LICENSE-DATA.md) are available under CC BY 4.0. Third-party projects retain their own licenses. This independent study has no affiliation with Mullvad, OpenVPN or strongSwan.

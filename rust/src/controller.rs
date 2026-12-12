@@ -1,0 +1,306 @@
+//! One channel's bounded return-cover ledger. All sizes include the encrypted
+//! inner record's TCP length word. The caller owns the timer and both sockets.
+//! After a failed send or a controller fault the channel must be discarded.
+
+use std::{collections::VecDeque, fmt};
+
+// With IPv4 and TCP timestamps each stream write occupies a 964-byte
+// IP cell at the UDP entry. Freeze both directions before admission.
+pub const SLOT_BYTES: usize = 912;
+pub const SLOT_MS: u64 = 38;
+// Even a peer with a -63 byte offset must fit in one slot.
+pub const PROBES: [u16; 6] = [849, 128, 849, 128, 849, 128];
+pub const PREFILL_SLOTS: usize = 11;
+pub const EPOCH_SLOTS: usize = 120;
+// Two length bytes, 24 bytes of data-channel framing, 19 bytes of OCC.
+pub const MIN_REQUEST_BYTES: usize = 45;
+
+pub(crate) const PREFILL_MS: u64 = 14;
+const MAX_EPOCHS: usize = 1000;
+const CLOSING_SLOTS: usize = 3;
+const MIN_RETURN: usize = 128;
+const MIN_RESERVE: usize = 5;
+const MAX_RESERVE: usize = 11;
+const MAX_PENDING: usize = 24;
+const REPLY_TIMEOUT_MS: u64 = 900;
+const MAX_IMBALANCE_SLOTS: i32 = 16;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Fault {
+    Calibration,
+    Latency,
+    Clock,
+    Limit,
+    Overload,
+    Reply,
+    Timeout,
+}
+
+impl fmt::Display for Fault {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Calibration => "inconsistent return size calibration",
+            Self::Latency => "exit delay exceeds the shaping reserve",
+            Self::Clock => "invalid shaping clock",
+            Self::Limit => "shaping epoch limit reached",
+            Self::Overload => "traffic exceeds the shaping budget",
+            Self::Reply => "unexpected cover response",
+            Self::Timeout => "cover responses stalled",
+        })
+    }
+}
+
+impl std::error::Error for Fault {}
+
+#[derive(Debug)]
+pub struct Controller {
+    delta: i16,
+    lead_ms: u64,
+    reserve_slots: usize,
+    window_slots: usize,
+    slots: usize,
+    last_ms: u64,
+    due_ms: u64,
+    // At most MAX_PENDING items. Only authenticated OCC responses can
+    // retire entries. TCP delivers complete inner records in order.
+    pending: VecDeque<(u64, usize)>,
+    // Requested cover + observed IP bytes - cumulative target through
+    // the last issued slot. Positive means we owe less cover next time.
+    balance: i32,
+    fault: Option<Fault>,
+}
+
+impl Controller {
+    /// Validate every authenticated probe before admitting any workload.
+    /// Calibration traffic is excluded from all epoch accounting.
+    fn calibrate(samples: &[(u16, usize, u64)]) -> Result<i16, Fault> {
+        if samples.len() != PROBES.len() {
+            return Err(Fault::Calibration);
+        }
+        let mut delta = None;
+        for (&expected, &(target, size, rtt)) in PROBES.iter().zip(samples) {
+            if target != expected || size > SLOT_BYTES {
+                return Err(Fault::Calibration);
+            }
+            let offset = target as i16 - size as i16;
+            if !(-63..=63).contains(&offset) || delta.is_some_and(|prior| prior != offset) {
+                return Err(Fault::Calibration);
+            }
+            if rtt >= REPLY_TIMEOUT_MS {
+                return Err(Fault::Latency);
+            }
+            delta = Some(offset);
+        }
+        delta.ok_or(Fault::Calibration)
+    }
+
+    /// Each sample is (requested target, complete encrypted reply size, RTT in ms).
+    /// Timing and volume parameters are frozen before the first workload packet.
+    pub fn measured(samples: &[(u16, usize, u64)]) -> Result<Self, Fault> {
+        let delta = Self::calibrate(samples)?;
+        // Provision for the slowest observed return plus one observed
+        // delay range, the encoder lead, and two scheduling boundaries.
+        // This is a startup heuristic, not a guarantee of future RTT.
+        // The first pair can share the last handshake round trips.
+        // It still has to pass both the framing and timeout checks.
+        let (low, high) = samples[2..]
+            .iter()
+            .fold((u64::MAX, 0), |(lo, hi), &(_, _, rtt)| {
+                (lo.min(rtt), hi.max(rtt))
+            });
+        let jitter = high - low;
+        let lead = 8 + jitter.div_ceil(8).min(6);
+        // A short, stable path can drain part of the startup reserve.
+        // Keep three slots beyond the measured flight for short paths.
+        // Longer flights retain the original seven-slot floor and bounds.
+        let flight = (high + jitter + lead).div_ceil(SLOT_MS) as usize;
+        let reserve = match flight {
+            0..=2 => MIN_RESERVE,
+            3 => 6,
+            _ => (flight + 2).max(7),
+        };
+        if reserve > MAX_RESERVE {
+            return Err(Fault::Latency);
+        }
+        // At least the bytes consumed during one round trip must be
+        // allowed in flight. Two quanta alone can starve longer paths.
+        let window = (high + jitter).div_ceil(SLOT_MS).max(2) as usize;
+        Ok(Self {
+            delta,
+            lead_ms: lead,
+            reserve_slots: reserve,
+            window_slots: window,
+            slots: 0,
+            last_ms: 0,
+            due_ms: 0,
+            pending: VecDeque::with_capacity(MAX_PENDING),
+            // Leave two quanta of headroom in the initial prefill.
+            balance: 2 * SLOT_BYTES as i32,
+            fault: None,
+        })
+    }
+
+    pub fn reserve_slots(&self) -> usize {
+        self.reserve_slots
+    }
+
+    // Frozen by the six probes. Longer paths showed little tail benefit
+    // and sometimes sent substantially more acknowledgments in the lab.
+    pub fn read_ahead(&self) -> bool {
+        self.reserve_slots == MIN_RESERVE
+    }
+
+    pub fn window_slots(&self) -> usize {
+        self.window_slots
+    }
+
+    pub fn prefill(&self) -> usize {
+        // Keep a full startup cushion even on a short path. Alternating
+        // read grants require two more sends per additional reserve slot.
+        PREFILL_SLOTS.max(2 * self.reserve_slots() - 3)
+    }
+
+    pub fn lead_ms(&self) -> u64 {
+        self.lead_ms
+    }
+
+    pub fn next_ms(&self) -> u64 {
+        self.due_ms
+    }
+
+    fn fail<T>(&mut self, reason: Fault) -> Result<T, Fault> {
+        self.fault = Some(reason);
+        self.due_ms = u64::MAX;
+        Err(reason)
+    }
+
+    pub(crate) fn check(&mut self, now_ms: u64) -> Result<(), Fault> {
+        if let Some(fault) = self.fault {
+            return Err(fault);
+        }
+        if now_ms < self.last_ms {
+            return self.fail(Fault::Clock);
+        }
+        self.last_ms = now_ms;
+        if self
+            .pending
+            .front()
+            .is_some_and(|&(sent, _)| now_ms - sent >= REPLY_TIMEOUT_MS)
+        {
+            return self.fail(Fault::Timeout);
+        }
+        Ok(())
+    }
+
+    fn charge(&mut self, amount: i32) -> Result<(), Fault> {
+        // Each update is at most one validated record, or one slot.
+        self.balance += amount;
+        if self.balance.abs() > MAX_IMBALANCE_SLOTS * SLOT_BYTES as i32 {
+            return self.fail(Fault::Overload);
+        }
+        Ok(())
+    }
+
+    // Validate even a reply decoded ahead of the slot clock against requests
+    // that already exist. A later request must never legitimize an early reply.
+    pub(crate) fn check_return(
+        &mut self,
+        now_ms: u64,
+        record_bytes: usize,
+        cover: bool,
+        waiting: impl Iterator<Item = (usize, bool)>,
+    ) -> Result<(), Fault> {
+        self.check(now_ms)?;
+        if cover {
+            let ahead = waiting.filter(|(_, reply)| *reply).count();
+            if self.pending.get(ahead).map(|&(_, size)| size) != Some(record_bytes) {
+                return self.fail(Fault::Reply);
+            }
+        } else {
+            let queued: usize = waiting.filter(|(_, reply)| !reply).map(|(n, _)| n).sum();
+            if !(26..=usize::from(u16::MAX) + 2).contains(&record_bytes)
+                || self.balance + (record_bytes + queued) as i32
+                    > MAX_IMBALANCE_SLOTS * SLOT_BYTES as i32
+            {
+                return self.fail(Fault::Overload);
+            }
+        }
+        Ok(())
+    }
+
+    /// Report a complete authenticated inner data record once, after
+    /// determining whether it is an OCC load. A late IP record is charged
+    /// in the current epoch, even if its sender was active in an earlier one.
+    pub fn observe(&mut self, now_ms: u64, record_bytes: usize, cover: bool) -> Result<(), Fault> {
+        self.check_return(now_ms, record_bytes, cover, std::iter::empty())?;
+        if cover {
+            self.pending.pop_front();
+            // Already charged when the request was scheduled.
+            Ok(())
+        } else {
+            self.charge(record_bytes as i32)
+        }
+    }
+
+    /// Poll one slot on a monotonic millisecond clock. `uplink_bytes` includes
+    /// all encrypted bytes already occupying this slot. A due slot advances
+    /// even if there is no space for a request. A returned target commits
+    /// exactly one request. Early calls leave the schedule unchanged.
+    pub fn slot(&mut self, now_ms: u64, uplink_bytes: usize) -> Result<Option<u16>, Fault> {
+        self.check(now_ms)?;
+        if now_ms < self.due_ms {
+            return Ok(None);
+        }
+        let quantum = SLOT_BYTES;
+        let initial = self.prefill();
+        if self.slots == initial + MAX_EPOCHS * EPOCH_SLOTS {
+            return self.fail(Fault::Limit);
+        }
+        if uplink_bytes > quantum {
+            return self.fail(Fault::Overload);
+        }
+        let prefill = self.slots < initial;
+        let interval = if prefill { PREFILL_MS } else { SLOT_MS };
+        // One send after a late wakeup, never a burst of missed slots.
+        let Some(next) = now_ms.checked_add(interval) else {
+            return self.fail(Fault::Clock);
+        };
+        self.due_ms = next;
+        let left = EPOCH_SLOTS - self.slots.saturating_sub(initial) % EPOCH_SLOTS;
+        self.slots += 1;
+        if quantum - uplink_bytes < MIN_REQUEST_BYTES {
+            self.charge(-(quantum as i32))?;
+            return Ok(None);
+        }
+        if self.pending.len() == MAX_PENDING {
+            return self.fail(Fault::Timeout);
+        }
+
+        let bytes = if left <= CLOSING_SLOTS {
+            // Allocate the still-unpaid target across the remaining slots.
+            // Carry infeasible shortfalls or excess into the next epoch.
+            let left = left as i32;
+            let share = (left * quantum as i32 - self.balance) / left;
+            share.clamp(MIN_RETURN as i32, quantum as i32) as usize
+        } else if prefill
+            || self.pending.iter().map(|(_, size)| size).sum::<usize>()
+                < self.reserve_slots() * quantum
+        {
+            quantum
+        } else {
+            // Spend only the surplus we have actually observed. A deep
+            // startup queue alone cannot justify a permanent shortfall:
+            // later requests can never return more than one whole slot.
+            (quantum as i32 - self.balance).clamp(MIN_RETURN as i32, quantum as i32) as usize
+        };
+        self.charge(bytes as i32 - quantum as i32)?;
+        self.pending.push_back((now_ms, bytes));
+        // Calibration bounds ensure 65..=975. One encrypted reply never
+        // exceeds the full outbound quantum, even for a short request.
+        Ok(Some((bytes as i16 + self.delta) as u16))
+    }
+}
+
+#[cfg(test)]
+#[path = "controller_tests.rs"]
+mod tests;

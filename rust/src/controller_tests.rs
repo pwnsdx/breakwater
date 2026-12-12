@@ -1,0 +1,428 @@
+use super::*;
+
+fn samples(rtt_ms: u64) -> Vec<(u16, usize, u64)> {
+    PROBES
+        .iter()
+        .map(|&target| (target, usize::from(target) - 25, rtt_ms))
+        .collect()
+}
+
+fn controller() -> Controller {
+    Controller::measured(&samples(30)).unwrap()
+}
+
+// Test peer uses the 25-byte calibration difference seen in the fixture.
+fn issue(ctrl: &mut Controller) -> usize {
+    let target = ctrl.slot(ctrl.next_ms(), 0).unwrap().unwrap();
+    let returned = usize::from(target) - 25;
+    assert!((MIN_RETURN..=SLOT_BYTES).contains(&returned));
+    returned
+}
+
+fn immediate(ctrl: &mut Controller) -> usize {
+    let now = ctrl.next_ms();
+    let size = issue(ctrl);
+    ctrl.observe(now, size, true).unwrap();
+    size
+}
+
+#[test]
+fn calibration_requires_the_complete_probe_sequence_and_one_bounded_offset() {
+    let good = samples(31);
+    for i in 0..good.len() {
+        for bad in [
+            (good[i].0, good[i].1 + 1, 31),
+            (good[i].0, usize::MAX, 31),
+            (0, 0, 31),
+            (u16::MAX, usize::from(u16::MAX), 31),
+            good[(i + 1) % good.len()],
+        ] {
+            let mut records = good.clone();
+            records[i] = bad;
+            assert_eq!(
+                Controller::measured(&records).unwrap_err(),
+                Fault::Calibration
+            );
+        }
+        assert_eq!(
+            Controller::measured(&good[..i]).unwrap_err(),
+            Fault::Calibration
+        );
+    }
+    let mut extra = good.clone();
+    extra.push(good[0]);
+    assert_eq!(
+        Controller::measured(&extra).unwrap_err(),
+        Fault::Calibration
+    );
+    for delta in [-64i16, -63, 0, 63, 64] {
+        let adjusted: Vec<_> = good
+            .iter()
+            .map(|&(n, _, ms)| (n, (n as i16 - delta) as usize, ms))
+            .collect();
+        let calibrated = Controller::measured(&adjusted);
+        if delta.abs() > 63 {
+            assert_eq!(calibrated.unwrap_err(), Fault::Calibration);
+        } else {
+            let mut ctrl = calibrated.unwrap();
+            assert_eq!(
+                ctrl.slot(0, 0),
+                Ok(Some((SLOT_BYTES as i16 + delta) as u16))
+            );
+            ctrl.observe(10, SLOT_BYTES, true).unwrap();
+        }
+    }
+}
+
+#[test]
+fn economy_schedule_is_fixed_before_the_workload() {
+    assert_eq!(SLOT_BYTES, 912);
+    assert_eq!(SLOT_MS, 38);
+    assert_eq!(PROBES, [849, 128, 849, 128, 849, 128]);
+    let mut ctrl = Controller::measured(&samples(40)).unwrap();
+    assert_eq!(ctrl.lead_ms(), 8);
+    assert_eq!(ctrl.reserve_slots(), MIN_RESERVE);
+    assert_eq!(ctrl.window_slots(), 2);
+    assert_eq!(ctrl.prefill(), PREFILL_SLOTS);
+    assert_eq!(ctrl.slot(0, SLOT_BYTES + 1), Err(Fault::Overload));
+}
+
+#[test]
+fn short_paths_keep_the_startup_cushion_and_drain_only_after_admission() {
+    // At constant RTT the encoder lead is 8 ms. The two shorter
+    // reserves end at 76 and 114 ms of total estimated flight.
+    for (rtt, reserve, prefill) in [
+        (0, 5, 11),
+        (68, 5, 11),
+        (69, 6, 11),
+        (106, 6, 11),
+        (107, 7, 11),
+        (182, 7, 11),
+        (183, 8, 13),
+        (334, 11, 19),
+    ] {
+        let mut ctrl = Controller::measured(&samples(rtt)).unwrap();
+        assert_eq!((ctrl.reserve_slots(), ctrl.prefill()), (reserve, prefill));
+        assert_eq!(ctrl.read_ahead(), rtt <= 68);
+        for _ in 0..prefill {
+            assert_eq!(issue(&mut ctrl), SLOT_BYTES);
+        }
+        assert_eq!(issue(&mut ctrl), MIN_RETURN);
+        assert_eq!(ctrl.read_ahead(), rtt <= 68);
+    }
+    let mut jitter = samples(40);
+    jitter[4].2 = 56;
+    let ctrl = Controller::measured(&jitter).unwrap();
+    assert_eq!(ctrl.reserve_slots(), 6);
+    assert!(!ctrl.read_ahead());
+}
+
+#[test]
+fn deep_queue_only_spends_the_remaining_budget_once() {
+    let mut ctrl = controller();
+    for _ in 0..ctrl.prefill() {
+        issue(&mut ctrl);
+    }
+    // Two slots of startup headroom permit two minimum replies and
+    // one partial reduction. Then only delivered data frees more space.
+    assert_eq!(issue(&mut ctrl), MIN_RETURN);
+    assert_eq!(issue(&mut ctrl), MIN_RETURN);
+    assert_eq!(issue(&mut ctrl), SLOT_BYTES - 2 * MIN_RETURN);
+    assert_eq!(ctrl.balance, 0);
+    assert_eq!(issue(&mut ctrl), SLOT_BYTES);
+    ctrl.observe(ctrl.next_ms(), 87, false).unwrap();
+    assert_eq!(issue(&mut ctrl), SLOT_BYTES - 87);
+    assert_eq!(issue(&mut ctrl), SLOT_BYTES);
+    assert_eq!(ctrl.balance, 0);
+}
+
+#[test]
+fn delay_and_jitter_raise_the_reserve_with_a_hard_upper_bound() {
+    let mut high = samples(181);
+    high[4].2 = 204;
+    let mut ctrl = Controller::measured(&high).unwrap();
+    assert_eq!(ctrl.lead_ms(), 11);
+    assert_eq!(ctrl.reserve_slots(), 9);
+    assert_eq!(ctrl.prefill(), 15);
+    for _ in 0..15 {
+        assert_eq!(issue(&mut ctrl), SLOT_BYTES);
+    }
+    assert_eq!(ctrl.next_ms(), 15 * PREFILL_MS);
+    assert_eq!(issue(&mut ctrl), MIN_RETURN);
+    assert_eq!(ctrl.next_ms(), 15 * PREFILL_MS + SLOT_MS);
+    for _ in 0..7 {
+        ctrl.observe(ctrl.next_ms(), SLOT_BYTES, true).unwrap();
+    }
+    assert_eq!(issue(&mut ctrl), SLOT_BYTES);
+
+    let mut jitter = samples(60);
+    jitter[2].2 = 134;
+    let c = Controller::measured(&jitter).unwrap();
+    assert_eq!(c.lead_ms(), 14);
+    assert_eq!(c.reserve_slots(), 8);
+    assert_eq!(c.prefill(), 13);
+    assert_eq!(c.window_slots(), 6);
+
+    let max = Controller::measured(&samples(334)).unwrap();
+    assert_eq!(max.reserve_slots(), 11);
+    assert_eq!(max.prefill(), 19);
+    assert_eq!(max.window_slots(), 9);
+    for rtt in [335, 900, u64::MAX] {
+        assert_eq!(
+            Controller::measured(&samples(rtt)).unwrap_err(),
+            Fault::Latency
+        );
+    }
+    let mut unstable = samples(8);
+    unstable[5].2 = 200;
+    assert_eq!(Controller::measured(&unstable).unwrap_err(), Fault::Latency);
+}
+
+#[test]
+fn economy_uses_its_own_slot_size_for_limits_and_substitution() {
+    let mut ctrl = Controller::measured(&samples(0)).unwrap();
+    assert_eq!(ctrl.slot(0, 912), Ok(None));
+    assert_eq!(ctrl.slot(14, 912 - 44), Ok(None));
+    assert_eq!(ctrl.slot(28, 912 - 45), Ok(Some(937)));
+    ctrl.observe(30, 912, true).unwrap();
+    assert_eq!(ctrl.observe(31, 16 * 912, false), Ok(()));
+    assert_eq!(ctrl.observe(32, 26, false), Err(Fault::Overload));
+}
+
+#[test]
+fn polls_and_late_wakeups_never_create_extra_transmissions() {
+    let mut ctrl = controller();
+    assert_eq!(ctrl.next_ms(), 0);
+    for i in 0..PREFILL_SLOTS {
+        assert_eq!(ctrl.next_ms(), i as u64 * 14);
+        assert_eq!(immediate(&mut ctrl), SLOT_BYTES);
+        assert_eq!(ctrl.slot(ctrl.next_ms() - 1, 0), Ok(None));
+    }
+    assert_eq!(ctrl.next_ms(), PREFILL_SLOTS as u64 * PREFILL_MS);
+    assert_eq!(ctrl.slot(10_000, 0), Ok(Some(937)));
+    assert_eq!(ctrl.next_ms(), 10_038);
+    assert_eq!(ctrl.slot(10_000, 0), Ok(None));
+    assert_eq!(ctrl.slot(10_037, 0), Ok(None));
+    assert_eq!(ctrl.slot(10_038, 0), Ok(Some(937)));
+    assert_eq!(ctrl.observe(10_037, SLOT_BYTES, true), Err(Fault::Clock));
+    assert_eq!(ctrl.slot(10_076, 0), Err(Fault::Clock));
+    assert_eq!(controller().slot(u64::MAX, 0), Err(Fault::Clock));
+}
+
+#[test]
+fn only_authenticated_cover_releases_the_reserve() {
+    let mut ctrl = controller();
+    for _ in 0..PREFILL_SLOTS {
+        assert_eq!(issue(&mut ctrl), SLOT_BYTES);
+    }
+    assert_eq!(issue(&mut ctrl), 128);
+    for _ in MIN_RESERVE..PREFILL_SLOTS {
+        ctrl.observe(ctrl.next_ms(), SLOT_BYTES, true).unwrap();
+    }
+    // A real record the size of a pending reply leaves the reserve intact.
+    ctrl.observe(ctrl.next_ms(), SLOT_BYTES, false).unwrap();
+    assert_eq!(issue(&mut ctrl), 128);
+    ctrl.observe(ctrl.next_ms(), SLOT_BYTES, true).unwrap();
+    assert_eq!(issue(&mut ctrl), SLOT_BYTES);
+}
+
+#[test]
+fn real_uploads_replace_cover_and_do_not_create_phantom_replies() {
+    let mut ctrl = controller();
+    assert_eq!(ctrl.slot(0, SLOT_BYTES), Ok(None));
+    assert_eq!(ctrl.slot(14, SLOT_BYTES - 44), Ok(None));
+    assert_eq!(ctrl.slot(28, SLOT_BYTES - 45), Ok(Some(937)));
+    assert_eq!(ctrl.next_ms(), 42);
+    ctrl.observe(35, SLOT_BYTES, true).unwrap();
+    assert_eq!(ctrl.observe(38, SLOT_BYTES, true), Err(Fault::Reply));
+    assert_eq!(ctrl.next_ms(), u64::MAX);
+    assert_eq!(ctrl.slot(42, 0), Err(Fault::Reply));
+    assert_eq!(controller().slot(0, SLOT_BYTES + 1), Err(Fault::Overload));
+}
+
+#[test]
+fn missing_reordered_or_malformed_responses_stop_the_channel() {
+    let mut ctrl = controller();
+    for _ in 0..MAX_PENDING {
+        issue(&mut ctrl);
+    }
+    assert_eq!(ctrl.slot(ctrl.next_ms(), 0), Err(Fault::Timeout));
+    assert_eq!(ctrl.observe(800, SLOT_BYTES, true), Err(Fault::Timeout));
+
+    let mut ctrl = controller();
+    issue(&mut ctrl);
+    ctrl.observe(899, 80, false).unwrap();
+    assert_eq!(ctrl.check(900), Err(Fault::Timeout));
+    assert_eq!(ctrl.slot(900, 0), Err(Fault::Timeout));
+    assert_eq!(ctrl.observe(901, SLOT_BYTES, true), Err(Fault::Timeout));
+
+    let mut ctrl = controller();
+    issue(&mut ctrl);
+    assert_eq!(ctrl.observe(15, 128, true), Err(Fault::Reply));
+    assert_eq!(ctrl.observe(16, SLOT_BYTES, true), Err(Fault::Reply));
+    assert_eq!(
+        controller().observe(0, usize::MAX, false),
+        Err(Fault::Overload)
+    );
+    assert_eq!(controller().observe(0, usize::MAX, true), Err(Fault::Reply));
+}
+
+#[test]
+fn closing_settles_the_budget_and_carries_late_records_without_an_extra_slot() {
+    let mut ctrl = controller();
+    let mut total = 0;
+    for _ in 0..PREFILL_SLOTS + EPOCH_SLOTS - CLOSING_SLOTS {
+        total += immediate(&mut ctrl);
+    }
+    // A small incoming record during closing changes subsequent allocations.
+    total += immediate(&mut ctrl);
+    ctrl.observe(ctrl.next_ms(), 74, false).unwrap();
+    total += 74;
+    total += immediate(&mut ctrl) + immediate(&mut ctrl);
+    assert_eq!(total, (PREFILL_SLOTS - 2 + 120) * SLOT_BYTES);
+
+    // Reproduce the 74-byte overshoot in the original experiment. It
+    // cannot be hidden on the final drain, but costs no additional slot.
+    ctrl.observe(ctrl.next_ms(), 74, false).unwrap();
+    total += 74;
+    for _ in 0..EPOCH_SLOTS {
+        total += immediate(&mut ctrl);
+    }
+    assert_eq!(total, (PREFILL_SLOTS - 2 + 240) * SLOT_BYTES);
+    assert_eq!(
+        ctrl.next_ms(),
+        PREFILL_SLOTS as u64 * PREFILL_MS + 240 * SLOT_MS
+    );
+}
+
+#[test]
+fn modest_bursts_can_drain_but_persistent_imbalance_faults() {
+    let mut ctrl = controller();
+    for _ in 0..PREFILL_SLOTS {
+        issue(&mut ctrl);
+    }
+    ctrl.observe(ctrl.next_ms(), 8 * SLOT_BYTES, false).unwrap();
+    for _ in 0..10 {
+        assert_eq!(issue(&mut ctrl), 128);
+    }
+    assert!(ctrl.balance < 2 * SLOT_BYTES as i32);
+    assert_eq!(
+        ctrl.observe(ctrl.next_ms(), 17 * SLOT_BYTES, false),
+        Err(Fault::Overload)
+    );
+    assert_eq!(ctrl.slot(ctrl.next_ms(), 0), Err(Fault::Overload));
+
+    let mut ctrl = controller();
+    for _ in 0..18 {
+        assert_eq!(ctrl.slot(ctrl.next_ms(), SLOT_BYTES), Ok(None));
+    }
+    assert_eq!(ctrl.slot(ctrl.next_ms(), SLOT_BYTES), Err(Fault::Overload));
+}
+
+#[test]
+fn maximum_runtime_is_finite_even_with_a_responsive_peer() {
+    let mut ctrl = controller();
+    for _ in 0..PREFILL_SLOTS + 1000 * EPOCH_SLOTS {
+        immediate(&mut ctrl);
+    }
+    assert_eq!(ctrl.slot(ctrl.next_ms(), 0), Err(Fault::Limit));
+    assert_eq!(ctrl.next_ms(), u64::MAX);
+}
+
+#[test]
+fn three_active_epochs_and_a_quiet_epoch_settle_across_reserves() {
+    // The local fixture's UDP payloads plus 54 bytes of framing. Give the
+    // simulated TCP receiver one quantum per tick after building a backlog.
+    // Deliver complete records only, even when a read splits one or spans many.
+    let mut burst: [&[usize]; 12] = [&[]; 12];
+    burst[0] = &[1254, 1227, 806];
+    let steady: [&[usize]; 4] = [&[167], &[431], &[545], &[]];
+    let idle: [&[usize]; 1] = [&[]];
+
+    for rtt in [30, 80, 162, 202, 240, 262, 334] {
+        for pattern in [&idle[..], &steady, &burst] {
+            let ctrl = Controller::measured(&samples(rtt)).unwrap();
+            simulate(ctrl, pattern);
+        }
+    }
+}
+
+fn simulate(mut ctrl: Controller, pattern: &[&[usize]]) {
+    let prefill = ctrl.prefill();
+    let quantum = SLOT_BYTES;
+    let mut stream = VecDeque::new();
+    let mut written = 0;
+    let mut read = 0;
+    for i in 0..prefill + 4 * EPOCH_SLOTS {
+        let time = ctrl.next_ms();
+        let cover = issue(&mut ctrl);
+        written += cover;
+        stream.push_back((written, cover, true));
+        let slot = i.saturating_sub(prefill) % EPOCH_SLOTS;
+        if i < prefill + 3 * EPOCH_SLOTS && (12..108).contains(&slot) {
+            for &size in pattern[(slot - 12) % pattern.len()] {
+                written += size;
+                stream.push_back((written, size, false));
+            }
+        }
+        // Model the longer startup queue even for a shorter running reserve.
+        if i >= (prefill + 3) / 2 {
+            read += quantum;
+            assert!(read <= written);
+            while stream.front().is_some_and(|&(end, _, _)| end <= read) {
+                let (_, size, cover) = stream.pop_front().unwrap();
+                ctrl.observe(time, size, cover).unwrap();
+            }
+        }
+        if slot + 1 == EPOCH_SLOTS {
+            let epoch = (i - prefill) / EPOCH_SLOTS;
+            let target = (prefill - 2 + (epoch + 1) * 120) * quantum;
+            // Only complete IP records have been charged. A deeper reserve
+            // can hold late records past the three closing transmissions.
+            let unseen: usize = stream
+                .iter()
+                .filter(|(_, _, cover)| !cover)
+                .map(|(_, size, _)| size)
+                .sum();
+            assert_eq!(
+                written - unseen,
+                target.checked_add_signed(ctrl.balance as isize).unwrap()
+            );
+            assert!(written.abs_diff(target) <= 2 * quantum);
+            if prefill == PREFILL_SLOTS || epoch == 3 {
+                assert_eq!(written, target);
+                assert_eq!(ctrl.balance, 0);
+            }
+        }
+    }
+}
+
+#[test]
+fn session_rate_is_stable_and_never_uses_an_extra_slot() {
+    for rtt in [0, 40, 145, 300, 334] {
+        let mut c = Controller::measured(&samples(rtt)).unwrap();
+        for _ in 0..c.prefill() {
+            immediate(&mut c);
+        }
+        for _ in 0..10 {
+            let at = c.next_ms();
+            immediate(&mut c);
+            assert_eq!(c.next_ms() - at, SLOT_MS);
+        }
+    }
+}
+
+#[test]
+fn handshake_delay_never_inflates_the_frozen_window_or_bypasses_checks() {
+    let mut measurements = samples(160);
+    measurements[0].2 = 321;
+    measurements[1].2 = 369;
+    let ctrl = Controller::measured(&measurements).unwrap();
+    assert_eq!(ctrl.lead_ms(), 8);
+    assert_eq!(ctrl.window_slots(), 5);
+    measurements[1].2 = 901;
+    assert_eq!(
+        Controller::measured(&measurements).unwrap_err(),
+        Fault::Latency
+    );
+}

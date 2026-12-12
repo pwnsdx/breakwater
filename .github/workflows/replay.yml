@@ -1,12 +1,14 @@
-name: Replay measurements
-on: [push, pull_request]
+name: Replay measurements and test the Linux relay
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: "1.99.1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -14,3 +16,14 @@ jobs:
       - run: python3 --version
       - run: make verify
       - run: make model
+      - name: Install Rust with rustfmt and Clippy
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --component rustfmt,clippy
+      - run: make rust-check
+      - name: Build the client against the pinned OpenVPN release
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential patch pkg-config libssl-dev libcap-ng-dev
+          archive="$RUNNER_TEMP/openvpn-2.7.10.tar.gz"
+          curl --fail --location --retry 3 --proto '=https' --output "$archive" \
+            https://swupdate.openvpn.net/community/releases/openvpn-2.7.10.tar.gz
+          make codec-check OPENVPN_ARCHIVE="$archive"

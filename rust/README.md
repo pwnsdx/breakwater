@@ -1,0 +1,166 @@
+# Breakwater for Linux
+
+The Rust relay shapes IPv4 traffic through an established **OpenVPN or
+IKEv2/IPsec entry**. It connects a separate **OpenVPN TCP exit** through that
+interface. Both gateways can use stock software. The exit needs a dedicated
+[local OpenVPN client](codec/README.md) to report authenticated replies to Rust.
+
+```text
+application → TUN → Rust relay + local OpenVPN client
+                     ↓ paced TCP stream inside the entry
+               OpenVPN or IKEv2/IPsec gateway → OpenVPN TCP gateway → destination
+```
+
+This is experimental software for an authorized lab. Get permission for two
+simultaneous tunnels and sustained diagnostic traffic. A compatible route
+between gateways is essential. The relay sends cover even while idle. The
+Economy schedule budgets 912 bytes per 38 ms, a ceiling of 192 kbit/s in
+each direction before protocol overhead. Historical trials used roughly
+0.19–0.27 GB/hour combined. Actual usage depends on the entry and link.
+Slow links, CPU contention and sustained transfers can end a session.
+
+## Build and check
+
+Use Linux with a recent Rust toolchain, rustfmt and Clippy. CI uses Rust
+1.99.1. From the repository root, run
+
+```sh
+make rust-check
+rust/target/release/breakwater --help
+```
+
+This checks formatting and lints, runs the default and optional
+`arrival-preview` suites, and builds the default release. It uses no VPN
+account or network privileges. The tests use synthetic messages, loopback
+and local sockets. To check the Python results, the Rust relay and the
+dedicated exit client together, first obtain the [pinned archive and build
+dependencies](codec/README.md#build), then run
+
+```sh
+make ci OPENVPN_ARCHIVE=/path/to/openvpn-2.7.10.tar.gz
+```
+
+The Python replay remains independent. See [reproduce the analysis](../README.md#reproduce-the-analysis).
+Neither the replay nor CI connects to a VPN.
+
+## Prepare a disposable lab
+
+1. Install iproute2 and enable Linux TUN and network namespaces. Create a
+   dedicated system user and group named `breakwater`, both with nonzero
+   IDs, no login and no other workloads. The launcher runs as root, then
+   starts the OpenVPN client under that account with no new privileges.
+2. Install both programs from the build above. The binaries, trust files
+   and their parent directories must be root-owned, free of symlinks and
+   unwritable by group and others.
+
+   ```sh
+   sudo install -D -o root -g root -m 0755 rust/target/release/breakwater /usr/local/sbin/breakwater
+   sudo install -D -o root -g root -m 0755 rust/target/breakwater-openvpn /usr/local/libexec/breakwater-openvpn
+   ```
+
+3. Supply the exit lab's single PEM CA certificate at
+   `/etc/breakwater/ca.crt` and its OpenVPN static key at
+   `/etc/breakwater/tls-crypt.key` (mode 0600). Keep both outside the
+   repository. The fixed client profile requires username/password
+   authentication, a certificate for server use with an exact common name,
+   TLS 1.2 or newer, tls-crypt, uncompressed AES-256-GCM, P_DATA_V2 and
+   an RFC 1918 IPv4 tunnel address. It requires compatible MTU load replies.
+   Exits requiring a client certificate or a different control channel
+   configuration are unsupported.
+4. Establish the entry separately and check the route to a distinct exit.
+   Use unprivileged application traffic only after admission. The relay
+   checks the interface type, binds its exit socket to that device and
+   checks the binding again after connecting. The entry client remains
+   responsible for authentication, routing, firewall rules and recovery.
+
+| Entry | Linux device | Validation |
+| --- | --- | --- |
+| OpenVPN UDP or TCP | `tun0`, `tun1`, … | Active TUN |
+| OpenVPN with data channel offload | `ovpn0` or `tun0`, … | Active `ovpn` link |
+| strongSwan IKEv2, userspace IPsec | `ipsec0`, `ipsec1`, … | Active TUN |
+| strongSwan IKEv2, route-based kernel IPsec | e.g. `xfrm42` | Active XFRM link whose nonzero interface ID equals the numeric suffix |
+
+Policy-only IPsec without a suitable interface is unsupported. An interface
+name cannot prove the identity of the entry or the presence of a working SA.
+Check those using the entry client before starting Breakwater.
+
+## Run in a private network namespace
+
+In a root shell, supply a **root-owned 0600 file** with the test username
+and password on separate lines, or a private pipe that closes after those
+two lines. Keep login data out of command arguments and logs. The example
+uses a documentation address. Replace it, the TCP port and the certificate
+common name with the authorized lab values.
+
+```sh
+# For an OpenVPN entry
+/usr/local/sbin/breakwater --authorized-cover --entry tun0 \
+    --exit 192.0.2.10:1194 --server-name exit.lab < /run/lab-login
+
+# For a strongSwan entry, run this instead
+/usr/local/sbin/breakwater --authorized-cover --entry ipsec0 \
+    --exit 192.0.2.10:1194 --server-name exit.lab < /run/lab-login
+```
+
+The relay stays in the foreground. It authenticates the exit, checks six
+probe replies and fills the stream reserve. Wait for `READY <pid> <address>`
+on stdout. The process now owns a private network namespace with a
+nonpersistent `shape0` TUN and an IPv4 default route. A lab supervisor can
+enter that network namespace using the reported PID and start an
+unprivileged test process there. Use an IP address for the first check.
+Configure a resolver reachable through the exit for applications that need
+DNS. The host's ordinary applications and DNS settings stay unchanged.
+A network namespace alone does not isolate a workload's filesystem, local
+Unix sockets or host services.
+
+Stop the relay with Ctrl-C and terminate the workload. On a failed
+handshake, missed deadline, stall or loss of the stream, discard the
+session and start a fresh one. An exit before `READY` means admission
+failed. Diagnostics go to stderr. Do not retry on a plain entry as a
+fallback.
+
+## Optional host integration
+
+`--whole-device` goes immediately after `--authorized-cover`. This interface
+is for an **external privileged supervisor**. The relay reserves a host
+TUN named `bw0` and prints `READY <address>` when calibrated. The interface
+remains down until the supervisor configures it. Enabling this flag alone
+does **not** protect host traffic.
+
+The supervisor must block ordinary traffic before launching the relay,
+preserve routes for both VPN transports, allow the relay's marked
+(`0x42574d4b`) root TCP socket only through the specified entry to the
+chosen exit, and keep the entry unavailable to applications. After
+`READY`, it must assign the address to `bw0` with MTU 1280, verify protected
+IPv4 routing and DNS, and prevent IPv6 and LAN bypasses before allowing
+application traffic. Maintain the block across failures, reconnects and
+interface removal. The launcher owns the TUN descriptor. Losing the relay
+removes the device and attached routes. Firewall policy must outlive it.
+
+## What was checked
+
+Five isolated Linux ARM64 smoke trials exercised the standalone relay and
+the local OpenVPN 2.7.10 exit client against a stock OpenVPN 2.5.11 exit
+server. Namespace mode used OpenVPN UDP and strongSwan `ipsec0`. Host
+mode with a lab supervisor used OpenVPN UDP, OpenVPN TCP and strongSwan
+`ipsec0`. Each trial carried UDP and TCP. Incorrect certificate names and
+invalid logins failed before readiness. The host trials also checked
+entry loss or abrupt relay termination. DCO and kernel XFRM have interface
+validation tests only. These were compatibility checks in a separate lab,
+outside CI. The lab supervisor and original collection environment are
+outside this release.
+
+The [Economy controller](src/controller.rs), [scheduler](src/schedule.rs),
+[stream framing](src/slots.rs) and [receive logic](src/ingress.rs) implement
+the relay. The [arrival preview](src/arrival.rs) is an opt-in research
+feature. The published [OpenVPN](../paper/breakwater.pdf) and
+[IKEv2](../research/ipsec.md) measurements predate this standalone build.
+They do not establish protection for arbitrary workloads. Timing, packet
+sizes and the cover schedule can remain identifiable.
+
+## Licensing
+
+The standalone Rust relay and tests are [MIT licensed](LICENSE). The
+separate OpenVPN client patch has [OpenVPN's GPL terms and exceptions](codec/README.md#license).
+No provider profiles, credentials, application code or privileged VPN
+service are included.
