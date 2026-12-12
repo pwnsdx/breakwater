@@ -2,7 +2,7 @@
 
 **Client-side traffic shaping for OpenVPN**
 
-[Read the paper](paper/breakwater.pdf) · [LaTeX source](paper/breakwater.tex) · [Data dictionary](data/README.md) · [Results by block](results/blocks.csv) · [All results](results/summary.json)
+[Read the paper](paper/breakwater.pdf) · [LaTeX source](paper/breakwater.tex) · [Data dictionary](data/README.md) · [Results by block](results/blocks.csv) · [Follow-up research](research/README.md)
 
 Can a VPN client hide the difference between silence and a burst of messages while both OpenVPN servers run stock software? Breakwater studies that question in an isolated Linux lab.
 
@@ -38,7 +38,7 @@ Both designs aim to reduce what a passive observer can learn from encrypted pack
 
 ![Five-arm study. Breakwater had fewer correctly identified windows and markedly higher burst latency than either protected WireGuard reference.](results/comparison.svg)
 
-Each arm used 16 held-out sessions of 10.8 seconds each. Hourly volumes extrapolate those short measurements. The primary centroid classifier distinguished idle, evenly spaced and bursty traffic. Random guessing averages 32 correct labels out of 96. A below-chance result can reflect a poor classifier.
+Each arm contributed 16 held-out sessions lasting 10.8 seconds. Hourly volumes extrapolate those short measurements. The primary centroid classifier distinguished idle, evenly spaced and bursty traffic. Random guessing averages 32 correct labels out of 96. A below-chance result can reflect a poor classifier.
 
 **Three of six planned comparisons passed.** The classifier identified fewer Breakwater windows against both references. Breakwater used fewer bytes than Mirror in all 16 blocks, but beat Paired on cost in only five despite the lower pooled ratio. Both references delivered bursts faster in every block. The experiment cannot establish superiority to production DAITA.
 
@@ -57,9 +57,36 @@ The five-arm comparison predates read-ahead. A separate follow-up enabled read-a
 
 ### Who might benefit?
 
-The design is most relevant to research on short, low-volume messaging where the *timing of an exchange* could be sensitive. The final build averaged approximately 233 MB/h even in idle windows. Its inner stream ceiling is 192 kbit/s per direction before overhead. The measured delays and sustained cover make it a poor fit for calls, games, streaming, large transfers or metered connections.
+The design is most relevant to research on short, low-volume messaging where the *timing of an exchange* could be sensitive. Brief idle windows on the revised build imply approximately 233 MB/h if sustained. Its inner stream ceiling is 192 kbit/s per direction before overhead. The measured delays and sustained cover make it a poor fit for calls, games, streaming, large transfers or metered connections.
 
 We have no evidence that Breakwater conceals VPN use, resists blocking in mainland China or protects a person against an observer watching both ends of a connection. It is experimental and unsuitable as a sole safeguard for high-risk communication.
+
+## Seven follow-up investigations
+
+[Read the research notes](research/README.md) · [Interactive experiment](research/interactive.md) · [Recomputed results](results/research.json)
+
+![In the first held-out interaction block, stock OpenVPN shows distinctive bursts. Paired adds irregular traffic. Breakwater produces similar packet trains during idle, serial and parallel exchanges.](results/interactive.svg)
+
+Each panel is an actual 2.8-second capture from the first held-out block of a new experiment. In one window the next request waits for the previous reply. In another, four requests start together. The chart shows one example. All 96 main sessions completed. The table covers the 16 held-out blocks.
+
+| Interactive study | Correct labels / 48 | Four serial requests, median | Four parallel requests, median | Estimated MB/h |
+| --- | ---: | ---: | ---: | ---: |
+| Breakwater before read-ahead | 11 | 1,259.7 ms | 513.6 ms | 227.8 |
+| **Breakwater revised** | **12** | **1,223.6 ms** | **473.2 ms** | **237.2** |
+| DAITA lab · Paired | 21 | 213.5 ms | 53.9 ms | 206.5 |
+| Stock OpenVPN | 48 | 222.6 ms | 55.4 ms | 5.5 |
+
+On this workload Paired used fewer bytes and finished much sooner than revised Breakwater. The centroid recognized more Paired windows. In a separate stress cohort, 11 of 16 sessions completed. All five failures were startup refusals on the earlier build. [Stress results and limitations](research/interactive.md#stress-cohort)
+
+| Question | Finding |
+| --- | --- |
+| [1. Can stronger observers identify more windows?](research/observers.md) | An ensemble of decision trees identified 34/96 Economy windows, 91/96 Mirror windows and 85/96 Paired windows in the original five-arm data. |
+| [2. Can queued records be delivered earlier?](research/receiver.md) | In a model, an extra preview cut steady delivery p95 from 38 to 18 ms. Fragmentation erased that gain. |
+| [3. What happens when a link stalls?](research/receiver.md#six-stress-cases) | At capacity, a backlog persisted in the simulation. The lab also tested 48 and 80 ms links separately. |
+| [4. Can traffic fall below 100 MB/h?](research/envelopes.md) | Yes in the model, with a cost. The best fixed schedule tested under that cap had 154.5 ms of queueing at p95 before network delay. |
+| [5. Can each connection use different timing?](research/envelopes.md#change-the-timing-without-changing-the-budget) | Shuffling two grants preserved the budget every 120 ms and increased simulated delay. A privacy benefit remains unproven. |
+| [6. What if replies trigger new requests?](research/interactive.md) | On the 16 ms link, revised Economy finished four serial exchanges sooner in all eight held-out pairs. Median paired saving was 159 ms. |
+| [7. What can we prove?](research/overlap.md) | In an ideal model with a strict 100 ms deadline, the cheapest common trace for two known schedules averaged 1.48× payload. |
 
 ## Reproduce the analysis
 
@@ -75,10 +102,11 @@ Without Make, use
 ```sh
 python3 -m unittest discover -s tests
 python3 -m analysis.replay --check
+python3 -m analysis.research --check
 python3 -m analysis.read_ahead
 ```
 
-The verifier checks the ten data files against their SHA-256 manifest, reconstructs the scheduled workloads and recomputes the classifiers, matched tests, bootstrap screens and figures. It compares all generated outputs byte for byte with the saved versions. The model prints a synthetic three-tick example of early delivery and delayed feedback.
+The verifier checks the ten original data files and the new interactive dataset against their SHA-256 manifests, reconstructs the scheduled workloads and recomputes the classifiers, matched tests, bootstrap screens and figures. It compares all generated outputs byte for byte with the saved versions. The model prints a synthetic three-tick example of early delivery and delayed feedback.
 
 To regenerate the outputs after editing the analysis, run `make replay`. To compile the paper, run `make paper` with pdfLaTeX, Latin Modern, TikZ, booktabs, fancyhdr, microtype, hyperref and bookmark installed. The PDF is included for readers without TeX. Different TeX releases can produce different PDF bytes.
 
@@ -93,7 +121,7 @@ To regenerate the outputs after editing the analysis, run `make replay`. To comp
 | [Short paths](data/short.jsonl.gz) | Fresh comparison with the final startup rule. Includes the failure in block 37. |
 | [Earlier tests](data/README.md#earlier-experiments) | Prototype, integration, workload diagnostics, profile selection, tuning and unscored pilots. |
 
-[The data dictionary](data/README.md) explains signs, units, window boundaries and excluded attempts. [The study notes](METHODS.md) document scoring, policy sources and the boundary of what can be reproduced. The [summary](results/summary.json) includes confusion matrices, link-specific measurements, failure counts and fingerprints. The [CSV](results/blocks.csv) contains held-out blocks only.
+[The data dictionary](data/README.md) explains signs, units, window boundaries and excluded attempts. [The study notes](METHODS.md) document scoring, policy sources and the boundary of what can be reproduced. The [original summary](results/summary.json) includes confusion matrices, link-specific measurements, failure counts and fingerprints. The [CSV](results/blocks.csv) contains held-out blocks only.
 
 ## Citation and licensing
 

@@ -6,12 +6,14 @@ export PYTHONDONTWRITEBYTECODE = 1
 
 verify: test
 	$(PYTHON) -m analysis.replay --check
+	$(PYTHON) -m analysis.research --check
 
 test:
 	$(PYTHON) -m unittest discover -s tests
 
 replay:
 	$(PYTHON) -m analysis.replay
+	$(PYTHON) -m analysis.research
 
 model:
 	$(PYTHON) -m analysis.read_ahead

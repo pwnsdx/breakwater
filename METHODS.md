@@ -45,3 +45,7 @@ The complete-frame comparison used the pooled delay and classification checks. T
 * [summary.json](results/summary.json) groups findings by study. Under `measurements`, choose an arm, then `all`, `16` or `32`. Model accuracies are proportions. Confusion rows are true labels and columns are predictions. The `paired` entries use positive reductions for earlier delivery. The `appendix` includes the diagnostic sets and stress checks.
 * [blocks.csv](results/blocks.csv) has one line per held-out session in a complete block. Each correct count is out of six. The timing classifier was added for the read-ahead comparisons. Its empty cell in the earlier study means it was outside that design.
 * The [PDF](paper/breakwater.pdf) reports measurements in milliseconds and decimal MB/h. Per-hour figures extrapolate short sessions and can differ from sustained usage. The financial, battery and congestion costs of long sessions were not measured.
+
+## Follow-up research
+
+The [seven follow-up investigations](research/README.md) extend the original study without changing its endpoints, recordings or paper. Their [separate measurement file](research/interactive.jsonl.gz) contains 112 new attempts. Its timestamps within windows use **microseconds**. Use [the new data dictionary](research/interactive.md#data-dictionary) and [its own checksum manifest](research/SHA256SUMS). The original ten exports and their units are unchanged.
