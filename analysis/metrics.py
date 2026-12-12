@@ -94,7 +94,9 @@ def summarize(rows, ids):
         ratio=cost / payload,
         mb_hour=cost / len(ids) / 3000,
         models=models,
-        strongest=max(models[m]["accuracy"] for m in MODELS if m in models),
+        strongest=max(
+            (models[m]["accuracy"] for m in MODELS if m in models), default=None
+        ),
         latency_ms=latency,
         down_full=packets.count(1016),
         down_partial=sum(128 < n < 1016 for n in packets),

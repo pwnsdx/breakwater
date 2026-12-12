@@ -4,7 +4,15 @@ import argparse
 import json
 from statistics import mean
 
-from . import envelopes, interactive, observers, overlap, receiver_study
+from . import (
+    arrival,
+    arrival_chart,
+    envelopes,
+    interactive,
+    observers,
+    overlap,
+    receiver_study,
+)
 from .records import ROOT, check_files, checked_study
 from .replay import normalized
 from .trace_chart import draw
@@ -49,27 +57,44 @@ def main():
         help="verify the published follow-up results without writing",
     )
     options = parser.parse_args()
-    output = ROOT / "results" / "research.json"
+    folder = ROOT / "results"
     values = results()
-    data = (
-        json.dumps(values, indent=2, sort_keys=True, allow_nan=False) + "\n"
-    ).encode()
-    figure = ROOT / "results" / "interactive.svg"
-    svg = draw(interactive.load()).encode("utf-8")
-    if options.check:
-        for path, content in ((output, data), (figure, svg)):
+    trials = normalized(arrival.run())
+
+    def encode(data):
+        return (
+            json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n"
+        ).encode()
+
+    artifacts = {
+        "research.json": encode(values),
+        "interactive.svg": draw(interactive.load()).encode(),
+        "arrival.json": encode(trials),
+        "arrival.svg": arrival_chart.draw(trials).encode(),
+    }
+    for name, content in artifacts.items():
+        path = folder / name
+        if options.check:
             if not path.is_file() or path.read_bytes() != content:
-                raise SystemExit(f"Follow-up differs from {path.name}")
-        print("Verified the follow-up research.")
-    else:
-        output.write_bytes(data)
-        figure.write_bytes(svg)
-        print("Wrote results/research.json and results/interactive.svg")
+                raise SystemExit(f"Follow-up differs from {name}")
+        else:
+            path.write_bytes(content)
+    print(
+        "Verified the follow-up research."
+        if options.check
+        else "Wrote " + ", ".join(artifacts)
+    )
+    for group, r in trials.items():
+        print(
+            f"Arrival {group} sessions completed {sum(r['completed'].values())}/{r['attempted']}."
+        )
     for group, r in values["interactive"].items():
         print(
             f"Interactive {group} sessions completed {sum(r['completed'].values())}/{r['attempted']}."
         )
-    print("Receiver and schedule experiments are simulations.")
+    print(
+        "The receiver model and schedule studies are simulations. The arrival study uses measurements."
+    )
 
 
 if __name__ == "__main__":

@@ -4,24 +4,25 @@
 
 These exploratory studies follow the original paper. They use four kinds of evidence. A new measurement runs real tunnel software on an isolated link. A reanalysis asks a new question of existing traces. A simulation estimates what could happen under explicit assumptions. A mathematical bound applies only to its stated model.
 
-## What to try next
+## Findings and next steps
 
 | Area | Evidence | Candidate and decision |
 | --- | --- | --- |
 | [1. Stronger classifiers](observers.md) | Reanalysis | Add nonlinear classifiers that compare windows within the same connection. Keep the timing centroid too. One observer improved while another got worse after read-ahead. |
-| [2. Earlier local delivery](receiver.md) | Simulation | A second cursor could preserve the original feedback order while allowing one extra preview between reads. Test whether the decoder can associate each event with its original frame before implementing this in a client. |
+| [2. Earlier local delivery](receiver.md) | Simulation and [128 lab sessions](arrival.md) | The extra preview improved burst p95 in 13/20 pairs. Interactive wins split evenly and both interactive observers gained accuracy. Keep ordinary read-ahead. | |
 | [3. Congestion and long paths](interactive.md#stress-cohort) | New measurements and [queue stress tests](receiver.md#six-stress-cases) | Measure admission refusals separately from delivery stalls. Try one bounded second calibration for isolated startup outliers in a new cohort. Keep failed attempts in the reliability denominator. |
 | [4. Lower cover cost](envelopes.md) | Simulation and fixed-clock bound | A cheaper schedule increases queueing and can exceed finite buffers. Retain the existing clock as the reference. Explore whether different grants in each direction can use spare capacity without exposing workload changes. |
 | [5. Connection-specific timing](envelopes.md#change-the-timing-without-changing-the-budget) | Simulation | Shuffle pairs of slots independently of application demand, preserving the total budget. This costs some delay and leaves the pair boundary visible. Test across unseen schedules before drawing privacy conclusions. |
 | [6. Interactive workloads](interactive.md) | 112 new attempts | The shorter-path optimization helped every held-out short-link serial and parallel exchange. The four-request serial median still approached a second. Next include concurrent applications with independent schedules. |
 | [7. Formal limits](overlap.md) | Proof and exhaustive checks | Compute the cheapest common trace for a known pair of inputs and a strict deadline. Use its cost as an optimistic baseline for future designs. |
 
-The most promising latency experiment is the extra preview. The main obstacle is preserving the original feedback boundaries when a control record is silent. The most useful negative result is the cost of a slower, smaller clock. Among the fixed schedules evaluated under 100 MB/h, none also met 100 ms of pooled queue p95. That result leaves room for other scheduling families.
+The next latency question is how often an earlier preview delivers application data and how long the client holds the resulting feedback. An early preview can also pick up cover traffic or a control record. The most useful negative result is the cost of a slower, smaller clock. Among the fixed schedules evaluated under 100 MB/h, none also met 100 ms of pooled queue p95. That result leaves room for other scheduling families.
 
 ## Read the numbers in context
 
 * The original five-arm comparison uses the pre-read-ahead build. Its endpoint is one-way datagram delay in both directions. The original follow-up measures one-way downloads and has one failed session.
 * The new interactive study measures elapsed time across four request/reply exchanges. It uses two Economy builds, stock OpenVPN and one public WireGuard reference. [The study plan](interaction-plan.md) preceded this batch. The 96 main sessions and 16 stress attempts are separate cohorts.
+* The [arrival experiment](arrival.md) compares ordinary read-ahead with one additional preview on a 16 ms link. It has a separate [dataset](arrival.jsonl.gz), [figure](../results/arrival.svg) and [results file](../results/arrival.json). Its baseline is the revised build from the earlier interactive study.
 * The receiver simulation measures generation to decode. The schedule simulation measures FIFO service delay. Neither includes a complete network stack. Their p95 values cannot be added to or subtracted from the tunnel measurements.
 * The ideal common trace construction uses a hard deadline for every byte. It does not supply a privacy guarantee for the VPN. The studies do not test censorship resistance or access to commercial services.
 

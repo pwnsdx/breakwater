@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1090" height="420" viewBox="0 0 1090 420" role="img" aria-labelledby="heading desc">
+<title id="heading">Time saved by an extra preview in each matched block</title>
+<desc id="desc">The higher a point lies above zero, the sooner the extra preview finished. Points below zero mark regressions. Each panel uses the same scale.</desc>
+<rect width="1090" height="420" rx="14" fill="#102b3c"/>
+<g font-family="system-ui, sans-serif">
+<text x="26" y="35" font-size="16" fill="#76dcce" font-weight="700" text-anchor="start">BREAKWATER   /   TIME SAVED PER PAIR  (ms)</text>
+<text x="1064" y="35" font-size="16" fill="#bdd2dd" font-weight="450" text-anchor="end">Ordinary read-ahead minus extra preview</text>
+<text x="65" y="340.0" font-size="16" fill="#bdd2dd" font-weight="450" text-anchor="end">-60</text>
+<text x="65" y="283.5" font-size="16" fill="#bdd2dd" font-weight="450" text-anchor="end">0</text>
+<text x="65" y="227.0" font-size="16" fill="#bdd2dd" font-weight="450" text-anchor="end">+60</text>
+<text x="65" y="170.5" font-size="16" fill="#bdd2dd" font-weight="450" text-anchor="end">+120</text>
+<text x="65" y="114.0" font-size="16" fill="#bdd2dd" font-weight="450" text-anchor="end">+180</text>
+<text x="237" y="79" font-size="19" fill="#f3f8fa" font-weight="600" text-anchor="middle">Burst download p95</text>
+<rect x="80" y="98" width="314" height="248" rx="5" fill="#173749"/>
+<path d="M80 335.0h314" stroke="#3b5868"/>
+<path d="M80 278.5h314" stroke="#c5dbe6"/>
+<path d="M80 222.0h314" stroke="#3b5868"/>
+<path d="M80 165.5h314" stroke="#3b5868"/>
+<path d="M80 109.0h314" stroke="#3b5868"/>
+<path d="M94.5 278.5V280.96" stroke="#f3bd81" stroke-width="2.5"/><circle cx="94.5" cy="280.96" r="4" fill="#f3bd81"><title>Block 12 · -2.615 ms</title></circle>
+<path d="M109.5 278.5V258.99" stroke="#76dcce" stroke-width="2.5"/><circle cx="109.5" cy="258.99" r="4" fill="#76dcce"><title>Block 13 · +20.719 ms</title></circle>
+<path d="M124.5 278.5V278.34" stroke="#76dcce" stroke-width="2.5"/><circle cx="124.5" cy="278.34" r="4" fill="#76dcce"><title>Block 14 · +0.174 ms</title></circle>
+<path d="M139.5 278.5V286.44" stroke="#f3bd81" stroke-width="2.5"/><circle cx="139.5" cy="286.44" r="4" fill="#f3bd81"><title>Block 15 · -8.431 ms</title></circle>
+<path d="M154.5 278.5V285.16" stroke="#f3bd81" stroke-width="2.5"/><circle cx="154.5" cy="285.16" r="4" fill="#f3bd81"><title>Block 16 · -7.074 ms</title></circle>
+<path d="M169.5 278.5V272.28" stroke="#76dcce" stroke-width="2.5"/><circle cx="169.5" cy="272.28" r="4" fill="#76dcce"><title>Block 17 · +6.600 ms</title></circle>
+<path d="M184.5 278.5V270.76" stroke="#76dcce" stroke-width="2.5"/><circle cx="184.5" cy="270.76" r="4" fill="#76dcce"><title>Block 18 · +8.216 ms</title></circle>
+<path d="M199.5 278.5V273.39" stroke="#76dcce" stroke-width="2.5"/><circle cx="199.5" cy="273.39" r="4" fill="#76dcce"><title>Block 19 · +5.423 ms</title></circle>
+<path d="M214.5 278.5V240.11" stroke="#76dcce" stroke-width="2.5"/><circle cx="214.5" cy="240.11" r="4" fill="#76dcce"><title>Block 20 · +40.768 ms</title></circle>
+<path d="M229.5 278.5V279.71" stroke="#f3bd81" stroke-width="2.5"/><circle cx="229.5" cy="279.71" r="4" fill="#f3bd81"><title>Block 21 · -1.283 ms</title></circle>
+<path d="M244.5 278.5V275.64" stroke="#76dcce" stroke-width="2.5"/><circle cx="244.5" cy="275.64" r="4" fill="#76dcce"><title>Block 22 · +3.033 ms</title></circle>
+<path d="M259.5 278.5V271.51" stroke="#76dcce" stroke-width="2.5"/><circle cx="259.5" cy="271.51" r="4" fill="#76dcce"><title>Block 23 · +7.423 ms</title></circle>
+<path d="M274.5 278.5V299.7" stroke="#f3bd81" stroke-width="2.5"/><circle cx="274.5" cy="299.7" r="4" fill="#f3bd81"><title>Block 24 · -22.513 ms</title></circle>
+<path d="M289.5 278.5V264.89" stroke="#76dcce" stroke-width="2.5"/><circle cx="289.5" cy="264.89" r="4" fill="#76dcce"><title>Block 25 · +14.454 ms</title></circle>
+<path d="M304.5 278.5V267.29" stroke="#76dcce" stroke-width="2.5"/><circle cx="304.5" cy="267.29" r="4" fill="#76dcce"><title>Block 26 · +11.909 ms</title></circle>
+<path d="M319.5 278.5V271.63" stroke="#76dcce" stroke-width="2.5"/><circle cx="319.5" cy="271.63" r="4" fill="#76dcce"><title>Block 27 · +7.296 ms</title></circle>
+<path d="M334.5 278.5V288.74" stroke="#f3bd81" stroke-width="2.5"/><circle cx="334.5" cy="288.74" r="4" fill="#f3bd81"><title>Block 28 · -10.872 ms</title></circle>
+<path d="M349.5 278.5V286.42" stroke="#f3bd81" stroke-width="2.5"/><circle cx="349.5" cy="286.42" r="4" fill="#f3bd81"><title>Block 29 · -8.406 ms</title></circle>
+<path d="M364.5 278.5V271.26" stroke="#76dcce" stroke-width="2.5"/><circle cx="364.5" cy="271.26" r="4" fill="#76dcce"><title>Block 30 · +7.689 ms</title></circle>
+<path d="M379.5 278.5V268.32" stroke="#76dcce" stroke-width="2.5"/><circle cx="379.5" cy="268.32" r="4" fill="#76dcce"><title>Block 31 · +10.813 ms</title></circle>
+<text x="237" y="371" font-size="17" fill="#f3f8fa" font-weight="550" text-anchor="middle">13/20 faster   ·   median +6.0 ms</text>
+<text x="570" y="79" font-size="19" fill="#f3f8fa" font-weight="600" text-anchor="middle">Four serial requests</text>
+<rect x="413" y="98" width="314" height="248" rx="5" fill="#173749"/>
+<path d="M413 335.0h314" stroke="#3b5868"/>
+<path d="M413 278.5h314" stroke="#c5dbe6"/>
+<path d="M413 222.0h314" stroke="#3b5868"/>
+<path d="M413 165.5h314" stroke="#3b5868"/>
+<path d="M413 109.0h314" stroke="#3b5868"/>
+<path d="M427.5 278.5V297.79" stroke="#f3bd81" stroke-width="2.5"/><circle cx="427.5" cy="297.79" r="4" fill="#f3bd81"><title>Block 12 · -20.490 ms</title></circle>
+<path d="M442.5 278.5V255.31" stroke="#76dcce" stroke-width="2.5"/><circle cx="442.5" cy="255.31" r="4" fill="#76dcce"><title>Block 13 · +24.625 ms</title></circle>
+<path d="M457.5 278.5V220.9" stroke="#76dcce" stroke-width="2.5"/><circle cx="457.5" cy="220.9" r="4" fill="#76dcce"><title>Block 14 · +61.163 ms</title></circle>
+<path d="M472.5 278.5V283.58" stroke="#f3bd81" stroke-width="2.5"/><circle cx="472.5" cy="283.58" r="4" fill="#f3bd81"><title>Block 15 · -5.398 ms</title></circle>
+<path d="M487.5 278.5V297.69" stroke="#f3bd81" stroke-width="2.5"/><circle cx="487.5" cy="297.69" r="4" fill="#f3bd81"><title>Block 16 · -20.376 ms</title></circle>
+<path d="M502.5 278.5V272.53" stroke="#76dcce" stroke-width="2.5"/><circle cx="502.5" cy="272.53" r="4" fill="#76dcce"><title>Block 17 · +6.337 ms</title></circle>
+<path d="M517.5 278.5V290.88" stroke="#f3bd81" stroke-width="2.5"/><circle cx="517.5" cy="290.88" r="4" fill="#f3bd81"><title>Block 18 · -13.146 ms</title></circle>
+<path d="M532.5 278.5V122.39" stroke="#76dcce" stroke-width="2.5"/><circle cx="532.5" cy="122.39" r="4" fill="#76dcce"><title>Block 19 · +165.780 ms</title></circle>
+<path d="M547.5 278.5V223.41" stroke="#76dcce" stroke-width="2.5"/><circle cx="547.5" cy="223.41" r="4" fill="#76dcce"><title>Block 20 · +58.505 ms</title></circle>
+<path d="M562.5 278.5V271.33" stroke="#76dcce" stroke-width="2.5"/><circle cx="562.5" cy="271.33" r="4" fill="#76dcce"><title>Block 21 · +7.616 ms</title></circle>
+<path d="M577.5 278.5V308.62" stroke="#f3bd81" stroke-width="2.5"/><circle cx="577.5" cy="308.62" r="4" fill="#f3bd81"><title>Block 22 · -31.985 ms</title></circle>
+<path d="M592.5 278.5V278.94" stroke="#f3bd81" stroke-width="2.5"/><circle cx="592.5" cy="278.94" r="4" fill="#f3bd81"><title>Block 23 · -0.467 ms</title></circle>
+<path d="M607.5 278.5V232.46" stroke="#76dcce" stroke-width="2.5"/><circle cx="607.5" cy="232.46" r="4" fill="#76dcce"><title>Block 24 · +48.894 ms</title></circle>
+<path d="M622.5 278.5V283.6" stroke="#f3bd81" stroke-width="2.5"/><circle cx="622.5" cy="283.6" r="4" fill="#f3bd81"><title>Block 25 · -5.414 ms</title></circle>
+<path d="M637.5 278.5V183.51" stroke="#76dcce" stroke-width="2.5"/><circle cx="637.5" cy="183.51" r="4" fill="#76dcce"><title>Block 26 · +100.877 ms</title></circle>
+<path d="M652.5 278.5V305.26" stroke="#f3bd81" stroke-width="2.5"/><circle cx="652.5" cy="305.26" r="4" fill="#f3bd81"><title>Block 27 · -28.413 ms</title></circle>
+<path d="M667.5 278.5V269.15" stroke="#76dcce" stroke-width="2.5"/><circle cx="667.5" cy="269.15" r="4" fill="#76dcce"><title>Block 28 · +9.927 ms</title></circle>
+<path d="M682.5 278.5V326.82" stroke="#f3bd81" stroke-width="2.5"/><circle cx="682.5" cy="326.82" r="4" fill="#f3bd81"><title>Block 29 · -51.315 ms</title></circle>
+<path d="M697.5 278.5V293.38" stroke="#f3bd81" stroke-width="2.5"/><circle cx="697.5" cy="293.38" r="4" fill="#f3bd81"><title>Block 30 · -15.801 ms</title></circle>
+<path d="M712.5 278.5V262.16" stroke="#76dcce" stroke-width="2.5"/><circle cx="712.5" cy="262.16" r="4" fill="#76dcce"><title>Block 31 · +17.354 ms</title></circle>
+<text x="570" y="371" font-size="17" fill="#f3f8fa" font-weight="550" text-anchor="middle">10/20 faster   ·   median +2.9 ms</text>
+<text x="903" y="79" font-size="19" fill="#f3f8fa" font-weight="600" text-anchor="middle">Four parallel requests</text>
+<rect x="746" y="98" width="314" height="248" rx="5" fill="#173749"/>
+<path d="M746 335.0h314" stroke="#3b5868"/>
+<path d="M746 278.5h314" stroke="#c5dbe6"/>
+<path d="M746 222.0h314" stroke="#3b5868"/>
+<path d="M746 165.5h314" stroke="#3b5868"/>
+<path d="M746 109.0h314" stroke="#3b5868"/>
+<path d="M760.5 278.5V278.84" stroke="#f3bd81" stroke-width="2.5"/><circle cx="760.5" cy="278.84" r="4" fill="#f3bd81"><title>Block 12 · -0.362 ms</title></circle>
+<path d="M775.5 278.5V312.13" stroke="#f3bd81" stroke-width="2.5"/><circle cx="775.5" cy="312.13" r="4" fill="#f3bd81"><title>Block 13 · -35.715 ms</title></circle>
+<path d="M790.5 278.5V248.56" stroke="#76dcce" stroke-width="2.5"/><circle cx="790.5" cy="248.56" r="4" fill="#76dcce"><title>Block 14 · +31.790 ms</title></circle>
+<path d="M805.5 278.5V264.1" stroke="#76dcce" stroke-width="2.5"/><circle cx="805.5" cy="264.1" r="4" fill="#76dcce"><title>Block 15 · +15.293 ms</title></circle>
+<path d="M820.5 278.5V295.37" stroke="#f3bd81" stroke-width="2.5"/><circle cx="820.5" cy="295.37" r="4" fill="#f3bd81"><title>Block 16 · -17.915 ms</title></circle>
+<path d="M835.5 278.5V243.54" stroke="#76dcce" stroke-width="2.5"/><circle cx="835.5" cy="243.54" r="4" fill="#76dcce"><title>Block 17 · +37.126 ms</title></circle>
+<path d="M850.5 278.5V271.07" stroke="#76dcce" stroke-width="2.5"/><circle cx="850.5" cy="271.07" r="4" fill="#76dcce"><title>Block 18 · +7.886 ms</title></circle>
+<path d="M865.5 278.5V166.66" stroke="#76dcce" stroke-width="2.5"/><circle cx="865.5" cy="166.66" r="4" fill="#76dcce"><title>Block 19 · +118.767 ms</title></circle>
+<path d="M880.5 278.5V284.08" stroke="#f3bd81" stroke-width="2.5"/><circle cx="880.5" cy="284.08" r="4" fill="#f3bd81"><title>Block 20 · -5.927 ms</title></circle>
+<path d="M895.5 278.5V296.62" stroke="#f3bd81" stroke-width="2.5"/><circle cx="895.5" cy="296.62" r="4" fill="#f3bd81"><title>Block 21 · -19.243 ms</title></circle>
+<path d="M910.5 278.5V295.58" stroke="#f3bd81" stroke-width="2.5"/><circle cx="910.5" cy="295.58" r="4" fill="#f3bd81"><title>Block 22 · -18.137 ms</title></circle>
+<path d="M925.5 278.5V264.55" stroke="#76dcce" stroke-width="2.5"/><circle cx="925.5" cy="264.55" r="4" fill="#76dcce"><title>Block 23 · +14.812 ms</title></circle>
+<path d="M940.5 278.5V307.98" stroke="#f3bd81" stroke-width="2.5"/><circle cx="940.5" cy="307.98" r="4" fill="#f3bd81"><title>Block 24 · -31.311 ms</title></circle>
+<path d="M955.5 278.5V237.06" stroke="#76dcce" stroke-width="2.5"/><circle cx="955.5" cy="237.06" r="4" fill="#76dcce"><title>Block 25 · +44.003 ms</title></circle>
+<path d="M970.5 278.5V266.45" stroke="#76dcce" stroke-width="2.5"/><circle cx="970.5" cy="266.45" r="4" fill="#76dcce"><title>Block 26 · +12.801 ms</title></circle>
+<path d="M985.5 278.5V268.73" stroke="#76dcce" stroke-width="2.5"/><circle cx="985.5" cy="268.73" r="4" fill="#76dcce"><title>Block 27 · +10.377 ms</title></circle>
+<path d="M1000.5 278.5V242.05" stroke="#76dcce" stroke-width="2.5"/><circle cx="1000.5" cy="242.05" r="4" fill="#76dcce"><title>Block 28 · +38.713 ms</title></circle>
+<path d="M1015.5 278.5V313.0" stroke="#f3bd81" stroke-width="2.5"/><circle cx="1015.5" cy="313.0" r="4" fill="#f3bd81"><title>Block 29 · -36.635 ms</title></circle>
+<path d="M1030.5 278.5V308.39" stroke="#f3bd81" stroke-width="2.5"/><circle cx="1030.5" cy="308.39" r="4" fill="#f3bd81"><title>Block 30 · -31.741 ms</title></circle>
+<path d="M1045.5 278.5V290.63" stroke="#f3bd81" stroke-width="2.5"/><circle cx="1045.5" cy="290.63" r="4" fill="#f3bd81"><title>Block 31 · -12.883 ms</title></circle>
+<text x="903" y="371" font-size="17" fill="#f3f8fa" font-weight="550" text-anchor="middle">10/20 faster   ·   median +3.8 ms</text>
+<text x="26" y="401" font-size="16" fill="#76dcce" font-weight="650" text-anchor="start">+ Faster</text>
+<text x="132" y="401" font-size="16" fill="#f3bd81" font-weight="650" text-anchor="start">− Slower</text>
+<text x="1064" y="401" font-size="16" fill="#bdd2dd" font-weight="450" text-anchor="end">Blocks 12–31 from left to right   ·   Separate fixed and interactive studies</text>
+</g></svg>

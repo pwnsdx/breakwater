@@ -28,8 +28,8 @@ def order():
             yield arm, i
 
 
-def plan(i):
-    rng = Random(SEED + 4000 + i)
+def plan(i, *, offset=4000):
+    rng = Random(SEED + offset + i)
     labels = list(LABELS)
     rng.shuffle(labels)
     return labels, [
@@ -143,7 +143,7 @@ def completion_us(window):
     return max(e[-1] for e in events) - events[0][2]
 
 
-def score(sessions, test, labels):
+def score(sessions, test, labels, *, train=range(8)):
     def features(i):
         for w in sessions[i]["windows"]:
             if w["label"] in labels:
@@ -151,7 +151,7 @@ def score(sessions, test, labels):
                 yield w["label"], _features(packets, False, bins_100ms=28)[0]
 
     training = {label: [] for label in labels}
-    for i in range(8):
+    for i in train:
         for label, x in features(i):
             training[label].append(x)
     fit = _Classifier(training)

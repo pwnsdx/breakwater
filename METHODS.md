@@ -49,3 +49,5 @@ The complete-frame comparison used the pooled delay and classification checks. T
 ## Follow-up research
 
 The [seven follow-up investigations](research/README.md) extend the original study without changing its endpoints, recordings or paper. Their [separate measurement file](research/interactive.jsonl.gz) contains 112 new attempts. Its timestamps within windows use **microseconds**. Use [the new data dictionary](research/interactive.md#data-dictionary) and [its own checksum manifest](research/SHA256SUMS). The original ten exports and their units are unchanged.
+
+A [subsequent preview experiment](research/arrival.md) adds 128 sessions on the short link. It compares two Economy builds with 12 training and 20 held-out pairs for each of two workloads. Its [measurements](research/arrival.jsonl.gz) use **milliseconds for fixed windows** and **microseconds for interactive windows**. See the [data dictionary](research/arrival.md#data-dictionary), [checksum](research/arrival.sha256) and [results](results/arrival.json). The additional analysis restricted to pairs with read-ahead active on both sides was exploratory and leaves the planned comparisons intact.

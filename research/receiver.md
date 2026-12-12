@@ -1,6 +1,6 @@
 # Can delivery advance while feedback stays on schedule?
 
-**In this ordered-stream model, one extra preview between scheduled reads saved a median 22 ms on complete, regularly spaced arrivals.** It saved nothing on the chosen fragmented arrival pattern. A persistent queue also erased the improvement at p95. These are exploratory simulations. We have only simulated the candidate.
+**In this ordered-stream model, one extra preview between scheduled reads saved a median 22 ms on complete, regularly spaced arrivals.** It saved nothing on the chosen fragmented arrival pattern. A persistent queue also erased the improvement at p95. These are simulation results. A [later Linux experiment](arrival.md) tested a more conservative variant with real tunnel software.
 
 ## Two views of the same stream
 
@@ -10,7 +10,7 @@ The [candidate](../analysis/receiver_study.py) keeps the five-slot startup gate 
 
 Early decoding can change how the decoder groups records. Consider an application record ending at byte 2,736. A later group with a silent 112-byte control record can leave its upper bound at 2,848. Using the earlier group would allow feedback a tick sooner. To avoid that change, a second cursor reconstructs the byte boundaries the scheduled decoder would have seen. It defers newly decoded observations until that cursor admits them, then tightens bounds in the same order as the original model.
 
-The model assumes exact attribution of decoder events to frames, including knowledge of which frames are silent. Without such attribution an implementation cannot claim this equivalence. A separate local experiment would need to verify that property.
+The model assumes exact attribution of decoder events to frames, including knowledge of which frames are silent. Without such attribution an implementation cannot claim this equivalence. The lab variant instead holds all new receipts until the regular read and preview cover the prefix. This can delay an older receipt.
 
 ## What should remain invariant?
 
@@ -41,4 +41,4 @@ Could one timer salvage a preview spent on a partial header or body? After seein
 
 For a queued burst of B bytes followed by A(n) more bytes through the next n grants, clearing the queue requires **B + A(n) ≤ 912n**. When arrivals consistently consume the entire grant, a backlog cannot drain during the workload. Earlier decoding cannot create spare service capacity. The 57 ms scenario illustrates the benefit of spare capacity at lower offered load. It leaves the receiver grants unchanged and does not establish a safe production rate.
 
-A useful next test would compare arrival-triggered and delayed previews under identical interactive workloads, recording actual wakeups, extra copies, stalled feedback, changes in acknowledgment timing and held-out classification. No network performance improvement follows from this simulation alone.
+The [arrival experiment](arrival.md) measured the immediate preview. A delayed preview under fragmentation remains an open question. Future tests could also measure extra copies, delayed feedback and changes in acknowledgment timing.

@@ -81,12 +81,20 @@ On this workload Paired used fewer bytes and finished much sooner than revised B
 | Question | Finding |
 | --- | --- |
 | [1. Can stronger observers identify more windows?](research/observers.md) | An ensemble of decision trees identified 34/96 Economy windows, 91/96 Mirror windows and 85/96 Paired windows in the original five-arm data. |
-| [2. Can queued records be delivered earlier?](research/receiver.md) | In a model, an extra preview cut steady delivery p95 from 38 to 18 ms. Fragmentation erased that gain. |
+| [2. Can queued records be delivered earlier?](research/receiver.md) | A model predicted a 20 ms improvement at p95 for steady arrivals. A [new lab test](research/arrival.md) found a 6 ms median paired improvement for bursts and mixed interactive results. |
 | [3. What happens when a link stalls?](research/receiver.md#six-stress-cases) | At capacity, a backlog persisted in the simulation. The lab also tested 48 and 80 ms links separately. |
 | [4. Can traffic fall below 100 MB/h?](research/envelopes.md) | Yes in the model, with a cost. The best fixed schedule tested under that cap had 154.5 ms of queueing at p95 before network delay. |
 | [5. Can each connection use different timing?](research/envelopes.md#change-the-timing-without-changing-the-budget) | Shuffling two grants preserved the budget every 120 ms and increased simulated delay. A privacy benefit remains unproven. |
 | [6. What if replies trigger new requests?](research/interactive.md) | On the 16 ms link, revised Economy finished four serial exchanges sooner in all eight held-out pairs. Median paired saving was 159 ms. |
 | [7. What can we prove?](research/overlap.md) | In an ideal model with a strict 100 ms deadline, the cheapest common trace for two known schedules averaged 1.48× payload. |
+
+### Testing a second preview
+
+[Read the experiment](research/arrival.md) · [See every pair](results/arrival.svg) · [Inspect the results](results/arrival.json)
+
+The next experiment compared ordinary read-ahead with an extra preview between scheduled reads. All **128 sessions** completed. Burst download p95 improved in 13 of 20 held-out pairs. Serial and parallel requests each finished sooner in 10 of 20 pairs. The interactive classifier identified **25/60** windows with the extra preview, up from **20/60**.
+
+The largest interactive gains came from a pair where only one build enabled read-ahead at startup. Across the 19 pairs where both enabled it, median savings were within half a millisecond of zero. **Ordinary read-ahead remains the default.**
 
 ## Reproduce the analysis
 
@@ -106,7 +114,7 @@ python3 -m analysis.research --check
 python3 -m analysis.read_ahead
 ```
 
-The verifier checks the ten original data files and the new interactive dataset against their SHA-256 manifests, reconstructs the scheduled workloads and recomputes the classifiers, matched tests, bootstrap screens and figures. It compares all generated outputs byte for byte with the saved versions. The model prints a synthetic three-tick example of early delivery and delayed feedback.
+The verifier checks the ten original data files and both follow-up datasets against their SHA-256 manifests, reconstructs the scheduled workloads and recomputes the classifiers, matched tests, bootstrap screens and figures. It compares all generated outputs byte for byte with the saved versions. The model prints a synthetic three-tick example of early delivery and delayed feedback.
 
 To regenerate the outputs after editing the analysis, run `make replay`. To compile the paper, run `make paper` with pdfLaTeX, Latin Modern, TikZ, booktabs, fancyhdr, microtype, hyperref and bookmark installed. The PDF is included for readers without TeX. Different TeX releases can produce different PDF bytes.
 
