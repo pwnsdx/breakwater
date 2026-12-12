@@ -38,3 +38,16 @@
 +
          case OCC_MTU_REQUEST:
              dmsg(D_PACKET_CONTENT, "RECEIVED OCC_MTU_REQUEST");
+--- a/src/openvpn/init.c
++++ b/src/openvpn/init.c
+@@ -3345,2 +3345,10 @@
+         to.data_epoch_supported = true;
++        /* Modified 2026-12-12 for Breakwater under the OpenVPN 2.7.10 license.
++         * The dedicated TCP exit uses a four-byte packet ID. The optional
++         * data epoch format adds four more bytes per encrypted record. */
++        if (options->tls_client && options->pull && options->ce.proto == PROTO_TCP_CLIENT
++            && options->dev_node && strncmp(options->dev_node, "unix:", 5) == 0)
++        {
++            to.data_epoch_supported = false;
++        }
+     }

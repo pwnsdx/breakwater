@@ -37,6 +37,12 @@ The client stops if the expected 24 bytes of data-channel overhead are
 missing or the receipt cannot be delivered. The TCP length prefix adds
 two more bytes outside that calculation.
 
+OpenVPN 2.7 can negotiate an eight-byte packet ID for data epochs. The
+dedicated userspace TCP client requests the standard four-byte packet ID
+when using its private Unix device. The AEAD cipher and authentication
+checks stay in place. If a peer requires another format the session cannot
+be admitted. No change is made to either server.
+
 ## License
 
 OpenVPN is copyright 2002–2026 OpenVPN Inc and its contributors.
