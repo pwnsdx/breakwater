@@ -50,6 +50,15 @@ encoder consumes a packet. This keeps the slot rate fixed during an upload
 burst. The operating system may still queue or drop excess traffic. A
 stalled codec, late replies and an excessive return balance remain terminal.
 
+The userspace TCP client allocates its receive window before it can
+calibrate the connection. The old 2,736-byte buffer held only 114 ms of
+traffic at 192 kbit/s. A longer round trip could stall replies even on
+an idle, lossless link. The window now holds 11 slots (10,032 bytes),
+enough for the longest accepted flight of nine slots plus two for window
+updates. Each read grant still consumes at most 912 bytes. The larger
+window can change packet bursts on the entry link. The published
+classification results predate this change.
+
 Application data and cover replies share one ordered TCP stream. A burst
 can leave a valid reply behind several scheduled reads. The userspace
 adapter enables `Controller::enable_queue_tolerance` before the first slot.
@@ -60,12 +69,22 @@ or a reply age of 4.56 s still ends the session. The Linux reference relay
 keeps its original 900 ms deadline.
 
 At 24 outstanding requests the adapter finishes any partial record and
-holds new application packets while continuing scheduled cover. Each
+holds new application packets while continuing scheduled cover. After
+a pause, replacing each full reply with a new full request could leave
+the application blocked indefinitely. While input is on hold and the
+return balance is zero, the adapter reduces the next reply goal by at
+most the outstanding cover bytes above the initial prefill. The minimum
+reply remains 128 bytes. Every receipt must still arrive in order. Each
 additional pending request requires another slot of settled bytes since
 the oldest request. The ledger holds at most 120 requests. The adapter
 discards device datagrams above the 1,280-byte MTU locally. Neither case
 grants extra reads or writes. See the [ordered stream regression](core/src/queued_tests.rs)
 for a synthetic burst that exceeded the original deadline.
+
+The [delayed TCP tests](transport/src/mobile_tests.rs) run two smoltcp
+endpoints on a virtual clock. They check four application exchanges at
+170, 300, 330 and 334 ms round trips and recovery after a 450 ms pause
+on the return path at 300 ms. These trials use no physical network.
 
 On a calibrated five-slot reserve, both transports can preview up to
 1,824 bytes already buffered after a scheduled read. Only complete records

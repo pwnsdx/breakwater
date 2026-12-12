@@ -554,3 +554,7 @@ impl Relay {
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "mobile_tests.rs"]
+mod mobile_tests;

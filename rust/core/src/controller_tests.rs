@@ -82,6 +82,36 @@ fn a_busy_stream_is_still_bounded_by_one_period() {
 }
 
 #[test]
+fn pressure_reuses_only_committed_cover_above_prefill() {
+    let mut c = queued();
+    for _ in 0..MAX_PENDING {
+        issue(&mut c);
+    }
+    let floor = c.prefill() * SLOT_BYTES;
+    let mut shortened = false;
+    let mut full = false;
+    // One full slot of authenticated service per tick, with one tick
+    // of data in the stream before the cover at the head of the queue.
+    c.observe(c.next_ms(), SLOT_BYTES, false).unwrap();
+    for _ in 0..PREFILL_SLOTS * 2 {
+        let now = c.next_ms();
+        let committed: usize = c.pending.iter().map(|p| p.size).sum();
+        let balanced = c.balance == 0;
+        let oldest = c.pending.front().unwrap().size;
+        let next = issue(&mut c);
+        assert_eq!(c.pending.len(), MAX_PENDING + 1);
+        if balanced {
+            assert_eq!(c.balance, 0);
+            assert!(SLOT_BYTES - next <= committed.saturating_sub(floor));
+            shortened |= next < SLOT_BYTES;
+            full |= shortened && next == SLOT_BYTES;
+        }
+        c.observe(now, oldest, true).unwrap();
+    }
+    assert!(shortened && full);
+}
+
+#[test]
 fn a_missing_receipt_expires_at_the_absolute_age_even_with_continuous_service() {
     let mut c = queued();
     for _ in 0..c.prefill() {

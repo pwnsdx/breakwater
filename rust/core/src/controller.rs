@@ -22,7 +22,10 @@ pub(crate) const PREFILL_MS: u64 = 14;
 const CLOSING_SLOTS: usize = 3;
 const MIN_RETURN: usize = 128;
 const MIN_RESERVE: usize = 5;
-const MAX_RESERVE: usize = 11;
+/// Largest supported reserve, including two slots beyond the calibrated
+/// flight. Transports with a fixed TCP window must provision it before
+/// the first probe can measure the path.
+pub const MAX_RESERVE: usize = 11;
 const MAX_PENDING: usize = 24;
 const REPLY_TIMEOUT_MS: u64 = 900;
 const MAX_IMBALANCE_SLOTS: i32 = 16;
@@ -98,7 +101,7 @@ pub struct Controller {
     // retire entries. TCP delivers complete inner records in order.
     pending: VecDeque<Pending>,
     progress: Option<Progress>,
-    // Requested cover + observed IP bytes - cumulative target through
+    // Requested cover + observed IP bytes - cumulative return goal through
     // the last issued slot. Positive means we owe less cover next time.
     balance: i32,
     fault: Option<Fault>,
@@ -351,23 +354,33 @@ impl Controller {
             return self.fail(Fault::Timeout);
         }
 
+        let committed = self.pending.iter().map(|p| p.size).sum::<usize>();
+        // After a gap, replacing every full reply with a full request can
+        // keep the input gate closed forever. At a balanced ledger, use
+        // cover already in flight above the entire startup prefill to meet
+        // part of this slot's return goal. Neither grant an extra read nor
+        // retire a receipt. The upload is still exactly one full slot.
+        let goal = if self.backpressured() && self.balance == 0 {
+            let excess = committed.saturating_sub(initial * quantum);
+            quantum.saturating_sub(excess).max(MIN_RETURN)
+        } else {
+            quantum
+        };
         let bytes = if left <= CLOSING_SLOTS {
             // Allocate the still-unpaid target across the remaining slots.
             // Carry infeasible shortfalls or excess into the next epoch.
             let left = left as i32;
-            let share = (left * quantum as i32 - self.balance) / left;
+            let share = (left * goal as i32 - self.balance) / left;
             share.clamp(MIN_RETURN as i32, quantum as i32) as usize
-        } else if prefill
-            || self.pending.iter().map(|p| p.size).sum::<usize>() < self.reserve_slots() * quantum
-        {
-            quantum
+        } else if prefill || committed < self.reserve_slots() * quantum {
+            goal
         } else {
             // Spend only the surplus we have actually observed. A deep
             // startup queue alone cannot justify a permanent shortfall:
             // later requests can never return more than one whole slot.
-            (quantum as i32 - self.balance).clamp(MIN_RETURN as i32, quantum as i32) as usize
+            (goal as i32 - self.balance).clamp(MIN_RETURN as i32, quantum as i32) as usize
         };
-        self.charge(bytes as i32 - quantum as i32)?;
+        self.charge(bytes as i32 - goal as i32)?;
         self.pending.push_back(Pending {
             sent: now_ms,
             size: bytes,

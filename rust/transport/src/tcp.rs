@@ -1,7 +1,7 @@
 //! A single TCP client on the entry tunnel's IP link. There is deliberately no
 //! system `connect()`, DNS lookup, IP forwarding or default physical interface.
 use super::{AF_INET, Fault, Framing, Result, send};
-use breakwater_core::controller::SLOT_BYTES;
+use breakwater_core::controller::{MAX_RESERVE, SLOT_BYTES};
 use smoltcp::{
     iface::{Config, Interface, SocketHandle, SocketSet},
     phy::{Device, DeviceCapabilities, Medium, RxToken, TxToken},
@@ -80,6 +80,19 @@ pub struct Link {
 
 impl Link {
     pub fn new(local: Ipv4Addr, peer: SocketAddrV4, seed: u64) -> Result<Self> {
+        // smoltcp fixes the receive capacity before the SYN. Calibration
+        // happens inside this stream, so allow for the longest supported
+        // flight plus window updates. The read clock still grants one slot.
+        Self::with_buffers(local, peer, seed, SLOT_BYTES * MAX_RESERVE, SLOT_BYTES * 24)
+    }
+
+    fn with_buffers(
+        local: Ipv4Addr,
+        peer: SocketAddrV4,
+        seed: u64,
+        receive: usize,
+        transmit: usize,
+    ) -> Result<Self> {
         if peer.port() == 0
             || peer.ip().is_unspecified()
             || peer.ip().is_broadcast()
@@ -110,8 +123,8 @@ impl Link {
             .map_err(|_| Fault)?;
         let mut sockets = SocketSet::new(vec![]);
         let mut socket = Socket::new(
-            SocketBuffer::new(vec![0; SLOT_BYTES * 3]),
-            SocketBuffer::new(vec![0; SLOT_BYTES * 24]),
+            SocketBuffer::new(vec![0; receive]),
+            SocketBuffer::new(vec![0; transmit]),
         );
         socket.set_ack_delay(None);
         socket.set_nagle_enabled(false);
@@ -208,7 +221,9 @@ impl Link {
     }
 
     pub fn listen(local: SocketAddrV4, remote: SocketAddrV4) -> Self {
-        let mut peer = Self::new(*local.ip(), remote, 77).unwrap();
+        // A test server should not mirror a small client window. Otherwise
+        // upload stalls can mask a regression in the client's return path.
+        let mut peer = Self::with_buffers(*local.ip(), remote, 77, 60 * 1024, 60 * 1024).unwrap();
         peer.local = local;
         peer.socket().abort();
         peer.socket().listen(local.port()).unwrap();
