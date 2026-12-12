@@ -22,7 +22,14 @@ fn ip(args: &[&str]) -> io::Result<()> {
 }
 
 fn create(name: &str) -> io::Result<File> {
-    assert!(name.len() < libc::IFNAMSIZ);
+    if name.is_empty()
+        || name.len() >= libc::IFNAMSIZ
+        || !name
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
+    {
+        return Err(io::Error::other("invalid TUN interface name"));
+    }
     let file = OpenOptions::new()
         .read(true)
         .write(true)
@@ -45,8 +52,8 @@ fn create(name: &str) -> io::Result<File> {
 
 /// Reserve the host interface before calibration. Keep it DOWN and unnumbered
 /// until the parent admits this authenticated, calibrated exit.
-pub fn reserve_host() -> io::Result<File> {
-    create("bw0")
+pub fn reserve_host(interface: &str) -> io::Result<File> {
+    create(interface)
 }
 
 pub fn isolated(address: Ipv4Addr) -> io::Result<File> {

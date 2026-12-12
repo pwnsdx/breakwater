@@ -2,14 +2,11 @@
 //! that socket. The unprivileged codec connects to a private namespace's
 //! loopback or, with an external supervisor, an authenticated loopback port.
 
-#[path = "management.rs"]
-mod management;
-#[path = "profile.rs"]
-mod profile;
+use crate::{Launch, Link, Provider, management};
 use std::{
     env, fs,
     io::{self, BufRead, BufReader, IoSlice, IoSliceMut, Read, Write},
-    net::{Ipv4Addr, SocketAddrV4, TcpListener, TcpStream},
+    net::{Ipv4Addr, TcpListener, TcpStream},
     os::{
         fd::{AsFd, AsRawFd, FromRawFd, OwnedFd},
         unix::{
@@ -40,91 +37,24 @@ use zeroize::Zeroizing;
 
 use crate::controller::{Controller, SLOT_BYTES};
 
-const ENGINE: &str = "/usr/local/libexec/breakwater-openvpn";
-const HANDOFF: &str = "/usr/local/sbin/breakwater";
-const ENGINE_USER: &str = "breakwater";
-const MARK: u32 = 0x4257_4d4b;
-const BAD_ARGS: &str = "expected [--whole-device] --entry tunN|ovpnN|xfrmN|ipsecN --exit IPv4:TCP-port --server-name CERT_CN [--profile economy]";
 const AUTH_FAILED: &str =
     "expected two credential lines on a pipe or private root-owned stdin file";
 const LAUNCH: Duration = Duration::from_secs(10);
 
-fn invalid(message: &'static str) -> io::Error {
+pub(crate) fn invalid(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, message)
 }
 
-struct Options {
-    whole_device: bool,
-    entry: String,
-    exit: SocketAddrV4,
-    server_name: String,
-}
-
-impl Options {
-    fn parse(args: &[String]) -> io::Result<Self> {
-        let whole_device = args.first().is_some_and(|arg| arg == "--whole-device");
-        let args = &args[usize::from(whole_device)..];
-        let (mut entry, mut exit) = (None, None);
-        let mut name = None;
-        let mut alias_seen = false;
-        for pair in args.chunks(2) {
-            let [key, value] = pair else {
-                return Err(invalid(BAD_ARGS));
-            };
-            match key.as_str() {
-                "--server-name" if name.is_none() && profile::valid_name(value) => {
-                    name = Some(value.clone())
-                }
-                "--entry" if entry.is_none() => entry = Some(value.clone()),
-                "--profile" if !alias_seen => {
-                    if value != "economy" {
-                        return Err(invalid("only --profile economy is supported"));
-                    }
-                    alias_seen = true;
-                }
-                "--exit" if exit.is_none() => {
-                    exit = Some(
-                        value
-                            .parse::<SocketAddrV4>()
-                            .map_err(|_| invalid(BAD_ARGS))?,
-                    );
-                }
-                _ => return Err(invalid(BAD_ARGS)),
-            }
-        }
-        let entry = entry.ok_or_else(|| invalid(BAD_ARGS))?;
-        let exit = exit.ok_or_else(|| invalid(BAD_ARGS))?;
-        let addr = exit.ip();
-        if !entry_name(&entry)
-            || exit.port() == 0
-            || addr.octets()[0] == 0
-            || addr.octets()[0] >= 224
-            || addr.is_loopback()
-            || addr.is_link_local()
-        {
-            return Err(invalid(BAD_ARGS));
-        }
-        Ok(Self {
-            whole_device,
-            server_name: name.ok_or_else(|| invalid(BAD_ARGS))?,
-            entry,
-            exit,
-        })
-    }
-
-    fn config(&self, listener: Option<u16>) -> io::Result<Zeroizing<String>> {
-        trusted(Path::new(ENGINE))?;
-        trusted(Path::new(HANDOFF))?;
-        profile::load(self.exit.port(), &self.server_name, listener)
-    }
-}
-
 // Neither the privileged program nor its trust files can have a writable or symlinked ancestor.
-fn trusted(path: &Path) -> io::Result<()> {
+/// Check a fixed root-owned regular file and all ancestor directories.
+pub fn trusted(path: &Path) -> io::Result<()> {
     trusted_path(path, true)
 }
 
 fn trusted_path(path: &Path, file: bool) -> io::Result<()> {
+    if !path.is_absolute() {
+        return Err(invalid("expected an absolute path"));
+    }
     for component in path.ancestors() {
         let meta = fs::symlink_metadata(component)?;
         if meta.uid() != 0
@@ -147,7 +77,7 @@ struct Login {
 }
 
 impl Login {
-    fn read(input: impl AsFd) -> io::Result<Self> {
+    fn read(input: impl AsFd, valid: fn(&str, &str) -> bool) -> io::Result<Self> {
         let stat = nix::sys::stat::fstat(&input)?;
         if stat.st_mode & 0o077 != 0
             || !(stat.st_mode & libc::S_IFMT == libc::S_IFIFO
@@ -165,16 +95,16 @@ impl Login {
             }
             used += n;
         }
-        Self::parse(&bytes[..used])
+        Self::parse(&bytes[..used], valid)
     }
 
-    fn parse(bytes: &[u8]) -> io::Result<Self> {
+    fn parse(bytes: &[u8], valid: fn(&str, &str) -> bool) -> io::Result<Self> {
         let mut lines = std::str::from_utf8(bytes)
             .map_err(|_| invalid(AUTH_FAILED))?
             .lines();
         let user = lines.next().ok_or_else(|| invalid(AUTH_FAILED))?;
         let password = lines.next().ok_or_else(|| invalid(AUTH_FAILED))?;
-        if bytes.len() > 1024 || lines.next().is_some() {
+        if bytes.len() > 1024 || lines.next().is_some() || !valid(user, password) {
             return Err(invalid(AUTH_FAILED));
         }
         let command = |field, value| {
@@ -290,50 +220,35 @@ fn authenticate_codec(
     local.write_all(&[5, 0, 0, 1, 127, 0, 0, 1, 0, 0])
 }
 
-fn suffix(name: &str, prefix: &str) -> Option<u32> {
-    let n = name.strip_prefix(prefix)?;
-    (name.len() < libc::IFNAMSIZ && !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-        .then(|| n.parse().ok())
-        .flatten()
-}
-
-fn entry_name(name: &str) -> bool {
-    ["tun", "ovpn", "ipsec"]
-        .iter()
-        .any(|prefix| suffix(name, prefix).is_some())
-        || suffix(name, "xfrm").is_some_and(|id| id > 0)
-}
-
-fn valid_link(data: &[u8], name: &str) -> bool {
-    let Ok(items) = serde_json::from_slice::<Vec<serde_json::Value>>(data) else {
-        return false;
-    };
-    let [link] = items.as_slice() else {
-        return false;
-    };
-    let info = &link["linkinfo"];
-    entry_name(name)
-        && link["ifname"] == name
-        && link["flags"].as_array().is_some_and(|flags| {
-            flags.iter().any(|f| f == "UP") && !flags.iter().any(|f| f == "NO-CARRIER")
-        })
-        && match info["info_kind"].as_str() {
-            Some("tun") => {
-                (name.starts_with("tun") || name.starts_with("ipsec"))
-                    && info["info_data"]["type"] == "tun"
+impl Link {
+    /// Validate the single active device returned by iproute2 for this entry.
+    pub fn matches(self, data: &[u8], name: &str) -> bool {
+        let Ok(items) = serde_json::from_slice::<Vec<serde_json::Value>>(data) else {
+            return false;
+        };
+        let [link] = items.as_slice() else {
+            return false;
+        };
+        let info = &link["linkinfo"];
+        link["ifname"] == name
+            && link["flags"].as_array().is_some_and(|flags| {
+                flags.iter().any(|f| f == "UP") && !flags.iter().any(|f| f == "NO-CARRIER")
+            })
+            && match (self, info["info_kind"].as_str()) {
+                (Self::Tun | Self::TunOrOffload, Some("tun")) => info["info_data"]["type"] == "tun",
+                (Self::Offload | Self::TunOrOffload, Some("ovpn")) => true,
+                (Self::Xfrm(expected), Some("xfrm")) if expected != 0 => {
+                    let id = &info["info_data"]["if_id"];
+                    id == expected
+                        || id
+                            .as_str()
+                            .and_then(|v| v.strip_prefix("0x"))
+                            .and_then(|v| u32::from_str_radix(v, 16).ok())
+                            == Some(expected)
+                }
+                _ => false,
             }
-            Some("ovpn") => name.starts_with("ovpn") || name.starts_with("tun"),
-            Some("xfrm") => suffix(name, "xfrm").is_some_and(|expected| {
-                let id = &info["info_data"]["if_id"];
-                id == expected
-                    || id
-                        .as_str()
-                        .and_then(|v| v.strip_prefix("0x"))
-                        .and_then(|v| u32::from_str_radix(v, 16).ok())
-                        == Some(expected)
-            }),
-            _ => false,
-        }
+    }
 }
 
 pub(crate) fn ip_tool() -> io::Result<&'static str> {
@@ -345,20 +260,20 @@ pub(crate) fn ip_tool() -> io::Result<&'static str> {
     Err(invalid("missing trusted iproute2"))
 }
 
-fn connect(options: &Options, ip: &str) -> io::Result<TcpStream> {
+fn connect(options: &Launch<'_>, ip: &str) -> io::Result<TcpStream> {
     let s = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP))?;
     s.bind_device(Some(options.entry.as_bytes()))?;
-    if options.whole_device {
+    if let Some(host) = options.host {
         // The supervisor must exempt only this marked TCP connection to this peer
         // on this entry from the all-device route and output filter.
-        s.set_mark(MARK)?;
+        s.set_mark(host.mark)?;
     }
     let link = Command::new(ip)
         .env_clear()
-        .args(["-j", "-d", "link", "show", "dev", &options.entry])
+        .args(["-j", "-d", "link", "show", "dev", options.entry])
         .output()?;
     if !link.status.success()
-        || !valid_link(&link.stdout, &options.entry)
+        || !options.link.matches(&link.stdout, options.entry)
         || s.device()?.as_deref() != Some(options.entry.as_bytes())
     {
         return Err(invalid(
@@ -411,7 +326,10 @@ fn window(s: &Socket, bytes: usize) -> io::Result<()> {
     Ok(())
 }
 
-pub struct Session {
+pub struct Session<R> {
+    // Drop the registration before closing its associated transport.
+    _registration: R,
+    valid_address: fn(Ipv4Addr) -> bool,
     pub remote: TcpStream,
     pub local: TcpStream,
     pub child: Child,
@@ -422,7 +340,7 @@ pub struct Session {
     run_dir: Option<tempfile::TempDir>,
 }
 
-impl Drop for Session {
+impl<R> Drop for Session<R> {
     fn drop(&mut self) {
         let _ = self.child.kill();
         let _ = self.child.wait();
@@ -452,38 +370,41 @@ fn await_child<T>(
 
 /// Call before creating any threads. Only standalone launches create a
 /// network namespace. Host mode needs no namespace privileges.
-pub fn start(args: &[String]) -> io::Result<Session> {
-    let options = Options::parse(args)?;
+pub fn start<P: Provider>(provider: &P) -> io::Result<Session<P::Registration>> {
+    let options = provider.launch();
     if !Uid::effective().is_root() {
         return Err(invalid("root is required for the Linux tunnel"));
     }
     nix::sys::resource::setrlimit(nix::sys::resource::Resource::RLIMIT_CORE, 0, 0)?;
-    let account = User::from_name(ENGINE_USER)?
+    let account = User::from_name(options.user)?
         .filter(|user| !user.uid.is_root() && user.gid != Gid::from_raw(0))
-        .ok_or_else(|| invalid("missing unprivileged breakwater account"))?;
-    let runtime = Path::new("/run");
+        .ok_or_else(|| invalid("missing unprivileged exit account"))?;
+    let runtime = Path::new(options.runtime);
+    trusted(Path::new(options.engine))?;
+    trusted(Path::new(options.handoff))?;
     trusted_path(runtime, false)?;
     // Joining this one group lets us share root-owned sockets without
     // CAP_CHOWN. Command::uid removes supplementary groups in the child.
     nix::unistd::setgroups(&[account.gid])?;
     let app_listener = options
-        .whole_device
-        .then(|| TcpListener::bind((Ipv4Addr::LOCALHOST, 0)))
+        .host
+        .map(|_| TcpListener::bind((Ipv4Addr::LOCALHOST, 0)))
         .transpose()?;
-    let config = options.config(
+    let config = provider.profile(
         app_listener
             .as_ref()
             .map(TcpListener::local_addr)
             .transpose()?
             .map(|a| a.port()),
     )?;
-    let token = options.whole_device.then(ticket).transpose()?;
-    let login = Login::read(io::stdin())?;
+    let token = options.host.map(|_| ticket()).transpose()?;
+    let login = Login::read(io::stdin(), P::valid_login)?;
     let ip = ip_tool()?;
     let remote = connect(&options, ip)?;
+    let registration = provider.register(&remote, account.gid.as_raw())?;
     let host_tun = options
-        .whole_device
-        .then(crate::device::reserve_host)
+        .host
+        .map(|host| crate::device::reserve_host(host.interface))
         .transpose()?;
     let listener = if let Some(listener) = app_listener {
         listener
@@ -518,7 +439,7 @@ pub fn start(args: &[String]) -> io::Result<Session> {
     }
     chown(dir.path(), None, Some(account.gid))?;
     fs::set_permissions(dir.path(), fs::Permissions::from_mode(0o710))?;
-    let mut command = Command::new(ENGINE);
+    let mut command = Command::new(options.engine);
     let parent = process::id();
     command
         .current_dir(dir.path())
@@ -532,7 +453,7 @@ pub fn start(args: &[String]) -> io::Result<Session> {
             "--config",
             "stdin",
             "--dev-node",
-            &format!("unix:{}", HANDOFF),
+            &format!("unix:{}", options.handoff),
             "--script-security",
             "2",
             "--ifconfig-noexec",
@@ -587,6 +508,8 @@ pub fn start(args: &[String]) -> io::Result<Session> {
     })();
     match result {
         Ok(local) => Ok(Session {
+            _registration: registration,
+            valid_address: P::valid_address,
             remote,
             local,
             child,
@@ -679,13 +602,18 @@ fn receive_device(
         return Err(invalid("unexpected tunnel peer"));
     }
     let ip = Ipv4Addr::from(ip);
-    if !ip.is_private() {
+    if ip.is_loopback()
+        || ip.is_link_local()
+        || ip.is_unspecified()
+        || ip.is_multicast()
+        || ip.is_broadcast()
+    {
         return Err(invalid("invalid tunnel address"));
     }
     Ok((tun, ip))
 }
 
-impl Session {
+impl<R> Session<R> {
     pub fn take_device(&mut self) -> io::Result<Option<(UnixDatagram, Ipv4Addr)>> {
         if self.guard.is_some() {
             return Ok(None);
@@ -695,6 +623,9 @@ impl Session {
             other => other?,
         };
         let device = receive_device(&socket, self.child.id(), self.engine_uid)?;
+        if !(self.valid_address)(device.1) {
+            return Err(invalid("exit address outside provider policy"));
+        }
         self.guard = Some(socket);
         // The two reverse connections are single-use. Unlink their paths
         // before reporting ready, even if a later SIGINT skips Drop.

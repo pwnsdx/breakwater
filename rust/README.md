@@ -19,6 +19,39 @@ each direction before protocol overhead. Historical trials used roughly
 0.19–0.27 GB/hour combined. Actual usage depends on the entry and link.
 Slow links, CPU contention and sustained transfers can end a session.
 
+## Reuse the Rust crates
+
+| Package | Responsibility |
+| --- | --- |
+| [breakwater-core](core/src/lib.rs) | Portable Economy controller, timing, slot packing and authenticated return accounting. Uses the Rust standard library without external dependencies. |
+| [breakwater-relay](relay/src/lib.rs) | Linux socket binding, codec launch, TUN handoff, calibration, pacing, buffering and optional arrival preview. |
+| [breakwater-cli](cli/src/main.rs) | The standalone `breakwater` binary. Its [provider adapter](cli/src/options.rs) handles entry names, trust files and the exit profile. |
+
+For a downstream Cargo project, resolve a reviewed commit with
+`git rev-parse HEAD` in this checkout, then use its **full hash** for
+`--rev`. Run the following in the downstream project after setting
+`REV` to that hash.
+
+```sh
+cargo add breakwater-core --git https://github.com/pwnsdx/breakwater --rev "$REV"
+cargo add breakwater-relay --target 'cfg(target_os = "linux")' --git https://github.com/pwnsdx/breakwater --rev "$REV"
+```
+
+Commit the resulting lockfile. Only the core is needed for platform-neutral
+simulations. A Linux launcher implements [Provider](relay/src/lib.rs)
+and passes its parser to `breakwater_relay::command`. It must restrict
+allowed peers and interfaces, supply a fixed authenticated profile, and
+own the entry and any host policy. The relay holds any registration guard
+for the lifetime of the selected connection. No privileged launcher should
+accept arbitrary executable paths or raw profiles from another process.
+
+For regression tests enable the core's `test-vectors` feature on a
+dev-dependency and call `breakwater_core::test_vectors::assert_economy()`.
+It checks two [deterministic traces](core/src/test_vectors.rs) from the
+original standalone release, including admission, a delayed encoder,
+spanning records, cover targets and read grants. The feature is off in
+normal builds.
+
 ## Build and check
 
 Use Linux with a recent Rust toolchain, rustfmt and Clippy. CI uses Rust
@@ -150,9 +183,9 @@ validation tests only. These were compatibility checks in a separate lab,
 outside CI. The lab supervisor and original collection environment are
 outside this release.
 
-The [Economy controller](src/controller.rs), [scheduler](src/schedule.rs),
-[stream framing](src/slots.rs) and [receive logic](src/ingress.rs) implement
-the relay. The [arrival preview](src/arrival.rs) is an opt-in research
+The [Economy controller](core/src/controller.rs), [scheduler](core/src/schedule.rs),
+[stream framing](core/src/slots.rs) and [receive logic](relay/src/ingress.rs) implement
+the relay. The [arrival preview](relay/src/arrival.rs) is an opt-in research
 feature. The published [OpenVPN](../paper/breakwater.pdf) and
 [IKEv2](../research/ipsec.md) measurements predate this standalone build.
 They do not establish protection for arbitrary workloads. Timing, packet

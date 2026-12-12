@@ -3,6 +3,7 @@
 use crate::controller::{MIN_REQUEST_BYTES, SLOT_BYTES};
 use std::io::{self, ErrorKind};
 
+/// Wire overhead per encrypted record, including the TCP length word.
 pub const FRAMING: usize = 26;
 const MAGIC: [u8; 16] = [
     0x28, 0x7f, 0x34, 0x6b, 0xd4, 0xef, 0x7a, 0x81, 0x2d, 0x56, 0xb8, 0xd3, 0xaf, 0xc5, 0x45, 0x9c,
@@ -10,6 +11,13 @@ const MAGIC: [u8; 16] = [
 const REQUEST: u8 = 2;
 const LOAD: u8 = 3;
 
+/// Encode the plaintext request whose framed size will be `wire_len`.
+/// Use the [`fit`] result for the size and the controller's issued target.
+///
+/// # Panics
+///
+/// Panics if the request cannot fit between [`MIN_REQUEST_BYTES`] and
+/// [`SLOT_BYTES`] inclusive.
 pub fn request(storage: &mut [u8; SLOT_BYTES], wire_len: usize, target: u16) -> &[u8] {
     assert!((MIN_REQUEST_BYTES..=SLOT_BYTES).contains(&wire_len));
     let out = &mut storage[..wire_len - FRAMING];
@@ -20,10 +28,12 @@ pub fn request(storage: &mut [u8; SLOT_BYTES], wire_len: usize, target: u16) -> 
     out
 }
 
+/// Identify an OCC load in already authenticated plaintext.
 pub fn receipt(packet: &[u8]) -> bool {
     packet.starts_with(&MAGIC) && packet.get(16) == Some(&LOAD)
 }
 
+/// Check the declared IPv4 header and packet lengths before delivery.
 pub fn ipv4(packet: &[u8]) -> bool {
     if packet.len() < 20 || packet[0] >> 4 != 4 {
         return false;
@@ -33,6 +43,9 @@ pub fn ipv4(packet: &[u8]) -> bool {
         && usize::from(u16::from_be_bytes([packet[2], packet[3]])) == packet.len()
 }
 
+/// Return the number of queued IP packets to encode and the wire size to
+/// allocate to the preceding request, including its [`FRAMING`].
+///
 /// An encrypted TCP record may cross a slot boundary. Reserve at least
 /// 45 bytes for one return request. If the last IP packet overlaps the
 /// boundary, its excess occupies the *next* slot and displaces new input.

@@ -42,7 +42,7 @@ fn stream_read(stream: &mut TcpStream, buf: &mut [u8]) -> io::Result<usize> {
     Ok(n)
 }
 
-fn check_child(session: &mut Session) -> io::Result<()> {
+fn check_child(session: &mut Session<impl Sized>) -> io::Result<()> {
     if let Some(status) = session.child.try_wait()? {
         return Err(io::Error::other(format!("exit client exited ({status})")));
     }
@@ -52,7 +52,7 @@ fn check_child(session: &mut Session) -> io::Result<()> {
 /// Only one outstanding probe. Measure the path including the local codec.
 /// No workload traffic until every authenticated reply has been checked.
 fn establish(
-    session: &mut Session,
+    session: &mut Session<impl Sized>,
     ingress: &mut Ingress,
 ) -> io::Result<(UnixDatagram, Ipv4Addr, Controller)> {
     for stream in [&session.local, &session.remote] {
@@ -188,7 +188,7 @@ impl Pump {
     }
 }
 
-pub fn run(mut session: Session) -> io::Result<()> {
+pub fn run(mut session: Session<impl Sized>) -> io::Result<()> {
     let mut ingress = Ingress::default();
     let (tun, address, controller) = establish(&mut session, &mut ingress)?;
     crate::launch::tune_calibrated_window(&session.remote, &controller)?;

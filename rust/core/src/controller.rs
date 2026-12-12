@@ -4,15 +4,18 @@
 
 use std::{collections::VecDeque, fmt};
 
-// With IPv4 and TCP timestamps each stream write occupies a 964-byte
-// IP cell at the UDP entry. Freeze both directions before admission.
+/// Wire bytes committed to the inner TCP stream per scheduled write.
 pub const SLOT_BYTES: usize = 912;
+/// Steady-state interval in milliseconds, fixed for both directions.
 pub const SLOT_MS: u64 = 38;
-// Even a peer with a -63 byte offset must fit in one slot.
+/// Required sequence of calibration targets, in bytes. Even a peer with a
+/// −63 byte offset must fit in one slot.
 pub const PROBES: [u16; 6] = [849, 128, 849, 128, 849, 128];
+/// Minimum number of startup writes before admitting applications.
 pub const PREFILL_SLOTS: usize = 11;
+/// Number of steady-state writes in one accounting epoch.
 pub const EPOCH_SLOTS: usize = 120;
-// Two length bytes, 24 bytes of data-channel framing, 19 bytes of OCC.
+/// Two length bytes, 24 bytes of data-channel framing, 19 bytes of OCC.
 pub const MIN_REQUEST_BYTES: usize = 45;
 
 pub(crate) const PREFILL_MS: u64 = 14;
@@ -25,6 +28,7 @@ const MAX_PENDING: usize = 24;
 const REPLY_TIMEOUT_MS: u64 = 900;
 const MAX_IMBALANCE_SLOTS: i32 = 16;
 
+/// A terminal calibration, scheduling or feedback error.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Fault {
     Calibration,
@@ -52,6 +56,8 @@ impl fmt::Display for Fault {
 
 impl std::error::Error for Fault {}
 
+/// One connection’s calibrated reserve, deadlines and outstanding replies.
+/// Use one monotonic clock for all calls, measured from the first slot.
 #[derive(Debug)]
 pub struct Controller {
     delta: i16,
@@ -140,30 +146,34 @@ impl Controller {
         })
     }
 
+    /// Target queue depth in slots, fixed during calibration.
     pub fn reserve_slots(&self) -> usize {
         self.reserve_slots
     }
 
-    // Frozen by the six probes. Longer paths showed little tail benefit
-    // and sometimes sent substantially more acknowledgments in the lab.
+    /// Whether calibration permits an authenticated preview of queued data.
     pub fn read_ahead(&self) -> bool {
         self.reserve_slots == MIN_RESERVE
     }
 
+    /// Suggested TCP receive window in whole slots.
     pub fn window_slots(&self) -> usize {
         self.window_slots
     }
 
+    /// Writes needed to build the startup reserve.
     pub fn prefill(&self) -> usize {
         // Keep a full startup cushion even on a short path. Alternating
         // read grants require two more sends per additional reserve slot.
         PREFILL_SLOTS.max(2 * self.reserve_slots() - 3)
     }
 
+    /// Time allotted to encode a regular slot, in milliseconds.
     pub fn lead_ms(&self) -> u64 {
         self.lead_ms
     }
 
+    /// Earliest time in milliseconds at which a new slot can be issued.
     pub fn next_ms(&self) -> u64 {
         self.due_ms
     }
@@ -174,7 +184,9 @@ impl Controller {
         Err(reason)
     }
 
-    pub(crate) fn check(&mut self, now_ms: u64) -> Result<(), Fault> {
+    /// Advance the monotonic clock and check for stalled responses. A
+    /// fault remains terminal even if a later call supplies a valid time.
+    pub fn check(&mut self, now_ms: u64) -> Result<(), Fault> {
         if let Some(fault) = self.fault {
             return Err(fault);
         }
@@ -201,9 +213,12 @@ impl Controller {
         Ok(())
     }
 
-    // Validate even a reply decoded ahead of the slot clock against requests
-    // that already exist. A later request must never legitimize an early reply.
-    pub(crate) fn check_return(
+    /// Validate a complete authenticated record before settling its feedback.
+    /// `waiting` lists preceding validated records that have yet to settle,
+    /// each as (encrypted byte count, is cover). Keep this queue bounded by
+    /// the receive preview window. A later request cannot justify an early
+    /// reply. Call [`Self::observe`] once in order when the read reaches it.
+    pub fn check_return(
         &mut self,
         now_ms: u64,
         record_bytes: usize,

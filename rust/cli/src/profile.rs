@@ -1,6 +1,7 @@
 //! Build a fixed, client-only OpenVPN configuration. The caller supplies
 //! trust anchors and an exact server certificate name, never directives.
-use super::{invalid, trusted};
+use crate::options::invalid;
+use breakwater_relay::trusted;
 use std::{fs, io, os::unix::fs::PermissionsExt, path::Path};
 use zeroize::Zeroizing;
 

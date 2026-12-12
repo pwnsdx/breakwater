@@ -63,3 +63,10 @@ fn no_launch_without_consent_or_with_an_incomplete_configuration() {
         );
     }
 }
+
+#[test]
+fn binary_carries_the_relay_license() {
+    let output = invoke(&["--license"]);
+    assert!(output.status.success());
+    assert_eq!(output.stdout, include_bytes!("../../LICENSE"));
+}

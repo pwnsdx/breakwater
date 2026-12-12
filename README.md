@@ -15,7 +15,7 @@ The client paces the inner TCP stream. When applications are quiet, encrypted di
 
 Use the [standalone Rust implementation](rust/README.md) only where you have permission to run two tunnels and send sustained diagnostic traffic. The results below come from earlier Linux lab experiments with a proprietary VPN client that remains outside this repository. You can [replay the results](#reproduce-the-analysis) offline without a VPN account.
 
-On Linux, run `make rust-check` to test and build the relay without starting a VPN. The [setup guide](rust/README.md) covers the dedicated exit client, lab requirements and verified entry modes.
+On Linux, run `make rust-check` to test and build the relay without starting a VPN. The [setup guide](rust/README.md) covers the dedicated exit client, lab requirements and verified entry modes. To reuse the scheduler or build a provider adapter, see the [Rust crates](rust/README.md#reuse-the-rust-crates).
 
 ## Breakwater and Mullvad DAITA
 

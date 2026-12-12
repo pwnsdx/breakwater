@@ -1,0 +1,12 @@
+[package]
+name = "breakwater-core"
+version = "0.1.0"
+license = "MIT"
+description = "Portable Economy scheduler, return accounting and slot framing"
+repository = "https://github.com/pwnsdx/breakwater"
+edition = "2024"
+publish = false
+
+[features]
+# Opt-in fixtures for downstream tests. No fixtures ship in a default build.
+test-vectors = []

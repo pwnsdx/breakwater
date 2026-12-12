@@ -1,0 +1,22 @@
+[package]
+name = "breakwater-cli"
+version = "0.1.0"
+license = "MIT"
+description = "Standalone Linux Breakwater launcher for OpenVPN and IKEv2/IPsec entries"
+repository = "https://github.com/pwnsdx/breakwater"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "breakwater"
+path = "src/main.rs"
+
+[features]
+arrival-preview = ["breakwater-relay/arrival-preview"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+breakwater-relay = { path = "../relay" }
+zeroize = "1.9"
+
+[dev-dependencies]
+breakwater-core = { path = "../core", features = ["test-vectors"] }

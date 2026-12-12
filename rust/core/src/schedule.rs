@@ -3,12 +3,21 @@
 
 use crate::controller::{Controller, PREFILL_MS, SLOT_MS};
 
+/// One event due on the monotonic slot clock.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Event {
+    /// Construct the next encrypted slot before its write deadline.
     Prepare,
-    Transmit { read: bool, admit: bool },
+    /// Write one complete slot. Only apply the flags after a successful write.
+    Transmit {
+        /// Grant one read of the exit stream.
+        read: bool,
+        /// Allow application traffic after the final startup write.
+        admit: bool,
+    },
 }
 
+/// Per-connection deadlines and grants for a calibrated [`Controller`].
 pub struct Schedule {
     due: u64,
     next: Event,
@@ -17,7 +26,14 @@ pub struct Schedule {
     deferred: bool,
 }
 
+impl Default for Schedule {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Schedule {
+    /// Start with a preparation event at time zero.
     pub fn new() -> Self {
         Self {
             due: 0,
@@ -27,6 +43,7 @@ impl Schedule {
         }
     }
 
+    /// Time of the next event in milliseconds from the first slot.
     pub fn deadline(&self) -> u64 {
         self.due
     }
