@@ -5,14 +5,14 @@ from math import fsum
 from statistics import mean, pstdev
 
 
-def _features(packets, timing):
+def _features(packets, timing, *, bins_100ms=18):
     """Return the summary vector and, when requested, its timing extension."""
     summary = []
     detail = []
     for sign in (-1, 1):
         times = []
         sizes = []
-        bins = [0] * 18
+        bins = [0] * bins_100ms
         if timing:
             counts = [0] * 48
             volumes = [0] * 48
@@ -22,7 +22,7 @@ def _features(packets, timing):
                 continue
             times.append(ms)
             sizes.append(size)
-            bins[min(int(ms // 100), 17)] += 1
+            bins[min(int(ms // 100), bins_100ms - 1)] += 1
             if timing and 0 <= ms <= 1800:
                 index = int(ms // 38)
                 counts[index] += 1
