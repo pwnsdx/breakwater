@@ -50,6 +50,23 @@ encoder consumes a packet. This keeps the slot rate fixed during an upload
 burst. The operating system may still queue or drop excess traffic. A
 stalled codec, late replies and an excessive return balance remain terminal.
 
+Application data and cover replies share one ordered TCP stream. A burst
+can leave a valid reply behind several scheduled reads. The userspace
+adapter enables `Controller::enable_queue_tolerance` before the first slot.
+For each pending reply, every 912 bytes of complete authenticated records
+settled since its request adds 38 ms to the 900 ms deadline. A preview
+alone earns no time. A 900 ms gap in settlement with a reply outstanding
+or a reply age of 4.56 s still ends the session. The Linux reference relay
+keeps its original 900 ms deadline.
+
+At 24 outstanding requests the adapter finishes any partial record and
+holds new application packets while continuing scheduled cover. Each
+additional pending request requires another slot of settled bytes since
+the oldest request. The ledger holds at most 120 requests. The adapter
+discards device datagrams above the 1,280-byte MTU locally. Neither case
+grants extra reads or writes. See the [ordered stream regression](core/src/queued_tests.rs)
+for a synthetic burst that exceeded the original deadline.
+
 On a calibrated five-slot reserve, both transports can preview up to
 1,824 bytes already buffered after a scheduled read. Only complete records
 go to the authenticated decoder. The next reads skip the forwarded bytes.

@@ -11,6 +11,95 @@ fn controller() -> Controller {
     Controller::measured(&samples(30)).unwrap()
 }
 
+fn queued() -> Controller {
+    let mut c = controller();
+    c.enable_queue_tolerance();
+    c
+}
+
+#[test]
+fn service_time_requires_settled_whole_slots_and_never_excuses_a_stall() {
+    for (bytes, deadline) in [(0, 900), (911, 900), (912, 938), (1824, 976)] {
+        let mut c = queued();
+        issue(&mut c);
+        if bytes != 0 {
+            c.observe(300, bytes, false).unwrap();
+        }
+        assert_eq!(c.check(deadline - 1), Ok(()));
+        assert_eq!(c.check(deadline), Err(Fault::Timeout));
+        assert_eq!(c.observe(deadline, SLOT_BYTES, true), Err(Fault::Timeout));
+        assert_eq!(c.fault(), Some(Fault::Timeout));
+    }
+
+    // A validated but unsettled preview cannot inflate the service budget.
+    let mut c = queued();
+    issue(&mut c);
+    c.check_return(850, SLOT_BYTES, false, std::iter::empty())
+        .unwrap();
+    assert_eq!(c.check(900), Err(Fault::Timeout));
+    // Idle time is still capped even when a large record just cleared.
+    let mut c = queued();
+    issue(&mut c);
+    c.observe(10, SLOT_BYTES * 2, false).unwrap();
+    assert_eq!(c.check(910), Err(Fault::Timeout));
+}
+
+#[test]
+fn progress_is_local_to_each_request_and_cannot_release_an_unmatched_reply() {
+    let mut c = queued();
+    let first = issue(&mut c);
+    c.observe(1, SLOT_BYTES * 2, false).unwrap();
+    c.observe(2, first, true).unwrap();
+    let issued = c.next_ms();
+    issue(&mut c);
+    assert_eq!(c.check(issued + REPLY_TIMEOUT_MS), Err(Fault::Timeout));
+
+    let mut c = queued();
+    let first = issue(&mut c);
+    c.observe(850, SLOT_BYTES, false).unwrap();
+    assert_eq!(c.observe(920, first - 1, true), Err(Fault::Reply));
+    assert_eq!(c.check(921), Err(Fault::Reply));
+}
+
+#[test]
+fn a_busy_stream_is_still_bounded_by_one_period() {
+    let mut c = queued();
+    for _ in 0..MAX_PENDING {
+        issue(&mut c);
+    }
+    assert!(c.backpressured());
+    assert_eq!(c.slot(c.next_ms(), 0), Err(Fault::Timeout));
+
+    let mut c = queued();
+    for _ in 0..EPOCH_SLOTS {
+        let now = c.next_ms();
+        issue(&mut c);
+        // A busy application cannot indefinitely mask a missing response.
+        c.observe(now, SLOT_BYTES - MIN_RETURN, false).unwrap();
+    }
+    assert_eq!(c.pending.len(), EPOCH_SLOTS);
+    assert_eq!(c.slot(c.next_ms(), 0), Err(Fault::Timeout));
+}
+
+#[test]
+fn a_missing_receipt_expires_at_the_absolute_age_even_with_continuous_service() {
+    let mut c = queued();
+    for _ in 0..c.prefill() {
+        let now = c.next_ms();
+        let reply = issue(&mut c);
+        c.observe(now, reply, true).unwrap();
+    }
+    let start = c.next_ms();
+    for _ in 0..EPOCH_SLOTS {
+        let now = c.next_ms();
+        issue(&mut c);
+        c.observe(now, SLOT_BYTES - MIN_RETURN, false).unwrap();
+    }
+    // Check just the clock, without attempting to append another request.
+    assert_eq!(c.check(start + MAX_QUEUED_MS - 1), Ok(()));
+    assert_eq!(c.check(start + MAX_QUEUED_MS), Err(Fault::Timeout));
+}
+
 // Test peer uses the 25-byte calibration difference seen in the fixture.
 fn issue(ctrl: &mut Controller) -> usize {
     let target = ctrl.slot(ctrl.next_ms(), 0).unwrap().unwrap();

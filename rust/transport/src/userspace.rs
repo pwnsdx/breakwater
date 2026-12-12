@@ -13,7 +13,7 @@ pub mod test_peer {
 }
 
 use breakwater_core::{
-    controller::{Controller, PROBES, SLOT_BYTES},
+    controller::{Controller, Fault as ControllerFault, PROBES, SLOT_BYTES},
     schedule::{Event, Schedule},
     slots::{FRAMING, fit, ipv4, receipt, request},
 };
@@ -168,12 +168,17 @@ struct Calibration {
     ingress: Ingress,
     samples: Vec<(u16, usize, u64)>,
     sent: Option<u64>,
+    fault: Option<ControllerFault>,
 }
 
 impl Calibration {
     fn probe(&mut self, now: u64, tun: RawFd) -> Result<()> {
         if let Some(sent) = self.sent {
-            return (now.saturating_sub(sent) < 2000).then_some(()).ok_or(Fault);
+            if now.saturating_sub(sent) >= 2000 {
+                self.fault = Some(ControllerFault::Timeout);
+                return Err(Fault);
+            }
+            return Ok(());
         }
         let target = *PROBES.get(self.samples.len()).ok_or(Fault)?;
         send(tun, request(&mut [0; SLOT_BYTES], SLOT_BYTES, target))?;
@@ -196,7 +201,11 @@ impl Calibration {
         if self.samples.len() != PROBES.len() {
             return Ok(None);
         }
-        let controller = Controller::measured(&self.samples).map_err(|_| Fault)?;
+        let mut controller = Controller::measured(&self.samples).map_err(|cause| {
+            self.fault = Some(cause);
+            Fault
+        })?;
+        controller.enable_queue_tolerance();
         Ok(Some(Shaper {
             ingress: std::mem::take(&mut self.ingress),
             controller,
@@ -225,10 +234,13 @@ struct Shaper {
 
 impl Shaper {
     fn queue(&mut self, framing: Framing, frame: &[u8]) -> Result<()> {
+        // A system TUN may still have a datagram from the previous MTU.
+        // Discard it locally like a malformed frame, never send it unshaped.
         if self.admitted
             && let Some(ip) = framing.packet(frame)
+            && ip.len() <= 1280
         {
-            if self.packets.len() >= MAX_PENDING || ip.len() > 1280 {
+            if self.packets.len() >= MAX_PENDING {
                 return Err(Fault);
             }
             self.packets.push_back(ip.to_vec());
@@ -259,7 +271,15 @@ impl Shaper {
 
     fn prepare(&mut self, elapsed: u64, tun: RawFd) -> Result<()> {
         let carry = self.stream.len();
-        let (count, fill) = fit(carry, &self.packets).map_err(|_| Fault)?;
+        // While old replies drain, finish any already encoded record but
+        // leave new packets queued. Cover still occupies every wire slot.
+        let empty = VecDeque::new();
+        let input = if self.controller.backpressured() {
+            &empty
+        } else {
+            &self.packets
+        };
+        let (count, fill) = fit(carry, input).map_err(|_| Fault)?;
         let target = self
             .controller
             .slot(elapsed, SLOT_BYTES - fill)
@@ -345,6 +365,15 @@ impl Relay {
     /// True only after calibration and the last successful prefill write.
     pub fn admitted(&self) -> bool {
         !self.failed && self.shaper.as_ref().is_some_and(|s| s.admitted)
+    }
+
+    /// Distinguish a failed controller check from channel failures without
+    /// exporting packet contents, endpoints or timing history.
+    pub fn controller_fault(&self) -> Option<ControllerFault> {
+        self.shaper
+            .as_ref()
+            .and_then(|s| s.controller.fault())
+            .or(self.calibration.fault)
     }
 
     fn codec_output(&mut self, codec: RawFd) -> Result<()> {

@@ -221,6 +221,68 @@ fn rejects_bad_calibration_invalid_peers_stalls_and_missed_writes() {
     let mut calibration = Calibration::default();
     calibration.probe(5, tun.as_raw_fd()).unwrap();
     assert!(calibration.probe(2005, tun.as_raw_fd()).is_err());
+    assert_eq!(calibration.fault, Some(ControllerFault::Timeout));
+}
+
+#[test]
+fn oversize_device_packets_are_discarded_without_losing_the_following_packet() {
+    for framing in [Framing::Raw, Framing::Darwin] {
+        let mut shape = calibrate(30, 0).unwrap();
+        shape.admitted = true;
+        for len in [1500, 1281, 1280] {
+            shape
+                .queue(framing, &frame(len)[framing.offset()..])
+                .unwrap();
+        }
+        assert_eq!(shape.packets.len(), 1);
+        assert_eq!(shape.packets[0], &frame(1280)[4..]);
+    }
+}
+
+#[test]
+fn a_deep_return_queue_holds_new_input_but_keeps_writing_full_slots() {
+    let (tun, engine) = datagrams();
+    let mut shape = calibrate(30, 0).unwrap();
+    shape.admitted = true;
+    let pending = &mut shape.controller;
+    let mut replies = VecDeque::new();
+    for _ in 0..24 {
+        let at = pending.next_ms();
+        let target = pending.slot(at, 0).unwrap().unwrap();
+        replies.push_back(usize::from(target));
+    }
+    assert!(pending.backpressured());
+    pending
+        .observe(pending.next_ms(), SLOT_BYTES, false)
+        .unwrap();
+    let packet = frame(180);
+    shape.queue(Framing::Darwin, &packet).unwrap();
+    let mut buf = [0; 1500];
+    let carry = 150;
+    shape.stream.extend(vec![1; carry]);
+    shape
+        .prepare(shape.controller.next_ms(), tun.as_raw_fd())
+        .unwrap();
+    let n = engine.recv(&mut buf).unwrap();
+    assert_eq!(n + FRAMING + carry, SLOT_BYTES);
+    assert_eq!(shape.expected, SLOT_BYTES);
+    assert_eq!(shape.packets.len(), 1);
+    assert_eq!(receive(engine.as_raw_fd(), &mut buf), Ok(None));
+    for _ in 0..2 {
+        let ctrl = &mut shape.controller;
+        ctrl.observe(ctrl.next_ms(), replies.pop_front().unwrap(), true)
+            .unwrap();
+    }
+    assert!(!shape.controller.backpressured());
+    shape.stream.clear();
+    shape
+        .prepare(shape.controller.next_ms(), tun.as_raw_fd())
+        .unwrap();
+    let n = engine.recv(&mut buf).unwrap();
+    let m = engine.recv(&mut buf).unwrap();
+    assert_eq!(n + m + 2 * FRAMING, SLOT_BYTES);
+    assert_eq!(&buf[..m], &packet[4..]);
+    assert!(shape.packets.is_empty());
 }
 
 #[test]

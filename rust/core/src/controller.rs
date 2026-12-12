@@ -26,6 +26,36 @@ const MAX_RESERVE: usize = 11;
 const MAX_PENDING: usize = 24;
 const REPLY_TIMEOUT_MS: u64 = 900;
 const MAX_IMBALANCE_SLOTS: i32 = 16;
+// One accounting period is the absolute limit, even on a busy stream.
+const MAX_QUEUED_MS: u64 = EPOCH_SLOTS as u64 * SLOT_MS;
+
+#[derive(Debug)]
+struct Pending {
+    sent: u64,
+    size: usize,
+    // Settled wire bytes at issue. A previous burst cannot buy time for
+    // later requests, nor can a peek or an unauthenticated TCP read.
+    settled: u64,
+}
+
+#[derive(Debug, Default)]
+struct Progress {
+    settled: u64,
+    last_ms: u64,
+}
+
+impl Progress {
+    fn slots_since(&self, head: &Pending) -> u64 {
+        (self.settled - head.settled) / SLOT_BYTES as u64
+    }
+
+    fn draining(&self, head: &Pending, now_ms: u64) -> bool {
+        let age = now_ms - head.sent;
+        age < MAX_QUEUED_MS
+            && now_ms - self.last_ms < REPLY_TIMEOUT_MS
+            && age < REPLY_TIMEOUT_MS + self.slots_since(head).min(EPOCH_SLOTS as u64) * SLOT_MS
+    }
+}
 
 /// A terminal calibration, scheduling or feedback error.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -64,9 +94,10 @@ pub struct Controller {
     slots: usize,
     last_ms: u64,
     due_ms: u64,
-    // At most MAX_PENDING items. Only authenticated OCC responses can
+    // At most one epoch. Only authenticated OCC responses can
     // retire entries. TCP delivers complete inner records in order.
-    pending: VecDeque<(u64, usize)>,
+    pending: VecDeque<Pending>,
+    progress: Option<Progress>,
     // Requested cover + observed IP bytes - cumulative target through
     // the last issued slot. Positive means we owe less cover next time.
     balance: i32,
@@ -137,6 +168,7 @@ impl Controller {
             last_ms: 0,
             due_ms: 0,
             pending: VecDeque::with_capacity(MAX_PENDING),
+            progress: None,
             // Leave two quanta of headroom in the initial prefill.
             balance: 2 * SLOT_BYTES as i32,
             fault: None,
@@ -175,6 +207,25 @@ impl Controller {
         self.due_ms
     }
 
+    /// Opt in before the first slot when replies and application data share
+    /// a paced FIFO. Keep the original deadline for the reference policy.
+    pub fn enable_queue_tolerance(&mut self) {
+        if self.slots == 0 && self.fault.is_none() {
+            self.progress = Some(Progress::default());
+        }
+    }
+
+    /// Hold new application input at the original queue limit. The relay
+    /// must keep sending and reading on the same clock while replies drain.
+    pub fn backpressured(&self) -> bool {
+        self.progress.is_some() && self.pending.len() >= MAX_PENDING
+    }
+
+    /// The first terminal ledger error, if any. Contains no packet data.
+    pub fn fault(&self) -> Option<Fault> {
+        self.fault
+    }
+
     fn fail<T>(&mut self, reason: Fault) -> Result<T, Fault> {
         self.fault = Some(reason);
         self.due_ms = u64::MAX;
@@ -191,10 +242,12 @@ impl Controller {
             return self.fail(Fault::Clock);
         }
         self.last_ms = now_ms;
-        if self
-            .pending
-            .front()
-            .is_some_and(|&(sent, _)| now_ms - sent >= REPLY_TIMEOUT_MS)
+        if let Some(head) = self.pending.front()
+            && now_ms - head.sent >= REPLY_TIMEOUT_MS
+            && !self
+                .progress
+                .as_ref()
+                .is_some_and(|p| p.draining(head, now_ms))
         {
             return self.fail(Fault::Timeout);
         }
@@ -225,7 +278,7 @@ impl Controller {
         self.check(now_ms)?;
         if cover {
             let ahead = waiting.filter(|(_, reply)| *reply).count();
-            if self.pending.get(ahead).map(|&(_, size)| size) != Some(record_bytes) {
+            if self.pending.get(ahead).map(|p| p.size) != Some(record_bytes) {
                 return self.fail(Fault::Reply);
             }
         } else {
@@ -248,10 +301,14 @@ impl Controller {
         if cover {
             self.pending.pop_front();
             // Already charged when the request was scheduled.
-            Ok(())
         } else {
-            self.charge(record_bytes as i32)
+            self.charge(record_bytes as i32)?;
         }
+        if let Some(progress) = &mut self.progress {
+            progress.settled = progress.settled.saturating_add(record_bytes as u64);
+            progress.last_ms = now_ms;
+        }
+        Ok(())
     }
 
     /// Poll one slot on a monotonic millisecond clock. `uplink_bytes` includes
@@ -283,7 +340,14 @@ impl Controller {
             self.charge(-(quantum as i32))?;
             return Ok(None);
         }
-        if self.pending.len() == MAX_PENDING {
+        // Grow past the normal bound only as fast as authenticated records
+        // actually clear the head of the byte stream. Never forget a request.
+        if self.pending.len() >= MAX_PENDING
+            && (self.pending.len() >= EPOCH_SLOTS
+                || !self.progress.as_ref().is_some_and(|p| {
+                    p.slots_since(&self.pending[0]) > (self.pending.len() - MAX_PENDING) as u64
+                }))
+        {
             return self.fail(Fault::Timeout);
         }
 
@@ -294,8 +358,7 @@ impl Controller {
             let share = (left * quantum as i32 - self.balance) / left;
             share.clamp(MIN_RETURN as i32, quantum as i32) as usize
         } else if prefill
-            || self.pending.iter().map(|(_, size)| size).sum::<usize>()
-                < self.reserve_slots() * quantum
+            || self.pending.iter().map(|p| p.size).sum::<usize>() < self.reserve_slots() * quantum
         {
             quantum
         } else {
@@ -305,7 +368,11 @@ impl Controller {
             (quantum as i32 - self.balance).clamp(MIN_RETURN as i32, quantum as i32) as usize
         };
         self.charge(bytes as i32 - quantum as i32)?;
-        self.pending.push_back((now_ms, bytes));
+        self.pending.push_back(Pending {
+            sent: now_ms,
+            size: bytes,
+            settled: self.progress.as_ref().map_or(0, |p| p.settled),
+        });
         // Calibration bounds ensure 65..=975. One encrypted reply never
         // exceeds the full outbound quantum, even for a short request.
         Ok(Some((bytes as i16 + self.delta) as u16))
@@ -315,3 +382,7 @@ impl Controller {
 #[cfg(test)]
 #[path = "controller_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "queued_tests.rs"]
+mod queued_tests;

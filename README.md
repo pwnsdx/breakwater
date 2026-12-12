@@ -25,6 +25,7 @@ The [MIT userspace TCP adapter](rust/transport) runs over an existing IPv4 packe
 | --- | --- | --- |
 | [Fixed-rate packing](rust/core/examples/capacity.csv) | A single slot fits 841 IP bytes. Continuous 1,280-byte datagrams carry at most about 175 kbit/s of UDP payload in this model. | No link loss or codec stalls |
 | [Buffered delivery](rust/transport/src/tests.rs) | The decoder saw the third queued record two periods earlier on the short-path setting. | Best case with three full records already present |
+| [Queued replies](rust/core/src/queued_tests.rs) | The userspace policy delivered all 44 application records and stayed connected for three periods at 56, 84 and 140 ms round trips. | Synthetic, lossless stream with fixed read and write grants |
 | [Long sessions](rust/core/src/controller_tests.rs) | 19,000 accounting periods, one admission, existing deadlines preserved | Virtual clock, no device uptime claim |
 | [Upload pressure](rust/relay/src/relay.rs) | Pause input at 48 queued IP packets and resume when space opens. | The OS can still drop excess traffic |
 
