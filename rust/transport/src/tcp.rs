@@ -187,6 +187,9 @@ impl Link {
         Ok(())
     }
 
+    pub(super) fn peek(&mut self, out: &mut [u8]) -> Result<usize> {
+        self.socket().peek_slice(out).map_err(|_| Fault)
+    }
     pub fn read(&mut self, out: &mut [u8]) -> Result<usize> {
         let socket = self.socket();
         if socket.can_recv() {

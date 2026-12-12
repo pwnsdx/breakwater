@@ -50,6 +50,15 @@ encoder consumes a packet. This keeps the slot rate fixed during an upload
 burst. The operating system may still queue or drop excess traffic. A
 stalled codec, late replies and an excessive return balance remain terminal.
 
+On a calibrated five-slot reserve, both transports can preview up to
+1,824 bytes already buffered after a scheduled read. Only complete records
+go to the authenticated decoder. The next reads skip the forwarded bytes.
+Validation is immediate, settlement waits for the scheduled read cursor.
+The smoltcp test checks that three queued records can reach the decoder in
+one grant while only 912 bytes leave the TCP receive window. With a deeper
+reserve the same test needs three grants. The two-period difference is a
+best-case mechanism check, not an end-to-end speed measurement.
+
 ## Reuse the Rust crates
 
 | Package | Responsibility |
@@ -216,8 +225,8 @@ outside CI. The lab supervisor and original collection environment are
 outside this release.
 
 The [Economy controller](core/src/controller.rs), [scheduler](core/src/schedule.rs),
-[stream framing](core/src/slots.rs) and [receive logic](relay/src/ingress.rs) implement
-the relay. The [arrival preview](relay/src/arrival.rs) is an opt-in research
+[stream framing](core/src/slots.rs) and [receive logic](transport/src/ingress.rs) implement
+the relay. The [arrival preview](transport/src/arrival.rs) is an opt-in research
 feature. The published [OpenVPN](../paper/breakwater.pdf) and
 [IKEv2](../research/ipsec.md) measurements predate this standalone build.
 They do not establish protection for arbitrary workloads. Timing, packet

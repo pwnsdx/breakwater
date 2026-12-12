@@ -273,3 +273,72 @@ fn queue_memory_is_bounded_even_when_the_device_is_faster_than_the_exit() {
     assert!(shape.queue(Framing::Darwin, &frame(1280)).is_err());
     assert_eq!(shape.packets.len(), MAX_PENDING);
 }
+
+// Three complete records in one real smoltcp receive window. Only one
+// quantum may leave the window per grant, even when the decoder works ahead.
+#[test]
+fn short_paths_decode_buffered_records_two_periods_earlier_without_extra_reads() {
+    for delay in [30, 180] {
+        let (entry, network) = datagrams();
+        let (codec, local) = UnixStream::pair().unwrap();
+        let mut client = relay(Framing::Darwin);
+        let mut peer = client.link.reverse();
+        let mut buf = [0; 4096];
+        client
+            .link
+            .poll(Instant::ZERO, entry.as_raw_fd(), None)
+            .unwrap();
+        let n = network.recv(&mut buf).unwrap();
+        peer.accept(Instant::from_millis(1), network.as_raw_fd(), &buf[4..n])
+            .unwrap();
+        let n = entry.recv(&mut buf).unwrap();
+        client
+            .link
+            .poll(Instant::from_millis(2), entry.as_raw_fd(), Some(&buf[4..n]))
+            .unwrap();
+        let n = network.recv(&mut buf).unwrap();
+        peer.accept(Instant::from_millis(3), network.as_raw_fd(), &buf[4..n])
+            .unwrap();
+        let mut data = vec![0; SLOT_BYTES * 3];
+        for (i, frame) in data.chunks_mut(SLOT_BYTES).enumerate() {
+            frame[..2].copy_from_slice(&((SLOT_BYTES - 2) as u16).to_be_bytes());
+            frame[2..].fill(i as u8 + 1);
+        }
+        peer.write(&data).unwrap();
+        peer.poll(Instant::from_millis(4), network.as_raw_fd(), None)
+            .unwrap();
+        for _ in 0..3 {
+            let Some(n) = receive(entry.as_raw_fd(), &mut buf).unwrap() else {
+                panic!("missing TCP segment")
+            };
+            client
+                .link
+                .poll(Instant::from_millis(5), entry.as_raw_fd(), Some(&buf[4..n]))
+                .unwrap();
+        }
+        let mut shape = calibrate(delay, 0).unwrap();
+        shape.admitted = true;
+        client.last = shape.start;
+        client.shaper = Some(shape);
+        let mut seen = Vec::new();
+        for grant in 1..=3 {
+            client.shaper.as_mut().unwrap().grant = true;
+            client.codec_input(codec.as_raw_fd()).unwrap();
+            client.codec_input(codec.as_raw_fd()).unwrap();
+            while let Some(n) = receive(local.as_raw_fd(), &mut buf).unwrap() {
+                seen.extend_from_slice(&buf[..n]);
+            }
+            assert_eq!(
+                seen,
+                data[..if delay == 30 {
+                    data.len()
+                } else {
+                    grant * SLOT_BYTES
+                }]
+            );
+            let left = client.link.peek(&mut buf).unwrap();
+            assert_eq!(&buf[..left], &data[grant * SLOT_BYTES..]);
+            client.last += breakwater_core::controller::SLOT_MS;
+        }
+    }
+}

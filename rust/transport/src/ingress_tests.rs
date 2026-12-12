@@ -1,5 +1,5 @@
 use super::*;
-use crate::controller::{EPOCH_SLOTS, Fault, PROBES};
+use breakwater_core::controller::{EPOCH_SLOTS, Fault, PROBES};
 use std::net::{Ipv4Addr, Shutdown, TcpListener};
 use std::time::Duration;
 

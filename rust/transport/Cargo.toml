@@ -8,12 +8,19 @@ edition = "2024"
 publish = false
 
 [features]
-test-peer = []
+default = ["userspace"]
+userspace = ["dep:smoltcp", "dep:libc"]
+test-peer = ["userspace"]
+linux-io = ["dep:nix"]
+arrival-preview = ["linux-io", "nix/event"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nix = { version = "0.32.0", optional = true, default-features = false, features = ["socket", "poll"] }
 
 [target.'cfg(unix)'.dependencies]
 breakwater-core = { path = "../core" }
-libc = "0.2"
-smoltcp = { version = "0.14.0", default-features = false, features = ["alloc", "medium-ip", "proto-ipv4", "socket-tcp"] }
+libc = { version = "0.2", optional = true }
+smoltcp = { optional = true, version = "0.14.0", default-features = false, features = ["alloc", "medium-ip", "proto-ipv4", "socket-tcp"] }
 
 [lints.clippy]
 undocumented_unsafe_blocks = "deny"

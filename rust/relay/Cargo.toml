@@ -8,10 +8,11 @@ edition = "2024"
 publish = false
 
 [features]
-arrival-preview = ["nix/event"]
+arrival-preview = ["breakwater-transport/arrival-preview"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 breakwater-core = { path = "../core" }
+breakwater-transport = { path = "../transport", default-features = false, features = ["linux-io"] }
 getrandom = "0.4"
 libc = "0.2"
 nix = { version = "0.32.0", default-features = false, features = ["sched","fs","net","signal","socket","process","poll","uio","user","resource","time","ioctl"] }

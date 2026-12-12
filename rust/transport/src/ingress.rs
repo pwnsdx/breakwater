@@ -1,20 +1,22 @@
 //! Read-ahead for a single-owner TCP socket. Only the scheduled read can
 //! remove bytes. A peek hands ciphertext to the same authenticating engine.
-use crate::{
+use breakwater_core::{
     controller::{Controller, SLOT_BYTES},
     slots::FRAMING,
 };
-#[cfg(feature = "arrival-preview")]
+#[cfg(all(target_os = "linux", feature = "arrival-preview"))]
 use nix::sys::socket::send;
+#[cfg(all(target_os = "linux", feature = "linux-io"))]
 use nix::sys::socket::{MsgFlags, recv};
+use std::{collections::VecDeque, io};
+#[cfg(all(target_os = "linux", feature = "linux-io"))]
 use std::{
-    collections::VecDeque,
-    io::{self, Read, Write},
+    io::{Read, Write},
     net::TcpStream,
     os::fd::AsRawFd,
 };
 
-const LOOKAHEAD: usize = 2 * SLOT_BYTES;
+pub(crate) const LOOKAHEAD: usize = 2 * SLOT_BYTES;
 // One record crossing the read boundary and one more to disambiguate its end.
 const MAX_WAITING: usize = 2 + LOOKAHEAD / FRAMING;
 
@@ -73,9 +75,9 @@ pub struct Ingress {
     // Only metadata. Never retain decrypted payloads here.
     waiting: VecDeque<Feedback>,
     // Only the scheduled path may lower upper bounds on receipt positions.
-    #[cfg(feature = "arrival-preview")]
+    #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
     speculative: bool,
-    #[cfg(feature = "arrival-preview")]
+    #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
     withheld: VecDeque<(usize, bool)>,
 }
 
@@ -92,6 +94,29 @@ impl Ingress {
         }
     }
 
+    // Bytes in the returned slice have not been forwarded by a preview.
+    pub(crate) fn consume<'a>(&mut self, data: &'a [u8]) -> &'a [u8] {
+        let start = self.forwarded.min(data.len());
+        self.consumed(data);
+        &data[start..]
+    }
+
+    fn complete(&self, data: &[u8]) -> usize {
+        let mut frame = self.frame;
+        frame.advance(data)
+    }
+
+    pub(crate) fn preview<'a>(&mut self, data: &'a [u8]) -> &'a [u8] {
+        debug_assert!(data.len() <= LOOKAHEAD);
+        let complete = self.complete(data);
+        let start = self.forwarded.min(complete);
+        self.forwarded = self.forwarded.max(complete);
+        #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
+        self.catch_up(complete);
+        &data[start..complete]
+    }
+
+    #[cfg(all(target_os = "linux", feature = "linux-io"))]
     /// Exactly one read grant. Even a short read spends the whole grant.
     pub fn read(
         &mut self,
@@ -104,21 +129,16 @@ impl Ingress {
         if n == 0 {
             return Err(io::Error::other("exit disconnected"));
         }
-        codec.write_all(&buf[n.min(self.forwarded)..n])?;
-        self.consumed(&buf[..n]);
+        codec.write_all(self.consume(&buf[..n]))?;
         if !admitted {
             return Ok(());
         }
-        let complete = self.peek(remote, buf)?;
-        if complete > self.forwarded {
-            codec.write_all(&buf[self.forwarded..complete])?;
-            self.forwarded = complete;
-        }
-        #[cfg(feature = "arrival-preview")]
-        self.catch_up(complete);
+        let available = self.peek(remote, buf)?;
+        codec.write_all(self.preview(&buf[..available]))?;
         Ok(())
     }
 
+    #[cfg(all(target_os = "linux", feature = "linux-io"))]
     fn peek(&self, remote: &TcpStream, buf: &mut [u8]) -> io::Result<usize> {
         let available = match recv(
             remote.as_raw_fd(),
@@ -132,18 +152,17 @@ impl Ingress {
         };
         // A short peek must not rewind the high-water mark. Do not advance
         // the real framing cursor until a later read consumes the bytes.
-        let mut preview = self.frame;
-        Ok(preview.advance(&buf[..available]))
+        Ok(available)
     }
 
-    #[cfg(feature = "arrival-preview")]
+    #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
     pub fn room(&self) -> bool {
         !self.speculative && self.forwarded < LOOKAHEAD
     }
 
     /// The kernel queue and frame cursor are unchanged. The local codec
     /// must accept the entire prefix without blocking the slot clock.
-    #[cfg(feature = "arrival-preview")]
+    #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
     pub fn on_arrival(
         &mut self,
         remote: &TcpStream,
@@ -153,7 +172,8 @@ impl Ingress {
         if !self.room() {
             return Ok(0);
         }
-        let complete = self.peek(remote, buf)?;
+        let available = self.peek(remote, buf)?;
+        let complete = self.complete(&buf[..available]);
         if complete <= self.forwarded {
             return Ok(0);
         }
@@ -177,7 +197,7 @@ impl Ingress {
     // The local decoder need not emit a receipt for every frame. Treat all
     // events since the extra preview as if they arrived at this later
     // scheduled boundary, even if some were delayed ordinary receipts.
-    #[cfg(feature = "arrival-preview")]
+    #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
     fn catch_up(&mut self, complete: usize) {
         if self.speculative && complete >= self.forwarded {
             self.speculative = false;
@@ -199,14 +219,14 @@ impl Ingress {
             return ctrl.observe(now, size, cover).map_err(io::Error::other);
         }
         let pending = self.waiting.iter().map(|r| (r.bytes, r.cover));
-        #[cfg(feature = "arrival-preview")]
+        #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
         let pending = pending.chain(self.withheld.iter().copied());
         if pending.clone().count() >= MAX_WAITING {
             return Err(io::Error::other("exit feedback queue full"));
         }
         ctrl.check_return(now, size, cover, pending)
             .map_err(io::Error::other)?;
-        #[cfg(feature = "arrival-preview")]
+        #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
         if self.speculative {
             // Validate immediately but don't even tighten an earlier bound
             // until the regular read and peek have reached this prefix.
@@ -246,6 +266,6 @@ impl Ingress {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, target_os = "linux", feature = "linux-io"))]
 #[path = "ingress_tests.rs"]
 mod tests;

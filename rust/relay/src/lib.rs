@@ -13,10 +13,10 @@
 
 mod arguments;
 #[cfg(feature = "arrival-preview")]
-mod arrival;
+use breakwater_transport::arrival;
 mod device;
 pub use arguments::Arguments;
-mod ingress;
+use breakwater_transport::ingress;
 mod launch;
 mod management;
 mod relay;

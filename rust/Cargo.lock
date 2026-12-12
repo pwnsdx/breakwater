@@ -38,6 +38,7 @@ name = "breakwater-relay"
 version = "0.1.0"
 dependencies = [
  "breakwater-core",
+ "breakwater-transport",
  "getrandom",
  "libc",
  "nix",
@@ -53,6 +54,7 @@ version = "0.1.0"
 dependencies = [
  "breakwater-core",
  "libc",
+ "nix",
  "smoltcp",
 ]
 
