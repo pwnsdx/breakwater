@@ -17,6 +17,17 @@ Use the [standalone Rust implementation](rust/README.md) only where you have per
 
 On Linux, run `make rust-check` to test and build the relay without starting a VPN. The [setup guide](rust/README.md) covers the dedicated exit client, lab requirements and verified entry modes. To reuse the scheduler or build a provider adapter, see the [Rust crates](rust/README.md#reuse-the-rust-crates).
 
+### Userspace adapter and capacity
+
+The [MIT userspace TCP adapter](rust/transport) runs over an existing IPv4 packet tunnel on Unix. It shares scheduled read-ahead with the Linux relay. A host must still supply the packet tunnel, authenticated decoder, DNS and traffic policy. The [implementation appendix](paper/breakwater.pdf#page=12) separates these tests from the earlier classifier experiments.
+
+| Check | Result | Limit of the result |
+| --- | --- | --- |
+| [Fixed-rate packing](rust/core/examples/capacity.csv) | A single slot fits 841 IP bytes. Continuous 1,280-byte datagrams carry at most about 175 kbit/s of UDP payload in this model. | No link loss or codec stalls |
+| [Buffered delivery](rust/transport/src/tests.rs) | The decoder saw the third queued record two periods earlier on the short-path setting. | Best case with three full records already present |
+| [Long sessions](rust/core/src/controller_tests.rs) | 19,000 accounting periods, one admission, existing deadlines preserved | Virtual clock, no device uptime claim |
+| [Upload pressure](rust/relay/src/relay.rs) | Pause input at 48 queued IP packets and resume when space opens. | The OS can still drop excess traffic |
+
 ## Breakwater and Mullvad DAITA
 
 Both designs aim to reduce what a passive observer can learn from encrypted packet sizes, directions and timing on the client’s access link.

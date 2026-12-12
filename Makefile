@@ -35,6 +35,7 @@ rust-check:
 	cd rust && cargo test --workspace --locked
 	cd rust && cargo test --workspace --locked --all-features
 	cd rust && cargo build --workspace --release --locked
+	cd rust && cargo run --quiet --locked --release -p breakwater-core --example capacity | diff -u core/examples/capacity.csv -
 
 codec-check:
 	@test -n "$(OPENVPN_ARCHIVE)" || { echo "Set OPENVPN_ARCHIVE to the OpenVPN 2.7.10 source tarball" >&2; exit 1; }

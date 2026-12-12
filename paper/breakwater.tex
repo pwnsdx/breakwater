@@ -70,7 +70,7 @@ On two emulated links, a classifier identified 24 of 96 held-out activity window
 We then separated local delivery of buffered data from the pacing of socket reads. On the 16\,ms link, the final design reduced pooled burst download p95 from 262.1 to 183.3\,ms. One longer-path session failed. A timing classifier improved across the remaining pairs, leaving the privacy cost unresolved.
 \callout{\textbf{Scope of the evidence.} These experiments measure synthetic traffic on a client access link. They establish neither superiority to production DAITA nor protection against website fingerprinting. The public artifact includes an offline analysis and a receiver model.}
 \vfill
-\note{\textbf{Reading guide}\quad Design and model, pp.~2--3\quad Experiments, pp.~4--9\quad Earlier tests and sources, pp.~10--11}
+\note{\textbf{Reading guide}\quad Design and model, pp.~2--3\quad Experiments, pp.~4--9\quad Sources, pp.~10--11\quad Transport, p.~12}
 
 \sectionpage{01}{Shaping both directions from the client}{DESIGN}
 An observer between the device and its first VPN server sees when packets travel in each direction and how large they are. A client can delay uploads directly. On the return path the packets have already crossed the observer by the time the client sees them. Breakwater uses the flow control of an inner TCP connection to influence future transmissions~\cite{tcp}.
@@ -310,4 +310,35 @@ Scheduled defenses such as RegulaTor~\cite{regulator} also study how much delay 
 \bibitem{regulator} J. K. Holland and N. Hopper. \href{https://doi.org/10.2478/popets-2022-0049}{RegulaTor: A Straightforward Website Fingerprinting Defense}. PoPETs 2022(2), 344--362.
 \end{thebibliography}
 \endgroup
+\sectionpage{11}{Transport tests and capacity}{IMPLEMENTATION APPENDIX}
+\setlength{\parskip}{3pt}\small
+The Rust transport accepts bare IPv4 or Darwin frames. The operating system handles capture, DNS and blocking traffic if either tunnel fails.
+
+\topic{How much application data fits?}
+Economy writes 912 stream bytes every 38\,ms. Each slot needs at least 45 bytes for the return request. An IPv4 record uses another 26 bytes. An empty slot therefore fits one complete packet of at most $912-45-26=841$ bytes. A record can span two or more writes without changing their size.
+
+\tblstart{rrrrr}
+IP bytes & First packet (slots) & Packets sent & IP (kbit/s) & UDP payload (kbit/s)\\\midrule
+64 & 1 & 1,156,000 & 129.80 & 73.01\\
+256 & 1 & 368,936 & 165.70 & 147.57\\
+512 & 1 & 193,382 & 173.71 & 164.21\\
+841 & 1 & 120,000 & 177.05 & 171.16\\
+842 & 2 & 119,861 & 177.06 & 171.17\\
+1,200 & 2 & 84,861 & 178.66 & 174.49\\
+1,280 & 2 & 79,663 & 178.89 & 174.98\\
+\tblend
+\note{Deterministic packing experiment. Each row starts with an empty stream and a full queue of identical packets. Count complete records over 120,000 steady writes. UDP payload excludes 20 IPv4 and eight UDP header bytes. No loss, stalls, other control messages or retransmission.}
+At 842 bytes, the first packet needs a second slot. The next packet fills the remaining space. This explains the similar sustained rates. The device MTU stays at 1,280 bytes.
+
+\topic{A controlled check of early delivery}
+A pair of smoltcp endpoints puts three complete 912-byte records into the receive window. With a 30\,ms calibration the decoder can see all three at the first grant. With a 180\,ms calibration the third reaches it at grant three. Both runs remove exactly one record per grant. The 76\,ms difference describes this buffered case. The test stops at the decoder input and measures no network or cryptographic delay.
+
+\topic{Time and load limits}
+The controller keeps the position within each 120-slot period. It carries the return balance and outstanding requests across the boundary. A virtual clock ran 19,000 periods (24\,h 4\,min) with one admission. A separate test checks that a pending reply still expires at its original deadline. At 48 queued IP packets the relay pauses device reads. Operating-system queues can still overflow.
+
+\topic{Compatibility checks}
+The Linux client completed isolated trials with UDP and TCP OpenVPN entries and a strongSwan entry. Separate host tests used simulated entry links with a stock exit. Android cross-built clients completed eight trials across two architectures, two server versions (2.6.23 and 2.7.10) and two modes. Only the nested client declined the longer packet ID on 2.7.10.
+
+\callout{\textbf{Limits.} Mobile energy, live uptime and cross-platform classifier accuracy remain unmeasured. To replay from \texttt{rust}, run\\
+\texttt{cargo run --locked -p breakwater-core --example capacity}.}
 \end{document}
