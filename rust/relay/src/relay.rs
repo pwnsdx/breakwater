@@ -140,6 +140,18 @@ struct Pump {
 }
 
 impl Pump {
+    // When the fixed-rate encoder falls behind, leave additional traffic
+    // in the bounded TUN queue. A full application queue must not interfere
+    // with receipt handling or cause a faster clock. Errors and hangups
+    // are still polled even with no events requested.
+    fn workload_interest(&self) -> PollFlags {
+        if self.packets.len() < MAX_PACKETS {
+            PollFlags::POLLIN
+        } else {
+            PollFlags::empty()
+        }
+    }
+
     fn transmit(&mut self, now: u64, remote: &mut impl Write) -> io::Result<()> {
         self.controller.check(now).map_err(io::Error::other)?;
         let quantum = SLOT_BYTES;
@@ -249,7 +261,7 @@ pub fn run(mut session: Session<impl Sized>) -> io::Result<()> {
                 pump.kernel
                     .as_ref()
                     .map_or_else(|| tun.as_fd(), AsFd::as_fd),
-                PollFlags::POLLIN,
+                pump.workload_interest(),
             ),
             #[cfg(feature = "arrival-preview")]
             PollFd::new(edge.unwrap_or_else(|| tun.as_fd()), PollFlags::POLLIN),
@@ -303,9 +315,7 @@ pub fn run(mut session: Session<impl Sized>) -> io::Result<()> {
         if workload && let Some(kernel) = &mut pump.kernel {
             let n = kernel.read(&mut buf)?;
             if ipv4(&buf[..n]) {
-                if pump.packets.len() >= MAX_PACKETS {
-                    return Err(io::Error::other("workload exceeds upload capacity"));
-                }
+                debug_assert!(pump.packets.len() < MAX_PACKETS);
                 pump.packets.push_back(buf[..n].to_vec());
             }
         }
@@ -369,6 +379,27 @@ mod tests {
             kernel: None,
             expected: 0,
         }
+    }
+
+    #[test]
+    fn upload_backpressure_resumes_only_after_the_encoder_makes_space() {
+        let mut pump = pump();
+        let (tun, peer) = UnixDatagram::pair().unwrap();
+        pump.packets = VecDeque::from(vec![vec![0; 1280]; MAX_PACKETS]);
+        let poll_workload = |pump: &Pump| {
+            let mut fds = [PollFd::new(tun.as_fd(), pump.workload_interest())];
+            wait(&mut fds, 0).unwrap();
+            fds[0].any().unwrap()
+        };
+        peer.send(&[7; 20]).unwrap();
+        assert!(!poll_workload(&pump));
+        pump.issue(0, &tun).unwrap();
+        assert_eq!(pump.packets.len(), MAX_PACKETS - 1);
+        assert!(poll_workload(&pump));
+        let mut buf = [0; 20];
+        assert_eq!(tun.recv(&mut buf).unwrap(), 20);
+        assert_eq!(buf, [7; 20]);
+        assert_eq!(pump.expected, 1280 + FRAMING + 45);
     }
 
     #[test]

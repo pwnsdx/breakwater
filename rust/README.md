@@ -44,6 +44,12 @@ resetting the reply ledger. A virtual-clock test runs 19,000 periods (over
 24 hours) with one admission. This removes the old 1,000-period software
 limit. It says nothing about network uptime, codec rekeying or battery life.
 
+The Linux relay and the userspace adapter hold at most 48 queued
+application packets. At the limit they stop reading the device until the
+encoder consumes a packet. This keeps the slot rate fixed during an upload
+burst. The operating system may still queue or drop excess traffic. A
+stalled codec, late replies and an excessive return balance remain terminal.
+
 ## Reuse the Rust crates
 
 | Package | Responsibility |

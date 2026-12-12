@@ -99,7 +99,7 @@ pub fn command<P: Provider>(help: &str, parse: fn(&[String]) -> io::Result<P>) -
     let args = env::args().skip(1).collect::<Vec<_>>();
     match args.first().map(String::as_str) {
         Some("--license") => {
-            print!("{}", include_str!("../../LICENSE"));
+            print!("{}", include_str!("../LICENSE"));
             Ok(())
         }
         Some("--help" | "-h") => {
