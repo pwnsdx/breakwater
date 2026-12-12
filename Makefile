@@ -1,0 +1,21 @@
+PYTHON ?= python3
+LATEX ?= pdflatex
+export PYTHONDONTWRITEBYTECODE = 1
+
+.PHONY: verify test replay model paper
+
+verify: test
+	$(PYTHON) -m analysis.replay --check
+
+test:
+	$(PYTHON) -m unittest discover -s tests
+
+replay:
+	$(PYTHON) -m analysis.replay
+
+model:
+	$(PYTHON) -m analysis.read_ahead
+
+paper: verify
+	cd paper && $(LATEX) -halt-on-error -interaction=nonstopmode breakwater.tex
+	cd paper && $(LATEX) -halt-on-error -interaction=nonstopmode breakwater.tex

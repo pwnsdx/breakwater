@@ -1,0 +1,313 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=24pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref,bookmark}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{ink}{HTML}{102B3C}
+\definecolor{sea}{HTML}{006F68}
+\definecolor{rust}{HTML}{AB492D}
+\definecolor{slate}{HTML}{445F70}
+\definecolor{fog}{HTML}{ECF5F4}
+\definecolor{line}{HTML}{C8D9DF}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={Breakwater -- Client-side traffic shaping for OpenVPN},
+ pdfauthor={pwnsdx},pdfsubject={Access-link traffic analysis in an isolated Linux testbed}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{ink}BREAKWATER\hspace{9pt}\textcolor{sea}{/}\hspace{9pt}\textcolor{slate}{Network privacy research}}
+\fancyhead[R]{\sffamily\small\color{slate}12 December 2026}
+\fancyfoot[L]{\sffamily\small\href{https://github.com/pwnsdx/breakwater}{github.com/pwnsdx/breakwater}}
+\fancyfoot[R]{\sffamily\small\color{slate}Research report\qquad\textcolor{ink}{\textbf{\thepage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .7pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.055}\raggedbottom
+\newcommand{\sectionpage}[3]{\clearpage\pdfbookmark[0]{#2}{s#1}%
+ {\small\sffamily\bfseries\color{sea}#1\hspace{8pt}/\hspace{8pt}#3\par}\vspace{3pt}
+ {\fontsize{23}{26}\selectfont\sffamily\bfseries #2\par}\vspace{3pt}}
+\newcommand{\topic}[1]{\par\vspace{6pt}{\sffamily\large\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par{\small\sffamily\color{slate}#1\par}}
+\newcommand{\callout}[1]{\par\vspace{4pt}\begingroup\setlength{\fboxsep}{10pt}%
+ \colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\color{ink}#1}}\par\endgroup}
+\newcommand{\tblstart}[1]{\par\vspace{2pt}\begingroup\small\sffamily
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\tblend}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\linktable}[2]{\tblstart{lrrrr}
+ &\multicolumn{2}{c}{\textbf{16 ms one way}}&\multicolumn{2}{c}{\textbf{32 ms one way}}\\
+ \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ Measure&Baseline&#1&Baseline&#1\\\midrule #2\tblend}
+\input{tables}
+\begin{document}
+\color{ink}
+\pdfbookmark[0]{Breakwater}{title}
+{\sffamily\bfseries\color{sea}\small RESEARCH REPORT\hspace{8pt}/\hspace{8pt}OPEN DATA AND REPLAY CODE\par}
+\vspace{6pt}
+{\sffamily\bfseries\fontsize{46}{49}\selectfont Breakwater\par}
+{\sffamily\fontsize{21}{26}\selectfont Client-side traffic shaping for OpenVPN\par}
+\vspace{3pt}
+{\sffamily\color{slate}pwnsdx\quad$\cdot$\quad Independent research\quad$\cdot$\quad 12 December 2026\par}
+\vspace{10pt}
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small\sffamily]
+\fill[ink,rounded corners=3pt] (0,0) rectangle (161,36);
+\foreach \x/\n/\a/\b in {6/24 of 96/Windows identified/Economy baseline,
+ 60/18.73/Outer bytes per/byte of payload,113/281.5 ms/Burst delivery p95/both directions}{
+ \node[anchor=west,font=\sffamily\bfseries\LARGE,text=white] at (\x,25) {\n};
+ \node[anchor=west,text=white] at (\x,14) {\a};
+ \node[anchor=west,text=white] at (\x,8.5) {\b};}
+\foreach \x in {54,107} \draw[slate] (\x,6)--(\x,30);
+\end{tikzpicture}
+\note{Five-arm laboratory experiment, before read-ahead. Each tunnel configuration carried the same synthetic workloads at its own operating point.}
+\topic{Abstract}
+Encryption leaves the timing, size and direction of VPN packets visible. Can a client make quiet intervals and short bursts harder to distinguish while both OpenVPN servers run stock software? We study the Economy schedule of an experimental Linux client that sends a paced TCP stream through a UDP tunnel. It requests encrypted replies to keep the stream supplied when applications are idle. Application traffic displaces part of this cover.
+
+On two emulated links, a classifier identified 24 of 96 held-out activity windows for the Economy schedule, compared with 79 and 80 for two public configurations of Mullvad's DAITA-capable WireGuard engine. Both reference configurations delivered bursts much faster. Economy passed three of six planned comparisons. Its lower pooled byte cost against one reference concealed a higher cost in most matched blocks.
+
+We then separated local delivery of buffered data from the pacing of socket reads. On the 16\,ms link, the final design reduced pooled burst download p95 from 262.1 to 183.3\,ms. One longer-path session failed. A timing classifier improved across the remaining pairs, leaving the privacy cost unresolved.
+\callout{\textbf{Scope of the evidence.} These experiments measure synthetic traffic on a client access link. They establish neither superiority to production DAITA nor protection against website fingerprinting. The public artifact includes an offline analysis and a receiver model.}
+\vfill
+\note{\textbf{Reading guide}\quad Design and model, pp.~2--3\quad Experiments, pp.~4--9\quad Earlier tests and sources, pp.~10--11}
+
+\sectionpage{01}{Shaping both directions from the client}{DESIGN}
+An observer between the device and its first VPN server sees when packets travel in each direction and how large they are. A client can delay uploads directly. On the return path the packets have already crossed the observer by the time the client sees them. Breakwater uses the flow control of an inner TCP connection to influence future transmissions~\cite{tcp}.
+
+\begin{tikzpicture}[x=1mm,y=1mm,font=\small\sffamily]
+\fill[fog,rounded corners=3pt] (0,2) rectangle (49,32);
+\node[font=\small\sffamily\bfseries,text=sea] at (24.5,26) {Linux client};
+\node at (24.5,18) {Local OpenVPN};
+\node at (24.5,11) {Pacing and cover};
+\foreach \x/\a/\b in {103/UDP entry/Stock server A,143/TCP exit/Stock server B}{
+ \draw[line,rounded corners=3pt,thick] (\x-17,2) rectangle (\x+17,32);
+ \node[font=\small\sffamily\bfseries] at (\x,21) {\a};
+ \node at (\x,13) {\b};}
+\draw[sea,very thick,{Latex}-{Latex}] (50,17)--(85,17);
+\draw[slate,thick,{Latex}-{Latex}] (121,17)--(125,17);
+\node[rust,font=\small\sffamily\bfseries] at (67.5,25) {Observer};
+\draw[rust,thick,dashed] (67.5,21)--(67.5,9);
+\draw[slate,thick,{Latex}-{Latex}] (24,1)--(24,-4)--(143,-4)--(143,1);
+\node[slate] at (84,-9) {The inner TCP stream reaches B through A.};
+\end{tikzpicture}
+\note{\textbf{Figure 1.} The device controls two clients. The entry can inspect inner TCP headers. The exit and an observer correlating links are outside the threat model.}
+
+\topic{One stream for application data and cover}
+The local exit client places authenticated application records and OpenVPN diagnostic requests in the same encrypted TCP byte stream. Stock OpenVPN can answer an MTU load request with an encrypted response~\cite{occ}. A local controller tracks responses in order and adjusts future requests. The outer UDP client coordinates upload padding with this flow. In the measured IPv4 configuration a full 912-byte write plus 52 bytes of TCP/IP headers and 52 bytes of entry encapsulation occupies 1,016 bytes on the access link.
+
+After startup, Economy targets one $Q=912$ byte write every $T=38$\,ms. Each regular write grants at most one read of up to $Q$ bytes. Unused grants expire. The stream ceiling is $8Q/T=192$\,kbit/s per direction, before framing and cover. The controller prepares one request per slot, about 26 per second. Each requires at least 45 bytes. The controller reserves at least 128 bytes of return cover per slot. Application records may span writes. TCP may split or combine writes, retransmit data or send small acknowledgments.
+
+\topic{Replacing filler without changing the clock}
+Let $F_k$ count committed reply bytes and $U_k$ the application bytes recognized for return accounting through slot $k$, including framing. Starting two slots ahead, the controller tracks the surplus
+\[
+ e_k=2Q+F_k+U_k-kQ .
+\]
+When the reserve is full, a positive surplus allows a smaller future reply. The final three slots in each 120-slot interval share any outstanding adjustment. Unresolved demand can carry forward. Limits on pending requests, encoder deadlines and a 900\,ms reply deadline can end the session. Overload can raise queueing delay well before termination. The client never compensates for a missed transmission with a catch-up burst.
+
+\sectionpage{02}{Earlier delivery of queued records}{RECEIVER MODEL}
+A paced receiver can hold complete encrypted records for several ticks after their bytes cross the access link. The optimization lets the local OpenVPN engine process those records sooner while leaving the bytes queued for the normal reads.
+
+\topic{Choose the reserve once}
+Of six startup round trips, use the last four. Let $h$ be their maximum and $J$ their range in milliseconds. Prepare writes $\ell=8+\min(\lceil J/8\rceil,6)$\,ms ahead. For $f=\lceil(h+J+\ell)/38\rceil$, use five reserve slots when $f\le2$, six when $f=3$, and $\max(7,f+2)$ otherwise. Reject a reserve $R>11$. Startup primes the stream with $\max(11,2R-3)$ requests. Only $R=5$ enables read-ahead in the final design. Workload traffic cannot change that choice.
+
+\topic{Keep consumption separate from delivery}
+After a scheduled read, the client can use a single nonblocking \texttt{MSG\_PEEK} for at most 1,824 additional bytes. A copy of the TCP framing cursor locates the last complete OpenVPN frame. The relay forwards only unseen bytes through that boundary, skipping them later when the socket consumes them. The usual OpenVPN engine authenticates records before delivery.
+
+A reply delivered early could influence the next cover request. To prevent premature feedback, associate each visible record $i$ with an upper bound $b_i$ on its absolute end in the stream. Initially take the total forwarded byte count. For a later visible record of framed length $s_{i+1}$, tighten bounds backwards using
+\[
+ b_i\gets\min\{b_i,\ b_{i+1}-s_{i+1}\}.
+\]
+This follows from stream order. Record $i$ ends before the next visible record starts, even if the decoder consumed intervening control frames silently. Release feedback in order when the scheduled read head reaches the bound. This requires ordered, uncompressed records with known framed lengths.
+
+\topic{A three-tick example}
+All 2,736 bytes are queued at time zero. An internal 112-byte record follows the last application record. The scheduled reads consume 912 bytes each at 0, 38 and 76\,ms.
+\tblstart{lrrrrr}
+Record & Bytes & Normal (ms) & Early (ms) & End bound (B) & Feedback (ms)\\\midrule
+Cover & 912 & 0 & 0 & 912 & 0\\
+Application 1 & 912 & 38 & 0 & 1,936 & 76\\
+Application 2 & 800 & 76 & 0 & 2,736 & 76\\
+\tblend
+\note{\textbf{Table 1.} The first application record ends at byte 1,824. The silent tail keeps its bound at 1,936. Run \texttt{python3 -m analysis.read\_ahead} to inspect the example.}
+The model fixes arrivals and assumes instant decoding. Real acknowledgment times can differ. A responsive application may generate a new upload sooner.
+
+\sectionpage{03}{What the observer sees}{STUDY DESIGN}
+We use isolated Linux arm64 containers with external networking disabled, fresh sessions and local test credentials. Up to four sessions run concurrently on a shared host in shuffled submission order. A private link adds 16\,ms one way on even blocks and 32\,ms on odd blocks, with 2\,ms jitter in each direction. The OpenVPN servers run version 2.5.11. The testbed uses no commercial accounts, public VPN connections or browsing histories.
+
+\topic{Three labels, two matched active workloads}
+After setup and a common warmup, each session lasts 10.8 seconds. A seeded shuffle orders two copies each of idle, even and burst. Each window lasts 1.8 seconds including its 600\,ms guard. Idle issues nothing. Each active window issues 24 UDP datagrams, alternating upload and download. Corresponding even and burst repetitions use identical ordered payload lengths between 144 and 620 bytes.
+
+\begin{tikzpicture}[x=.075mm,y=1mm,font=\small\sffamily]
+\fill[fog] (1200,0) rectangle (1800,26);
+\foreach \y/\name in {19/Even,7/Burst}{
+ \node[anchor=east] at (-40,\y) {\name};
+ \draw[line,thick] (0,\y)--(1800,\y);}
+\foreach \i in {0,...,23}{
+ \pgfmathsetmacro{\a}{48*\i}
+ \pgfmathsetmacro{\b}{385*floor(\i/8)+4*mod(\i,8)}
+ \draw[sea,line width=1.1pt] (\a,16)--(\a,22);
+ \draw[rust,line width=.6pt] (\b,4)--(\b,10);}
+\node[text=slate] at (1500,13) {Guard};
+\foreach \x in {0,385,770,1200,1800} \node[below,text=slate] at (\x,0) {\x};
+\end{tikzpicture}
+\note{\textbf{Figure 2.} Nominal send times in milliseconds. Even spacing is 48\,ms. Burst groups of eight use 4\,ms spacing and start 385\,ms apart. The generator adds 0--3\,ms per send.}
+
+\topic{Training and scoring}
+A passive classifier knows the window boundaries and the tunnel configuration. It sees outer IPv4 packet times, sizes and directions. For each direction it counts packets, bytes, distinct sizes and packets of at most 128 bytes. It also measures the mean and population standard deviation of interarrival gaps, gaps under 5\,ms, peak occupancy and empty bins among eighteen 100\,ms bins. Absent gap statistics are zero.
+
+The primary model uses the nearest class centroid under Euclidean distance. Each of the 18 coordinates is scaled by its training population standard deviation, replacing a zero scale with one. Ties favor idle, then even, then burst. Separate fits per arm prevent the model from exploiting arm identity as a label. We also evaluate three nearest neighbors and refit on the two active classes alone.
+
+\topic{Measurement units}
+The cost ratio divides total outer IPv4 bytes in both directions by delivered payload bytes, including idle and guards in the numerator. The latency clock runs from actual send to receipt. For $n$ sorted delays, p95 is observation $\lceil0.95n\rceil$. Ratios and quantiles pooled over packets can differ from a statistic across paired sessions.
+
+\sectionpage{04}{The five-arm comparison}{PUBLIC REFERENCES}
+All 120 sessions completed. The receivers verified 11,520 of 11,520 scheduled datagrams. Five preliminary fixture checks were outside scoring. No main session was replaced. For each of five configurations, blocks 0--7 train the classifier and blocks 8--23 supply the 96 held-out windows. The Economy build in this comparison predates read-ahead.
+
+\textbf{Mirror} runs four public historical client machines at both ends of Mullvad's WireGuard engine. \textbf{Paired} assigns a different client and relay policy pair to each block using a public research recipe~\cite{ephemeral,artifact}. Both enable constant packet sizing. The two controls use a single OpenVPN UDP tunnel or the same WireGuard engine with defenses off. Mullvad selects policies per connection. Its production distribution is unavailable in the public materials~\cite{mullvad,pulls}.
+
+\tblstart{lrrrrr}
+&\multicolumn{3}{c}{Correct classifications}&\multicolumn{2}{c}{Traffic and delay}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Arm & Centroid /96 & 3-NN /96 & Active /64 & Byte ratio & Burst p95 (ms)\\\midrule
+\referenceRows\tblend
+\note{\textbf{Table 2.} Pooled held-out observations. Active uses an even-versus-burst centroid. Burst delay combines both directions. Each arm ran at its native cost and delay.}
+
+\topic{A matched test of the overall claim}
+For each reference, count blocks in which Economy strictly lowers each of three endpoints. A tie counts against the claim. Under an independent binomial null with win probability at most $1/2$, the one-sided tail is $2^{-16}\sum_{j=w}^{16}\binom{16}{j}$. With a family threshold of $0.05/6$, each endpoint requires 14 wins. The plan required all six.
+\tblstart{llrrrr}
+Reference & Lower endpoint & Wins /16 & Ties & One-sided $p$ & Pass\\\midrule
+\criteriaRows\tblend
+\note{\textbf{Table 3.} The labels endpoint counts correct centroid predictions per six-window block. Only three of the six tests passed.}
+
+The Paired cost ratio varied from 8.73 to 61.98. Although the pooled ratio favored Economy, its median paired difference was $+5.45$ outer bytes per payload byte. Each reference beat Economy on burst latency in every block. The below-chance centroid result can reflect a poor fit. It gives no upper bound on the accuracy of another observer.
+
+\sectionpage{05}{When small messages share a packet}{BYTE COST}
+We can separate a property of packetization from the choice of padding policy. Suppose $N$ application datagrams must cross the observed link and arrive during one active interval. Suppose also that each occupies a distinct outer packet of at least $L$ bytes. Counting those packets gives an active cost of at least $NL$ bytes, regardless of cover traffic.
+
+\topic{A necessary cost for hiding the count}
+Let $F$ be the event that the observer sees at least $N$ packets of size at least $L$, and let $q=\Pr(F\mid\text{idle})$. The assumptions give $\Pr(F\mid\text{active})=1$. If $B$ is the expected sum of bytes in one active and one idle interval, then $B\ge NL(1+q)$. With equal class priors, a classifier that predicts active exactly on $F$ achieves
+\[
+ 1-\frac{q}{2}\ \ge\ \max\left(\frac12,\frac32-\frac{B}{2NL}\right).
+\]
+Identical observation distributions require $q=1$ and hence $B\ge2NL$. This necessary condition alone says nothing about the remaining timing or length information. The argument does not apply when one outer packet can transport multiple messages.
+
+\topic{Checking the premise in the lab}
+The public WireGuard configurations use one message per tunnel packet with a fixed 1,280-byte inner size. Adding 32 bytes of WireGuard framing and 28 of IPv4/UDP gives $L=1,340$~\cite{wireguard}. With 540 datagrams, the active floor is 723,600 bytes. Economy can combine several small records within one TCP segment, so it can spend less.
+
+Each arm ran eight new sessions with four seconds each of activity and idle time. The order flipped every two blocks. During the first three active seconds we sent alternating 64-byte UDP payloads at 180 per second, then allowed a second for delivery. Every arm delivered 4,320 of 4,320 messages within the active intervals.
+\tblstart{lrrrr}
+Arm & Min. large count & Mean active B & Mean total B & p95 (ms)\\\midrule
+\messageRows\tblend
+\note{\textbf{Table 4.} Minimum count of packets at least 1,340 bytes during activity, mean measured bytes per session and pooled one-way delivery p95. Counts include cover.}
+Economy's combined cost ranged from 398,399 to 608,690 bytes, below the active floor in all eight trials. Its p95 was over twelve times that of either reference. The packet bound establishes a conditional bandwidth advantage only.
+
+\note{\textbf{Collection history.} We designed this illustration after the main study began. A duplicate field prevented serialization of all 24 initial attempts. We reran the entire illustration after correcting it. Other tests shared the host during part of the rerun.}
+
+\sectionpage{06}{Testing the latency change}{PAIRED EXPERIMENTS}
+Each experiment starts 48 fresh pairs of Economy sessions. The sessions in a pair share their offered workload and link settings, with independent connections and calibrations. We use 12 pairs for training and 36 for evaluation, evenly split by delay. All 96 sessions completed in each of the first two experiments, delivering 9,216 datagrams per experiment.
+
+\topic{Two predeclared checks}
+\textbf{Delay.} Each test block contains 24 burst downloads. Take the 23rd sorted delay in each session. A reduction strictly greater than 19\,ms, half a tick, counts as a win. Apply a one-sided exact binomial test at 0.05. This endpoint uses downloads only. The five-arm study used both directions.
+
+\textbf{Classification.} Take the highest three-way accuracy per build among the centroid, three-neighbor and timing models. The timing model adds per-direction counts and bytes in 48 bins of 38\,ms aligned to each window, with a partial last bin. Resample whole matched test blocks with replacement within delay groups 10,000 times, preserving group sizes. Recompute the two maxima on each draw with fitted models fixed. Require the 95th percentile of the change to fall below $+5$ percentage points. This screening tolerance admits some degradation and omits training uncertainty.
+
+\topic{The first design was discarded}
+In the first experiment, aggregate accounting won 29 of 36 pairs with an upper change of $+1.85$ points. Review found that internal OpenVPN frames could cause the aggregate rule to credit a reply early. We excluded this design on correctness grounds and started fresh with the ordered record bounds on page 3.
+
+\topic{Complete-frame read-ahead on both links}
+\linktable{Early}{\bothRows}
+\note{\textbf{Table 5.} Eighteen evaluation pairs per delay. Traffic extrapolates 10.8 seconds per session to decimal MB/hour. The highest accuracy is recomputed within each stratum.}
+The pooled test had 24 wins in 36 pairs ($p=0.0326$), with a median reduction of 66.0\,ms. Maximum accuracy fell from 37.5\% to 35.2\%, with upper change $+4.63$ points. Both pooled checks passed. On the longer path only six pairs won, estimated traffic rose and the upper change reached $+8.33$ points. This split motivated a separate test of the five-slot rule.
+
+\sectionpage{07}{The short-path follow-up}{FINAL BUILD}
+\callout{\textbf{Incomplete experiment.} Of 96 sessions, 95 finished and verified 9,120 datagrams. In block 37 the revised client timed out waiting for cover replies and the workload lost its route. Read-ahead was off on that 32\,ms path. We kept the baseline and the failure, with no retry or imputation. The missing delivery count is unknown.}
+
+The first 12 training pairs remained intact. The plan required complete data for the short-link delay test and the pooled classification screen. We therefore report only descriptive results from 35 complete evaluation pairs. Startup selected read-ahead for all 24 revised 16\,ms sessions and none of the 24 revised 32\,ms sessions. The longer path measures variation between two runs of ordinary paced reads.
+
+\linktable{Revised}{\shortRows}
+\note{\textbf{Table 6.} Pooled measurements from 18 short and 17 longer held-out pairs. The revised client uses the reserve chosen at startup.}
+
+\topic{Each point is a matched reduction in burst download p95}
+\begin{tikzpicture}[x=3.78mm,y=.255mm,font=\small\sffamily]
+\fill[fog] (24.5,-40) rectangle (25.5,100);
+\foreach \y in {-40,0,40,80}{
+ \draw[line] (-.7,\y)--(35.7,\y);
+ \node[anchor=east,text=slate] at (-1,\y) {\y};}
+\draw[slate,dashed,thick] (-.7,19)--(35.7,19);
+\node[anchor=east,text=slate] at (-1,19) {19};
+\foreach \x/\n in {0/12,6/18,12/24,18/30,25/37,30/42,35/47}{
+ \node[below,text=slate] at (\x,-42) {\n};}
+\pairedPoints
+\node[anchor=west,text=sea,font=\bfseries\sffamily\small] at (0,119) {16 ms link};
+\node[anchor=west,text=rust,font=\bfseries\sffamily\small] at (8,119) {32 ms link};
+\node[anchor=west,text=slate] at (18,119) {Dashed line at 19 ms};
+\end{tikzpicture}
+\note{\textbf{Figure 3.} Vertical axis in milliseconds, baseline minus revised. Horizontal axis gives the original block number. The shaded gap marks missing block 37. Higher points mean earlier delivery.}
+All 18 short-link pairs exceeded 19\,ms, with reductions from 42.6 to 94.3\,ms and a median of 73.3\,ms. Pooled p95 fell by 30.1\%, while pooled median delay fell by 37.7\%. The difference of pooled percentiles and the median paired difference answer different questions. On the longer link three of 17 pairs exceeded 19\,ms.
+
+\sectionpage{08}{What remains visible}{PRIVACY AND VALIDITY}
+The final comparison has 210 held-out windows per build. The highest three-way accuracy increased from 35.7\% to 38.1\%. Looking only at the two maxima masks a larger change for one observer. The model using timing bins went from 61 to 80 correct labels.
+
+\tblstart{lrrr}
+Observer & Baseline (\%) & Revised (\%) & Change (points)\\\midrule
+\observerRows\tblend
+\note{\textbf{Table 7.} The first three rows have equal class frequencies and a 33.3\% chance level. The last three are binary with a 50\% chance level. Differences use unrounded fractions.}
+
+\topic{Timing needs separate scrutiny}
+On the 16\,ms link alone, the timing model rose from 30.6\% to 37.0\%. The latency improvement can change when a recipient responds. Kernel scheduling, acknowledgment behavior and shared host contention can also vary between fresh sessions. The current design cannot distinguish these causes. Even matching the scheduled reads of a simplified model cannot establish identical packets on a live link.
+
+For the balanced activity test we double the idle training observations to match the total active count and average the two class recalls. For a separate exploratory check, we give the classifier the exact burst period. It fits an even-versus-burst centroid to the magnitude of the mean of $\exp(2\pi\mathrm{i}t/385)$ over downstream arrival times $t$ in milliseconds, using zero for an empty set. These checks cover a limited family of observers.
+
+\topic{External validity}
+Traffic analysis can use session length, addresses, connection setup, termination, repeated visits and the packet sequence across windows. Our fixed clock itself can identify a shaped connection. An adversary who recognizes the tunnel may train a stronger classifier for it. No result here bounds mutual information, protects a compromised endpoint or excludes correlation across the entry and exit.
+
+Short, scheduled UDP exchanges omit browser dependencies, congestion control at the application layer, sustained loss and long transfers. We varied two access-link delays on one shared host. The sign tests assume independent matched blocks conditional on training. The bootstrap represents variation among recorded test blocks. Neither captures the full variation across networks, users and training samples.
+
+\callout{\textbf{Next decisive experiment.} Repeat the final design with a fresh, complete sample. Include responsive workloads, a held-out network, independent training days and observers using whole traces. Match bandwidth and delay budgets before comparing defenses.}
+
+\sectionpage{09}{The earlier experiments}{DEVELOPMENT RECORD}
+The earlier studies used different clocks, workloads and window definitions. They explain the design choices behind Economy. We keep them outside the later matched comparisons.
+
+\topic{A download-only prototype}
+Over 34 trials the prototype delivered 1,344 datagrams. It used a 1,024-byte quantum and a 30\,ms period. In 18 light trials with a final volume adjustment, 1,720 of 1,728 central 30\,ms bins contained exactly one 1,128-byte download. Four were empty and four contained two. Regular spacing in the middle of a trace leaves a separate question about its total volume.
+
+An observer can estimate stream bytes by summing $n-104$ over downstream IPv4 packets of size $n>128$ in the extended capture. In 16 of 18 light trials the estimate was 133,172 bytes, including 1,076 calibration bytes. Two trials were 74 bytes higher. The two adjusted overload runs had recorded median delays of 744.88 and 750.51\,ms. These medians survive only as recorded summaries.
+
+\topic{Why keep one profile?}
+The early activity tests held out one of three sessions at a time, using 14 summary features and 1.2-second windows with the guard excluded. Plain and padded single-tunnel controls each scored 27/27. The nested runs scored 8/27 and 8/27, with repeats of 8/27 and 14/27. The profile screen below shows how the trade-off depended on entry padding.
+\tblstart{lrrrr}
+Profile & Plain /27 & Padded /27 & Padded B/window & Burst median (ms)\\\midrule
+\profileRows\tblend
+\note{\textbf{Table 8.} Correct three-way classifications and padded-entry cost and latency. These small screening sets cannot establish that one profile best conceals activity.}
+Economy used the fewest bytes and had the slowest padded burst median. After 24 exploratory sets, two matched rounds evaluated a shorter reserve and revised cover replacement. Burst p95 fell from 498.9 to 389.5\,ms on the plain entry and 498.1 to 406.7\,ms with padding. The padded steady median rose from 94.2 to 112.3\,ms. These delays pool both directions because the historical logs stored them in receive order.
+
+\topic{Integration and pilot failures}
+Of 35 integration trials, 31 completed, three refused admission and one timed out. The final 16 and 32\,ms tests passed TCP and UDP delivery and deliberate entry loss. At 80\,ms one final run stalled with read-ahead off. Three of four later alternating stress checks succeeded. Separately, 66 of 69 pilot trials completed. Two timed out and one lost its route.
+
+\sectionpage{10}{Reanalyzing the evidence}{ARTIFACT AND SOURCES}
+The \href{https://github.com/pwnsdx/breakwater}{Breakwater repository} includes ten compressed measurement files, a data dictionary, the LaTeX source, a discrete-event receiver model and independent Python analysis. It contains 640 rows. One row can represent a session, several sessions, a failure or a policy pair. The release excludes client source, credentials, executable files, packet payloads and private logs. Readers can recompute scores from the observations. Recollecting the original traffic requires a separate implementation and testbed.
+
+\topic{Replay procedure}
+From the repository root, \texttt{make verify} checks the data manifest, runs the test suite and compares regenerated summaries, per-block results, figures and table source with the committed files. \texttt{make paper} builds the PDF with pdf\LaTeX. The classifier uses only outer traces. The verifier regenerates the offered schedule from seed $20261212+i+d$, where $i$ is the block and $d$ is 0 for the five-arm study and 1,000, 2,000 or 3,000 for the successive read-ahead experiments. The bootstrap uses seed 20261212.
+
+The policy index records the 24 pair identifiers and budgets. We used the first 24 indices of the padding-only search at seed zero with search size 1,000, sorted by identifier before the fixed dealer shuffled them at seed zero~\cite{artifact}. Its scale of 0.75 yields a fraction of $0.75\times0.95=0.7125$. Initial packet allowances can dominate these short sessions. Historical Mirror settings and source revisions are linked in the repository. Checksums verify file integrity. They cannot validate how the original measurements were collected.
+
+\topic{Research context and references}
+Scheduled defenses such as RegulaTor~\cite{regulator} also study how much delay and extra traffic to spend on hiding patterns. Here the constraint is that all custom shaping runs on the client. Two allowed simultaneous tunnels, a reachable exit and permission for sustained diagnostic replies are prerequisites. Provider support and operational reliability remain untested.
+\begingroup\small\raggedright
+\renewcommand{\refname}{}
+\makeatletter\renewcommand{\section}{\@ifstar{\@gobble}{\@gobble}}\makeatother
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{tcp} W. Eddy (ed.). \href{https://www.rfc-editor.org/rfc/rfc9293}{Transmission Control Protocol (TCP)}. RFC 9293, IETF, 2022.
+\bibitem{occ} OpenVPN project. \href{https://github.com/OpenVPN/openvpn/blob/v2.5.11/src/openvpn/occ.c}{Options consistency checks and MTU load responses}. Version 2.5.11.
+\bibitem{ephemeral} T. Pulls, T. Korhonen, E. Witwer and N. Carlsson.
+\href{https://doi.org/10.56553/popets-2026-0022}{Ephemeral Network-Layer Fingerprinting Defenses}. PoPETs 2026(1), 426--449.
+\bibitem{artifact} Maybenot. \href{https://github.com/maybenot-io/popets-2026.1-ephemeral-defs-paper-artifacts/tree/31ff58466742c69b738191bc66789064bac849c2}{Ephemeral defenses research artifact}. Padding search and dealer, revision \texttt{31ff5846}.
+\bibitem{mullvad} Mullvad VPN. \href{https://mullvad.net/en/blog/daita-version-2-now-available-on-all-platforms}{DAITA version 2 now available on all platforms}. March 2025.
+\bibitem{pulls} T. Pulls. \href{https://pulls.name/blog/2025-03-27-daita-v1-and-v2-defenses/}{DAITA v1 and v2 defenses}. March 2025.
+\bibitem{wireguard} Mullvad. \href{https://github.com/mullvad/wireguard-go/blob/0b750ea8445a378b6f314fa6135c889e9d171b19/device/send.go}{WireGuard message framing and send path}. Revision \texttt{0b750ea8}.
+\bibitem{regulator} J. K. Holland and N. Hopper. \href{https://doi.org/10.2478/popets-2022-0049}{RegulaTor: A Straightforward Website Fingerprinting Defense}. PoPETs 2022(2), 344--362.
+\end{thebibliography}
+\endgroup
+\end{document}

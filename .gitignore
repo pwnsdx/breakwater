@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.ruff_cache/
+.venv/
+.DS_Store
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz

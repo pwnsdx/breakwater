@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this research artifact and include the revision used."
+title: "Breakwater — Client-side traffic shaping for OpenVPN"
+type: software
+authors:
+  - name: pwnsdx
+repository-code: "https://github.com/pwnsdx/breakwater"
+url: "https://github.com/pwnsdx/breakwater"
+date-released: 2026-12-12
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - OpenVPN
+  - traffic analysis
+  - privacy
+  - traffic shaping
+  - reproducible research

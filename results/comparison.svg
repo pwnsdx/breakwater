@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="336" viewBox="0 0 1000 336" role="img" aria-labelledby="name description">
+<title id="name">Five tunnel configurations on the same workloads</title>
+<desc id="description">Economy has fewer correctly identified windows and much higher burst latency than either protected WireGuard reference.</desc>
+<rect width="1000" height="336" rx="14" fill="#102b3c"/>
+<g font-family="system-ui, sans-serif" fill="#f3f8fa">
+<text x="26" y="35" text-anchor="start" font-size="15" font-weight="700" fill="#76dcce">BREAKWATER    /    FIVE-ARM STUDY</text>
+<text x="970" y="35" text-anchor="end" font-size="15" font-weight="450" fill="#cee0ea">16 held-out blocks per arm</text>
+<text x="184" y="78" text-anchor="start" font-size="17" font-weight="600" fill="#f3f8fa">Correct labels / 96</text>
+<text x="460" y="78" text-anchor="start" font-size="17" font-weight="600" fill="#f3f8fa">Outer B / payload B</text>
+<text x="736" y="78" text-anchor="start" font-size="17" font-weight="600" fill="#f3f8fa">Burst p95 (ms)</text>
+<text x="26" y="114" text-anchor="start" font-size="17" font-weight="600" fill="#76dcce">Economy</text>
+<rect x="184" y="103" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="184" y="103" width="39.75" height="10" rx="2" fill="#76dcce"/>
+<text x="412" y="114" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">24</text>
+<rect x="460" y="103" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="460" y="103" width="85.10" height="10" rx="2" fill="#76dcce"/>
+<text x="688" y="114" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">18.73</text>
+<rect x="736" y="103" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="736" y="103" width="149.17" height="10" rx="2" fill="#76dcce"/>
+<text x="964" y="114" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">281.5</text>
+<text x="26" y="153" text-anchor="start" font-size="17" font-weight="600" fill="#f3bd81">Mirror</text>
+<rect x="184" y="142" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="184" y="142" width="130.84" height="10" rx="2" fill="#f3bd81"/>
+<text x="412" y="153" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">79</text>
+<rect x="460" y="142" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="460" y="142" width="146.78" height="10" rx="2" fill="#f3bd81"/>
+<text x="688" y="153" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">32.31</text>
+<rect x="736" y="142" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="736" y="142" width="19.25" height="10" rx="2" fill="#f3bd81"/>
+<text x="964" y="153" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">36.3</text>
+<text x="26" y="192" text-anchor="start" font-size="17" font-weight="600" fill="#f3bd81">Paired</text>
+<rect x="184" y="181" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="184" y="181" width="132.50" height="10" rx="2" fill="#f3bd81"/>
+<text x="412" y="192" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">80</text>
+<rect x="460" y="181" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="460" y="181" width="88.13" height="10" rx="2" fill="#f3bd81"/>
+<text x="688" y="192" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">19.40</text>
+<rect x="736" y="181" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="736" y="181" width="19.12" height="10" rx="2" fill="#f3bd81"/>
+<text x="964" y="192" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">36.1</text>
+<text x="26" y="231" text-anchor="start" font-size="17" font-weight="600" fill="#a6bdc9">OpenVPN</text>
+<rect x="184" y="220" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="184" y="220" width="159.00" height="10" rx="2" fill="#a6bdc9"/>
+<text x="412" y="231" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">96</text>
+<rect x="460" y="220" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="460" y="220" width="5.53" height="10" rx="2" fill="#a6bdc9"/>
+<text x="688" y="231" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">1.22</text>
+<rect x="736" y="220" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="736" y="220" width="19.03" height="10" rx="2" fill="#a6bdc9"/>
+<text x="964" y="231" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">35.9</text>
+<text x="26" y="270" text-anchor="start" font-size="17" font-weight="600" fill="#a6bdc9">WireGuard</text>
+<rect x="184" y="259" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="184" y="259" width="159.00" height="10" rx="2" fill="#a6bdc9"/>
+<text x="412" y="270" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">96</text>
+<rect x="460" y="259" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="460" y="259" width="5.68" height="10" rx="2" fill="#a6bdc9"/>
+<text x="688" y="270" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">1.25</text>
+<rect x="736" y="259" width="159.00" height="10" rx="2" fill="#2b4a5b"/>
+<rect x="736" y="259" width="19.22" height="10" rx="2" fill="#a6bdc9"/>
+<text x="964" y="270" text-anchor="end" font-size="17" font-weight="550" fill="#f3f8fa">36.3</text>
+<text x="26" y="311" text-anchor="start" font-size="15" font-weight="450" fill="#cee0ea">Pre-read-ahead Economy. Mirror and Paired use public lab policies. All bars start at zero.</text>
+</g>
+</svg>
