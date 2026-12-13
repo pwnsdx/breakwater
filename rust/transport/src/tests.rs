@@ -123,6 +123,18 @@ fn calibrate_for(cadence: Cadence, delay: u64, wrong_size: usize) -> Result<Shap
     measured.ok_or(Fault)
 }
 
+#[test]
+fn clock_is_only_reported_during_an_admitted_session() {
+    let mut client = relay(Framing::Darwin);
+    assert_eq!(client.interval_ms(), None);
+    client.shaper = Some(calibrate_for(Cadence::Responsive, 42, 0).unwrap());
+    assert_eq!(client.interval_ms(), None);
+    client.shaper.as_mut().unwrap().admitted = true;
+    assert_eq!(client.interval_ms(), Some(6));
+    client.failed = true;
+    assert_eq!(client.interval_ms(), None);
+}
+
 fn prepared(shape: &mut Shaper, tun: RawFd, engine: &UnixDatagram) -> u64 {
     let at = shape.schedule.deadline() + shape.start;
     shape.tick(at, tun, |_| panic!("early write")).unwrap();
@@ -387,8 +399,10 @@ fn preview_never_reopens_a_window_early_or_decodes_a_record_twice() {
     for (cadence, delay, count, lookahead) in [
         (Cadence::Reference, 30, 3, 2),
         (Cadence::Reference, 180, 3, 0),
-        (Cadence::Responsive, 30, 14, 11),
-        (Cadence::Responsive, 334, 14, 11),
+        // With the initial two-slot surplus, twelve slots of preview
+        // fit before the guard for a record crossing the read head.
+        (Cadence::Responsive, 30, 22, 12),
+        (Cadence::Responsive, 334, 22, 12),
     ] {
         let (entry, network) = datagrams();
         let (codec, local) = UnixStream::pair().unwrap();

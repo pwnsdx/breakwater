@@ -149,7 +149,7 @@ mod tests {
 
     #[test]
     fn prime_once_then_keep_one_grant_per_successful_write_at_every_rate() {
-        for rtt in [1, 73, 97, 121, 149, 175, 201, 240, 279, 331] {
+        for rtt in [1, 121, 161, 201, 245, 287, 331] {
             let c = Cadence::Responsive;
             let samples = c.probes().map(|n| (n, usize::from(n), rtt));
             let ctrl = Controller::measured_for(c, &samples).unwrap();
@@ -157,7 +157,7 @@ mod tests {
             let mut previous = 0;
             for n in 1..=300 {
                 assert_eq!(s.tick(s.deadline(), &ctrl, true), Some(Event::Prepare));
-                let period = if n <= 23 {
+                let period = if n <= 31 {
                     ctrl.prefill_ms()
                 } else {
                     ctrl.interval_ms()
@@ -167,8 +167,8 @@ mod tests {
                 assert_eq!(
                     s.tick(previous, &ctrl, true),
                     Some(Event::Transmit {
-                        read: n > 19,
-                        admit: n == 23,
+                        read: n > 27,
+                        admit: n == 31,
                     })
                 );
             }

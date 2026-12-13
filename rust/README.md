@@ -70,9 +70,9 @@ let relay = Relay::with_cadence(local, peer, seed, Framing::Raw, Cadence::Respon
 | Stream bytes per write or maximum read | 912 | 1,152 |
 | Interval in milliseconds | 38 | 6, 8, 10, 12, 14, 16, 19, 22, 26, 32 or 38 |
 | Stream ceiling each way | 192 kbit/s | 243–1,536 kbit/s |
-| Receive capacity before the SYN | 11 slots | 16 slots |
-| Startup writes | 11–19 | 23 |
-| Complete-record preview | Two slots at the five-slot reserve, otherwise zero | Eleven slots on every admitted path |
+| Receive capacity before the SYN | 11 slots | 24 slots |
+| Startup writes | 11–19 | 31 |
+| Complete-record preview | Two slots at the five-slot reserve, otherwise zero | Up to 23 slots, subject to accounting headroom |
 
 Both clocks check six authenticated replies for consistent framing and
 apply the same delay admission bound. In the [responsive policy](core/src/cadence.rs)
@@ -84,8 +84,9 @@ observed delay range, the encoder lead and three slots of window headroom.
 It falls back to 38 ms when no faster interval qualifies. A noisy estimate
 can leave a good link slow or a bad link overloaded.
 
-The clock stays fixed until a fresh connection. Nineteen initial writes
-build a reserve. Four more grant reads before device admission. A full
+The clock stays fixed until a fresh connection. Twenty-seven initial writes
+build a reserve. Four more grant reads before device admission. The startup
+interval is the chosen interval limited to 14–26 ms. A full
 transmit queue can defer preparation by whole intervals. Incomplete
 encoding has a 300 ms grace period after the first missed boundary.
 A late wakeup never produces a burst of missed writes or extra grants.
@@ -99,19 +100,22 @@ one slot from the receive window. The [decoder](transport/src/ingress.rs)
 can also authenticate complete records already buffered beyond the read
 head. Later reads skip any forwarded prefix. The responsive controller
 uses the current total of unconsumed authenticated IP bytes to reduce
-new requests. It recomputes this value each time. Settlement transfers
-bytes to the balance exactly once. A preview never releases TCP space,
-retires a receipt or grants extra time.
+new requests. It records how many of those bytes already displaced cover.
+When a read reaches an IP record, only its unreserved suffix earns credit.
+Preview and settlement together count a byte once. A preview never
+releases TCP space, retires a receipt or refreshes the silence deadline.
 
 The [ledger](core/src/controller.rs) can substitute equally sized one-way
 padding for a request while another remains outstanding. This keeps small
-mandatory replies from filling a busy download queue. A surplus or delayed
-reply with recently settled IP data permits draining. On the faster clock
-a delay of 22 slots qualifies. After more than four slots of debt, draining
-also requires at least 16 outstanding receipts or 27 slots of delay.
-At 24 receipts or 32 slots of service ahead of the oldest, new input
-waits. Cover and already started records continue. The reference clock
-uses 11 slots for the delay test and 24 for the service brake.
+mandatory replies from filling a busy download queue. After the opening
+two-slot surplus, each ordinary reduction requires authenticated bytes.
+An earlier slow reply cannot keep reducing cover after a burst ends.
+At 32 outstanding receipts the relay always pads. Device traffic can
+share these slots only while authenticated service is less than three
+intervals old. At 84 slots of service behind one request, new input
+waits even during a continuous download. Already started records finish.
+The reference policy keeps its original delay test, 24-receipt input
+threshold and 24-slot service brake.
 
 With receipts outstanding, 900 ms of silence in authenticated settlement
 still ends the session. The paced userspace controller gives a pending
@@ -125,8 +129,8 @@ relay keeps the original fixed 900 ms deadline.
 
 For ordinary IPv4 TCP flows, the [window tracker](transport/src/window.rs)
 remembers up to 128 handshakes. The responsive adapter starts at 4 KiB
-and shares a soft 22 KiB per direction among recent senders. A share is
-normally 4–16 KiB, subject to TCP scaling, credit already advertised and
+and shares a soft 30 KiB per direction among recent senders. A share is
+normally 4–24 KiB, subject to TCP scaling, credit already advertised and
 the receiver's smaller or closed window. The adapter updates checksums
 and skips fragments, unsupported options and untracked connections.
 The [queue](transport/src/queue.rs) can fit a short packet from a different

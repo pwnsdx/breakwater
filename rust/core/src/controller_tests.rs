@@ -37,20 +37,28 @@ fn forecast_is_a_snapshot_and_never_credits_the_ledger_or_the_watchdog() {
     c.paced_slot(head_time, 0).unwrap().unwrap();
     let before = c.progress.as_ref().unwrap().settled;
     assert_eq!(c.balance, (2 * q) as i32);
-    // One queued IP record is enough to substitute padding for a request.
+    // Spend the two-slot opening surplus first. The same snapshot still
+    // contains exactly one slot of usable credit afterwards.
+    for _ in 0..2 {
+        assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, q), Ok(None));
+        assert_eq!(c.reserved_ip, 0);
+    }
     assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, q), Ok(None));
     assert_eq!(c.pending.len(), 1);
-    assert_eq!(c.balance, q as i32);
+    assert_eq!(c.reserved_ip, q);
+    assert_eq!(c.balance, 0);
     // Presenting the same queued bytes again cannot spend them twice.
     assert!(
         c.paced_slot_with_preview(c.next_ms(), 0, q)
             .unwrap()
             .is_some()
     );
-    assert_eq!(c.balance, q as i32);
+    assert_eq!(c.reserved_ip, q);
+    assert_eq!(c.balance, 0);
     assert_eq!(c.progress.as_ref().unwrap().settled, before);
     c.observe(c.next_ms(), q, false).unwrap();
-    assert_eq!(c.balance, (2 * q) as i32);
+    assert_eq!(c.reserved_ip, 0);
+    assert_eq!(c.balance, 0);
     assert_eq!(c.progress.as_ref().unwrap().settled, before + q as u64);
 
     let mut c = primed();
@@ -70,46 +78,107 @@ fn forecast_is_a_snapshot_and_never_credits_the_ledger_or_the_watchdog() {
 }
 
 #[test]
-fn late_service_needs_pressure_to_spend_more_than_a_quarter_window() {
-    for (receipts, age, debt, pad) in [
-        (15, 21, 4, false),
-        (15, 22, 4, true),
-        (15, 22, 5, false),
-        (16, 22, 5, true),
-        (15, 26, 5, false),
-        (15, 27, 5, true),
-    ] {
-        let mut c = primed();
-        for _ in 0..receipts {
-            c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
-        }
-        let now = c.next_ms();
-        c.balance = -debt * c.cadence().bytes() as i32;
-        let progress = c.progress.as_mut().unwrap();
-        progress.last_ip_ms = Some(now);
-        progress.last_reply_slots = age;
-        assert_eq!(c.paced_slot(now, 0).unwrap().is_none(), pad);
-        assert_eq!(c.pending.len(), receipts + usize::from(!pad));
-        assert_eq!(c.next_ms() - now, 6);
+fn stale_delay_cannot_empty_the_return_reserve_after_a_burst() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    c.observe(c.next_ms(), 378, false).unwrap();
+    c.progress.as_mut().unwrap().last_reply_slots = 60;
+    // Two full slots, then 378 bytes. Stop as soon as the surplus is gone.
+    for expected in [None, None, Some(q - 378), Some(q), Some(q)] {
+        let target = c.paced_slot(c.next_ms(), 0).unwrap();
+        assert_eq!(target.map(|n| n as usize - 25), expected);
     }
+    assert_eq!((c.balance, c.reserved_ip), (0, 0));
+}
+
+#[test]
+fn reservations_follow_ip_bytes_across_cover_and_half_consumed_records() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    for _ in 0..2 {
+        assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
+    }
+    // Forecast an IP record ending on either side of one cover receipt.
+    let target = c.paced_slot_with_preview(c.next_ms(), 0, 875).unwrap();
+    assert_eq!(target, Some((q - 875 + 25) as u16));
+    assert_eq!((c.balance, c.reserved_ip), (0, 875));
+    c.observe(c.next_ms(), 450, false).unwrap();
+    c.observe(c.next_ms(), q, true).unwrap();
+    assert_eq!((c.balance, c.reserved_ip), (0, 425));
+    let target = c.paced_slot_with_preview(c.next_ms(), 0, 425).unwrap();
+    assert_eq!(target, Some((q + 25) as u16));
+    c.observe(c.next_ms(), 425, false).unwrap();
+    assert_eq!((c.balance, c.reserved_ip), (0, 0));
+}
+
+#[test]
+fn a_long_preview_spends_only_authenticated_bytes_and_preserves_the_imbalance_limit() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    assert_eq!(c.preview_limit(), 12 * q);
+    for _ in 0..25 {
+        let peek = c.preview_limit();
+        assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, peek), Ok(None));
+        assert_eq!(
+            c.progress.as_ref().unwrap().last_ms,
+            (c.prefill() as u64 - 1) * 14
+        );
+    }
+    assert_eq!(c.reserved_ip, 23 * q);
+    assert_eq!(c.preview_limit(), 23 * q);
+    assert_eq!(c.balance, 0);
+    // Filling the entire validated prefix again creates no more credit.
+    assert_eq!(
+        c.paced_slot_with_preview(c.next_ms(), 0, 23 * q),
+        Ok(Some((q + 25) as u16))
+    );
+    for _ in 0..23 {
+        c.observe(c.next_ms(), q, false).unwrap();
+        assert_eq!(c.balance, 0);
+    }
+    assert_eq!(c.reserved_ip, 0);
+    c.observe(c.next_ms(), 16 * q, false).unwrap();
+    assert_eq!(c.preview_limit(), 0);
+    assert_eq!(c.observe(c.next_ms(), 26, false), Err(Fault::Overload));
+}
+
+#[test]
+fn full_receipt_queue_allows_fresh_service_but_never_an_extra_request() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    while c.pending.len() < RESPONSIVE_PENDING {
+        c.paced_slot(c.next_ms(), 0).unwrap();
+    }
+    let now = c.next_ms();
+    c.observe(now, q, false).unwrap();
+    for slot in 0..5 {
+        let t = now + slot * c.interval_ms();
+        c.check(t).unwrap();
+        assert_eq!(c.backpressured(), slot >= 3);
+        assert_eq!(c.paced_slot(t, 0), Ok(None));
+        assert_eq!(c.pending.len(), RESPONSIVE_PENDING);
+    }
+    c.observe(c.next_ms(), q, true).unwrap();
+    assert!(!c.backpressured());
+    assert!(c.paced_slot(c.next_ms(), 0).unwrap().is_some());
 }
 
 #[test]
 fn clock_is_chosen_once_with_the_same_rtt_admission_as_the_reference() {
     for rtt in 0..=334 {
         let c = responsive(rtt);
-        assert_eq!(c.cadence().receive_slots(), 16);
+        assert_eq!(c.cadence().receive_slots(), 24);
         let interval = match rtt {
-            0..=72 => 6,
-            73..=96 => 8,
-            97..=120 => 10,
-            121..=148 => 12,
-            149..=174 => 14,
-            175..=200 => 16,
-            201..=239 => 19,
-            240..=278 => 22,
-            279..=330 => 26,
-            _ => 32,
+            0..=120 => 6,
+            121..=160 => 8,
+            161..=200 => 10,
+            201..=244 => 12,
+            245..=286 => 14,
+            287..=328 => 16,
+            _ => 19,
         };
         assert_eq!(c.interval_ms(), interval);
         assert_eq!(c.prefill_ms(), interval.max(14));
@@ -132,8 +201,8 @@ fn clock_is_chosen_once_with_the_same_rtt_admission_as_the_reference() {
             let b = run(fast);
             assert_eq!(a.err(), b.as_ref().err().copied());
             if let Ok(c) = b {
-                assert!(peak + range + c.lead_ms() <= 13 * c.interval_ms());
-                assert!(c.prefill() < MAX_PENDING);
+                assert!(peak + range + c.lead_ms() <= 21 * c.interval_ms());
+                assert!(c.prefill() < RESPONSIVE_PENDING);
                 assert!(c.prefill() as u64 * c.prefill_ms() < REPLY_TIMEOUT_MS);
             }
         }
@@ -198,18 +267,18 @@ fn a_profile_cannot_change_mid_probe_or_accept_a_drifting_offset() {
 }
 
 #[test]
-fn a_primed_window_does_not_buy_more_pending_receipts_or_time_for_silence() {
+fn a_primed_window_has_a_hard_receipt_cap_and_no_extra_time_for_silence() {
     let mut c = responsive(35);
     c.enable_queue_tolerance();
-    for _ in 0..MAX_PENDING {
+    while c.pending.len() < RESPONSIVE_PENDING {
         assert!(!c.backpressured());
-        c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+        c.paced_slot(c.next_ms(), 0).unwrap();
     }
     assert!(c.backpressured());
-    assert_eq!(c.pending.len(), MAX_PENDING);
+    assert_eq!(c.pending.len(), 32);
     for _ in 0..40 {
         assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
-        assert_eq!(c.pending.len(), MAX_PENDING);
+        assert_eq!(c.pending.len(), 32);
     }
     assert_eq!(c.check(899), Ok(()));
     assert_eq!(c.check(900), Err(Fault::Timeout));
@@ -227,10 +296,10 @@ fn a_primed_window_does_not_buy_more_pending_receipts_or_time_for_silence() {
         c.observe(t, q, true).unwrap();
     }
     c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
-    for number in 1..=35 {
+    for number in 1..=90 {
         let now = c.next_ms();
         c.observe(now, q, false).unwrap();
-        assert_eq!(c.backpressured(), number >= 32);
+        assert_eq!(c.backpressured(), number >= 84);
         assert_eq!(c.paced_slot(now, 0), Ok(None));
         assert_eq!(c.pending.len(), 1);
         assert_eq!(c.interval_ms(), 6);

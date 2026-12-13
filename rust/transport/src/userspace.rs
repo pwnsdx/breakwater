@@ -439,6 +439,15 @@ impl Relay {
         !self.failed && self.shaper.as_ref().is_some_and(|s| s.admitted)
     }
 
+    /// Fixed steady-state interval of a live, admitted session. This
+    /// reports the selected clock, never a measured application rate.
+    pub fn interval_ms(&self) -> Option<u64> {
+        self.shaper
+            .as_ref()
+            .filter(|s| s.admitted && !self.failed)
+            .map(|s| s.controller.interval_ms())
+    }
+
     /// Distinguish a failed controller check from channel failures without
     /// exporting packet contents, endpoints or timing history.
     pub fn controller_fault(&self) -> Option<ControllerFault> {
@@ -500,7 +509,7 @@ impl Relay {
                 self.decoder.push(codec, new)?;
             }
             if shape.admitted {
-                let preview = shape.controller.cadence().preview_bytes();
+                let preview = shape.controller.preview_limit();
                 let ready = self.link.peek(&mut self.buffer[..preview])?;
                 let extra = shape.ingress.preview(&self.buffer[..ready]);
                 if !extra.is_empty() {

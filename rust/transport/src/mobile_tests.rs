@@ -196,7 +196,7 @@ fn responsive_windows_admit_the_full_range_and_reopen_after_pressure() {
     for rtt in [1, 35, 57, 72, 104, 144, 200, 248, 334] {
         assert_eq!(exercise(rtt, 0, Cadence::Responsive), (false, 0));
     }
-    // The soft transmit ceiling pauses us *before* all 24 receipt slots
+    // The soft transmit ceiling pauses us *before* all 32 receipt slots
     // are used. A brief stall fits, a longer one skips whole periods.
     assert_eq!(exercise(35, 12, Cadence::Responsive), (false, 0));
     let (held, skipped) = exercise(35, 80, Cadence::Responsive);

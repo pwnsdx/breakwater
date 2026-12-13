@@ -6,8 +6,9 @@ use smoltcp::wire::{IPV4_HEADER_LEN, IpProtocol, Ipv4Packet, TcpOption, TcpPacke
 use std::{collections::VecDeque, net::SocketAddrV4};
 
 const WINDOW: u16 = 16 * 1024;
+const RESPONSIVE_WINDOW: u16 = 24 * 1024;
 const MAX_FLOWS: usize = 128;
-const SHARED_BYTES: usize = 22 * 1024;
+const SHARED_BYTES: usize = 30 * 1024;
 const MIN_SHARE: usize = 4 * 1024;
 const RECENT_SLOTS: u64 = 48;
 
@@ -38,7 +39,7 @@ impl Direction {
         let target = if tcp.syn() {
             MIN_SHARE
         } else {
-            (SHARED_BYTES / flows).clamp(MIN_SHARE, usize::from(WINDOW))
+            (SHARED_BYTES / flows).clamp(MIN_SHARE, usize::from(RESPONSIVE_WINDOW))
         };
         let unit = 1usize << shift;
         // Never introduce a zero window even at the largest legal scale.
@@ -50,7 +51,10 @@ impl Direction {
                 // advance. Preserve credit already offered across wrap and
                 // round up to a representable edge. Never enlarge a peer's
                 // actual offer or let a stale ACK evade the per-flow cap.
-                let old = edge.0.wrapping_sub(ack.0).clamp(0, i32::from(WINDOW));
+                let old = edge
+                    .0
+                    .wrapping_sub(ack.0)
+                    .clamp(0, i32::from(RESPONSIVE_WINDOW));
                 units = units.max((old as usize).div_ceil(unit));
             }
             units = units.min(usize::from(tcp.window_len()));

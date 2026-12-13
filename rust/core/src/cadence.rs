@@ -5,9 +5,9 @@ use crate::controller::{MAX_RESERVE, PREFILL_MS, PROBES, SLOT_BYTES, SLOT_MS};
 /// Largest stream write. With ordinary IPv4 and TCP headers this is a
 /// 1,192-byte packet, leaving 88 bytes under 1,280 for an entry envelope.
 pub const MAX_SLOT_BYTES: usize = 1_152;
-/// The decoder may see at most this many complete, still-buffered bytes.
-pub const MAX_PREVIEW_BYTES: usize = 11 * MAX_SLOT_BYTES;
-const RESPONSIVE_WINDOW: usize = 16;
+pub(crate) const RESPONSIVE_WINDOW: usize = 24;
+/// The consumed grant and the preview together fit in one receive window.
+pub const MAX_PREVIEW_BYTES: usize = (RESPONSIVE_WINDOW - 1) * MAX_SLOT_BYTES;
 // Spend the two-slot initial surplus and still leave a window plus one
 // boundary of return work. This count does not depend on application load.
 pub(crate) const PRIME_WRITES: usize = RESPONSIVE_WINDOW + 3;
@@ -90,10 +90,11 @@ impl Cadence {
             cadence: self,
             period,
             lead: prepare(period),
-            // A long flight must not exhaust the pending limit during startup.
+            // Even the slowest warm-up finishes inside 810 ms, with
+            // time for the first authenticated receipt before the watchdog.
             warm: match self {
                 Self::Reference => PREFILL_MS,
-                Self::Responsive => PREFILL_MS.max(period),
+                Self::Responsive => period.clamp(PREFILL_MS, 810 / RESPONSIVE_PREFILL as u64),
             },
         }
     }

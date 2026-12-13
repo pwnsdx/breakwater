@@ -170,7 +170,7 @@ impl Downlink {
         let bytes = self.buffered.drain(..n).collect::<Vec<_>>();
         self.codec.0.extend(shape.ingress.consume(&bytes));
         if shape.admitted && shape.controller.read_ahead() {
-            let ahead = cadence.preview_bytes().min(self.buffered.len());
+            let ahead = shape.controller.preview_limit().min(self.buffered.len());
             self.codec.0.extend(
                 shape
                     .ingress
@@ -259,7 +259,7 @@ fn exercise(mode: Download, rtt: u64, cadence: Cadence) {
                 assert!(
                     tcp.verify_checksum(&delivered.src_addr().into(), &delivered.dst_addr().into())
                 );
-                assert_eq!(tcp.window_len(), if tcp.syn() { 4096 } else { 2048 });
+                assert_eq!(tcp.window_len(), if tcp.syn() { 4096 } else { 3072 });
             } else {
                 assert_eq!(ip, p);
             }

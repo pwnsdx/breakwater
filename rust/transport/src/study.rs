@@ -201,7 +201,7 @@ fn run(
                     shape.grant = false;
                     reading.0.extend(shape.ingress.consume(&buf[..n]));
                     if shape.controller.read_ahead() && shape.admitted {
-                        let n = c.peek(&mut buf[..cadence.preview_bytes()])?;
+                        let n = c.peek(&mut buf[..shape.controller.preview_limit()])?;
                         reading.0.extend(shape.ingress.preview(&buf[..n]));
                     }
                     shape

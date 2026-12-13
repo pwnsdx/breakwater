@@ -86,12 +86,12 @@ fn upload_ack(port: u16, ack: i32) -> Vec<u8> {
 fn shared_windows_keep_the_edge_until_ack_progress_then_release_idle_shares() {
     let mut windows = Windows::new(Cadence::Responsive);
     join(&mut windows, PORT);
-    check(&mut windows, upload_ack(PORT, 43), 128);
+    check(&mut windows, upload_ack(PORT, 43), 192);
     join(&mut windows, PORT + 1);
-    check(&mut windows, upload_ack(PORT + 1, 43), 88);
-    // Both connections now want 11 KiB. No artificial shrink, including
+    check(&mut windows, upload_ack(PORT + 1, 43), 120);
+    // Both connections now want 15 KiB. No artificial shrink, including
     // a one-byte ACK, whose new edge must round up to a 128-byte unit.
-    for (advance, limit) in [(0, 128), (1, 128), (129, 127), (8192, 88)] {
+    for (advance, limit) in [(0, 192), (1, 192), (129, 191), (9216, 121), (9344, 120)] {
         check(&mut windows, upload_ack(PORT, 43 + advance), limit);
     }
     let mut reply = segment(PORT, SYN | ACK, 65535, &[]);
@@ -100,12 +100,12 @@ fn shared_windows_keep_the_edge_until_ack_progress_then_release_idle_shares() {
     tcp.fill_checksum(&SERVER.into(), &CLIENT.into());
     windows.inbound(&mut reply);
     let tcp = TcpPacket::new_checked(&reply[20..]).unwrap();
-    assert_eq!(tcp.window_len(), 352); // peer scale 5, not local scale 7
+    assert_eq!(tcp.window_len(), 480); // peer scale 5, independent of local scale 7
     assert!(tcp.verify_checksum(&SERVER.into(), &CLIENT.into()));
     for _ in 0..RECENT_SLOTS {
         windows.advance();
     }
-    check(&mut windows, upload_ack(PORT, 43 + 8192), 128);
+    check(&mut windows, upload_ack(PORT, 43 + 9344), 192);
 }
 
 #[test]
