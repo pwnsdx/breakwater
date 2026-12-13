@@ -141,6 +141,14 @@ an exact match to the outstanding send queue. Ambiguous feedback stays with
 the TCP stack. Neither a retransmission nor an ACK credits an application
 read. Loss, queue pressure, partial segments and timing can remain visible.
 
+On the receive side, smoltcp 0.14 can discard a delayed data segment
+when a later segment already advanced the cumulative acknowledgment.
+The [responsive adapter](transport/src/resequence.rs) holds up to six
+intact future segments for at most 32 ms from the first gap. It releases
+them as soon as the TCP receive queue advances. A full buffer or an
+expired deadline returns the gap to normal TCP recovery. This changes
+neither the scheduled read allowance nor the silence deadline.
+
 The [mobile](transport/src/mobile_tests.rs) and [sustained](transport/src/sustained_tests.rs)
 tests exercise delayed connections, stalls, datagrams, concurrent short
 requests and downloads across the supported clocks. They check volume,

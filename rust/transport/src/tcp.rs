@@ -1,6 +1,9 @@
 //! A single TCP client on the entry tunnel's IP link. There is deliberately no
 //! system `connect()`, DNS lookup, IP forwarding or default physical interface.
 use super::{AF_INET, Controller, Fault, Framing, Result, send};
+#[path = "resequence.rs"]
+mod resequence;
+use resequence::Resequencer;
 #[path = "recovery.rs"]
 mod recovery;
 use breakwater_core::cadence::{Cadence, MAX_SLOT_BYTES};
@@ -102,6 +105,7 @@ pub struct Link {
     local: SocketAddrV4,
     peer: SocketAddrV4,
     recovery: Option<Recovery>,
+    sequence: Resequencer,
 }
 
 impl Link {
@@ -202,6 +206,7 @@ impl Link {
             local: SocketAddrV4::new(local, port),
             peer,
             recovery: None,
+            sequence: Resequencer::default(),
         })
     }
 
@@ -219,6 +224,32 @@ impl Link {
 
     pub fn poll(&mut self, now: Instant, fd: RawFd, ip: Option<&[u8]>) -> Result<()> {
         let incoming = ip.filter(|p| self.matches(p));
+        if self.recovery.is_none() {
+            return self.process(now, fd, incoming);
+        }
+        let packet = incoming.filter(|p| !self.sequence.hold(now, p));
+        if let Some(ip) = packet {
+            self.receive(now, fd, ip)?;
+        } else {
+            self.process(now, fd, None)?;
+        }
+        while let Some(bytes) = self.sequence.pop(now) {
+            self.receive(now, fd, &bytes)?;
+        }
+        Ok(())
+    }
+
+    fn receive(&mut self, now: Instant, fd: RawFd, packet: &[u8]) -> Result<()> {
+        let before = self.socket().recv_queue();
+        self.process(now, fd, Some(packet))?;
+        if self.socket().state() == State::Established {
+            let added = self.socket().recv_queue().saturating_sub(before);
+            self.sequence.delivered(packet, added);
+        }
+        Ok(())
+    }
+
+    fn process(&mut self, now: Instant, fd: RawFd, incoming: Option<&[u8]>) -> Result<()> {
         let mut wire = Wire {
             incoming,
             cadence: self.cadence,
@@ -251,9 +282,13 @@ impl Link {
     }
 
     pub fn delay(&mut self, now: Instant) -> u64 {
-        self.interface
+        let stack = self
+            .interface
             .poll_delay(now, &self.sockets)
-            .map_or(50, |duration| duration.total_millis())
+            .map_or(50, |duration| duration.total_millis());
+        self.sequence
+            .remaining(now)
+            .map_or(stack, |wait| wait.min(stack))
     }
 
     pub fn space(&mut self) -> usize {
