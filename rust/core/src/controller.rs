@@ -41,18 +41,38 @@ struct Pending {
     // later requests, nor can a peek or an unauthenticated TCP read.
     settled: u64,
     padded: u64,
+    slow_ms: u64,
 }
 
 #[derive(Debug, Default)]
 struct Progress {
     settled: u64,
     padded: u64,
+    boundary_ms: Option<u64>,
+    slow_ms: u64,
     last_ms: u64,
     last_reply_slots: u64,
     last_ip_ms: Option<u64>,
 }
 
 impl Progress {
+    // Sample actual service at *settled* quantum boundaries. A long
+    // scheduler stall cannot turn a single late record into many samples.
+    fn account(&mut self, timing: Timing, now: u64, bytes: usize) {
+        let before = self.settled;
+        self.settled = self.settled.saturating_add(bytes as u64);
+        self.last_ms = now;
+        let q = timing.cadence.bytes() as u64;
+        if timing.cadence == Cadence::Responsive
+            && self.settled / q > before / q
+            && let Some(previous) = self.boundary_ms.replace(now)
+        {
+            let elapsed = (now - previous).min(SLOT_MS);
+            let extra = elapsed.saturating_sub(timing.period.max(timing.warm));
+            self.slow_ms = self.slow_ms.saturating_add(extra);
+        }
+    }
+
     fn slots_since(&self, head: &Pending, timing: Timing) -> u64 {
         (self.settled - head.settled) / timing.cadence.bytes() as u64
     }
@@ -65,11 +85,16 @@ impl Progress {
         // At most one base period plus two periods of paid slots.
         let service_ms = timing.period.max(timing.warm);
         let paid = (self.padded - head.padded).min(2 * EPOCH_SLOTS as u64);
+        let served = self.slots_since(head, timing).min(3 * EPOCH_SLOTS as u64);
+        // The first interval might straddle issue. Discard its maximum
+        // possible contribution, even when it was actually shorter.
+        let extra = SLOT_MS.saturating_sub(service_ms);
+        let witnessed = (self.slow_ms - head.slow_ms)
+            .saturating_sub(extra)
+            .min(served.saturating_sub(1) * extra);
         age < (EPOCH_SLOTS as u64 + paid) * service_ms
             && now_ms - self.last_ms < REPLY_TIMEOUT_MS
-            && age
-                < REPLY_TIMEOUT_MS
-                    + self.slots_since(head, timing).min(3 * EPOCH_SLOTS as u64) * service_ms
+            && age < REPLY_TIMEOUT_MS + served * service_ms + witnessed
     }
 }
 
@@ -413,8 +438,7 @@ impl Controller {
             if !cover {
                 progress.last_ip_ms = Some(now_ms);
             }
-            progress.settled = progress.settled.saturating_add(record_bytes as u64);
-            progress.last_ms = now_ms;
+            progress.account(self.timing, now_ms, record_bytes);
         }
         Ok(())
     }
@@ -499,6 +523,7 @@ impl Controller {
             size: bytes,
             settled: self.progress.as_ref().map_or(0, |p| p.settled),
             padded: self.progress.as_ref().map_or(0, |p| p.padded),
+            slow_ms: self.progress.as_ref().map_or(0, |p| p.slow_ms),
         });
         // Calibration bounds ensure a positive 16-bit target. One reply never
         // exceeds the full outbound quantum, even for a short request.

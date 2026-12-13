@@ -122,8 +122,17 @@ still ends the session. The paced userspace controller gives a pending
 request time for actual service since issue. One unit of time is 38 ms
 on the reference path and at least 14 ms on the faster one. Its absolute
 age limit starts at 120 units and grows by one per later one-way slot,
-up to 360 units. Every receipt must match in order. The Linux socket
-relay keeps the original fixed 900 ms deadline.
+up to 360 units. Every receipt must match in order.
+
+On the faster clock a sudden loss of capacity can make real data take
+longer to drain than its original slot budget. At each whole quantum of
+authenticated settlement, the controller records the excess time over
+that budget, capped at 38 ms total per interval. It discounts the first
+interval that could straddle issue. Only service since the request can
+extend its intermediate drain deadline. Neither the absolute age limit
+nor the 900 ms silence limit changes. A delayed ACK, a preview and a
+local timer by themselves buy no extra time. The Linux socket relay
+keeps the original fixed 900 ms deadline.
 
 ### Sharing a stream under load
 

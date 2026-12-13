@@ -210,6 +210,63 @@ fn clock_is_chosen_once_with_the_same_rtt_admission_as_the_reference() {
 }
 
 #[test]
+fn slow_service_requires_fresh_whole_quanta_and_still_has_two_deadlines() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    let start = c.next_ms();
+    c.paced_slot(start, 0).unwrap().unwrap();
+    // At 31 ms per quantum, 53 fully served slots take longer than the
+    // old drain deadline of 900 + 53 * 14 = 1642 ms.
+    for i in 1..=53 {
+        let t = start + i * 31;
+        c.observe(t, q, false).unwrap();
+        assert_eq!(c.paced_slot(t, 0), Ok(None));
+    }
+    // Let the link catch up so that the silence check, not the age
+    // limit, is the first deadline to fire.
+    for i in 1..=20 {
+        let t = start + 53 * 31 + i * c.interval_ms();
+        c.observe(t, q, false).unwrap();
+        assert_eq!(c.paced_slot(t, 0), Ok(None));
+    }
+    let last = start + 53 * 31 + 20 * c.interval_ms();
+    assert_eq!(c.check(last + 899), Ok(()));
+    assert_eq!(c.check(last + 900), Err(Fault::Timeout));
+    assert_eq!(c.observe(last + 900, q, true), Err(Fault::Timeout));
+    let mut c = primed();
+    let start = c.next_ms();
+    c.paced_slot(start, 0).unwrap().unwrap();
+    // Now let continuous real traffic outlast the one-epoch budget plus
+    // one period of paid padding for each of the 97 successful writes.
+    for i in 1..=97 {
+        let t = start + i * 31;
+        c.observe(t, q, false).unwrap();
+        c.paced_slot(t, 0).unwrap();
+    }
+    let limit = start + (EPOCH_SLOTS as u64 + 97) * c.prefill_ms();
+    assert_eq!(c.check(limit - 1), Ok(()));
+    assert_eq!(c.check(limit), Err(Fault::Timeout));
+}
+
+#[test]
+fn service_before_issue_and_a_partial_quantum_cannot_buy_time() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    let start = c.next_ms();
+    c.paced_slot(start, 0).unwrap().unwrap();
+    c.observe(start + 800, q - 1, false).unwrap();
+    assert_eq!(c.check(start + 899), Ok(()));
+    assert_eq!(c.check(start + 900), Err(Fault::Timeout));
+
+    let mut c = primed();
+    let start = c.next_ms();
+    c.paced_slot(start, 0).unwrap().unwrap();
+    c.observe(start + 800, q, false).unwrap();
+    assert_eq!(c.check(start + 913), Ok(()));
+    assert_eq!(c.check(start + 914), Err(Fault::Timeout));
+}
+
+#[test]
 fn size_pairs_measure_both_directions_before_the_clock_is_frozen() {
     let c = Cadence::Responsive;
     assert_eq!(
