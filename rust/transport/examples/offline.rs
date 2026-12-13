@@ -33,7 +33,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let start = Instant::now();
     let mut open = false;
     let mut ready = false;
-    while start.elapsed().as_secs() < 175 {
+    // The renewal experiment keeps one session for 15 blocks of 43.2 s.
+    while start.elapsed().as_secs() < 760 {
         if !open {
             let mut message = [0; 2];
             match gate.recv(&mut message) {
