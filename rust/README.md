@@ -119,6 +119,18 @@ When a read reaches an IP record, only its unreserved suffix earns credit.
 Preview and settlement together count a byte once. A preview never
 releases TCP space, retires a receipt or refreshes the silence deadline.
 
+On the next scheduled read, the responsive adapter can look past cover
+that is already authenticated. Let A count the encrypted lengths of
+validated return records after calibration and C count all bytes removed
+from the stream, including the handshake. At most C of those A bytes
+can have left the receive queue. Cap the positive difference by the
+forwarded prefix, then subtract every unsettled IP byte, including any
+record that spans the read head. The positive remainder is a lower
+bound on buffered cover. Only that many bytes may extend the ordinary
+preview, still within 23 slots. Missing verdicts and control traffic
+can reduce the benefit. The calculation relies on the negotiated fixed
+record overhead. Peeking never creates an extra read or a write.
+
 The [ledger](core/src/controller.rs) can substitute equally sized one-way
 padding for a request while another remains outstanding. This keeps small
 mandatory replies from filling a busy download queue. After the opening

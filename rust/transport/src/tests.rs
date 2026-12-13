@@ -376,22 +376,93 @@ fn only_complete_authenticated_waiting_ip_contributes_to_the_forecast() {
     }
     let input = &mut shape.ingress;
     ctrl.paced_slot(0, 0).unwrap().unwrap();
+    let base = ctrl.preview_limit();
     assert_eq!(input.preview(&data[..2 * q - 1]).len(), q);
     assert_eq!(input.preview_ip(), 0);
+    assert_eq!(input.preview_limit(ctrl), base);
     input.authenticated(ctrl, 1, q, true).unwrap();
     assert_eq!(input.preview_ip(), 0);
+    assert_eq!(input.preview_limit(ctrl), base + q);
     assert_eq!(input.preview(&data).len(), q);
     assert_eq!(input.preview_ip(), 0);
     input.authenticated(ctrl, 2, q, false).unwrap();
     assert_eq!(input.preview_ip(), q);
+    assert_eq!(input.preview_limit(ctrl), base + q);
     assert!(input.preview(&data).is_empty());
     assert_eq!(input.preview_ip(), q);
     assert!(input.consume(&data[..q]).is_empty());
+    assert_eq!(input.preview_limit(ctrl), base);
     input.settle(ctrl, 3).unwrap();
     assert_eq!(input.preview_ip(), q);
     assert!(input.consume(&data[q..]).is_empty());
     input.settle(ctrl, 4).unwrap();
     assert_eq!(input.preview_ip(), 0);
+}
+
+#[test]
+fn omitted_controls_and_partial_reads_never_overstate_resident_cover() {
+    let q = Cadence::Responsive.bytes();
+    let frame = |n: usize| {
+        let mut bytes = vec![0; n];
+        bytes[..2].copy_from_slice(&((n - 2) as u16).to_be_bytes());
+        bytes
+    };
+    for ignored in [0, 89, q, 5 * q] {
+        for cover_first in [true, false] {
+            let mut shape = calibrate_for(Cadence::Responsive, 30, 0).unwrap();
+            let ctrl = &mut shape.controller;
+            let input = &mut shape.ingress;
+            if ignored > 0 {
+                input.handshake(&frame(ignored));
+            }
+            let packets = [cover_first, !cover_first, true, false];
+            for _ in 0..2 {
+                ctrl.paced_slot(ctrl.next_ms(), 0).unwrap().unwrap();
+            }
+            let data = frame(q).repeat(packets.len());
+            assert_eq!(input.preview(&data), data);
+            for cover in packets {
+                input.authenticated(ctrl, ctrl.next_ms(), q, cover).unwrap();
+            }
+            for cursor in 0..=data.len() {
+                let extra = input.preview_limit(ctrl) - ctrl.preview_limit();
+                let resident = packets
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, c)| **c)
+                    .map(|(i, _)| ((i + 1) * q).saturating_sub(cursor).min(q))
+                    .sum::<usize>();
+                assert!(extra <= resident);
+                if cursor == 0 {
+                    assert_eq!(extra, (2 * q).saturating_sub(ignored));
+                }
+                if cursor < data.len() {
+                    assert!(input.consume(&data[cursor..=cursor]).is_empty());
+                    input.settle(ctrl, ctrl.next_ms()).unwrap();
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_full_preview_cannot_extend_the_silence_deadline() {
+    let mut shape = calibrate_for(Cadence::Responsive, 30, 0).unwrap();
+    let ctrl = &mut shape.controller;
+    let input = &mut shape.ingress;
+    let q = ctrl.cadence().bytes();
+    let mut bytes = vec![0; q];
+    bytes[..2].copy_from_slice(&((q - 2) as u16).to_be_bytes());
+    for _ in 0..12 {
+        ctrl.paced_slot(ctrl.next_ms(), 0).unwrap().unwrap();
+    }
+    input.preview(&bytes.repeat(12));
+    for _ in 0..12 {
+        input.authenticated(ctrl, ctrl.next_ms(), q, true).unwrap();
+    }
+    assert_eq!(input.preview_limit(ctrl), ctrl.cadence().preview_bytes());
+    assert!(ctrl.check(899).is_ok());
+    assert_eq!(ctrl.check(900), Err(ControllerFault::Timeout));
 }
 
 fn buffered_client(

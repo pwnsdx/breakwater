@@ -526,7 +526,7 @@ impl Relay {
                 self.decoder.push(codec, new)?;
             }
             let preview = if shape.admitted {
-                shape.controller.preview_limit()
+                shape.ingress.preview_limit(&shape.controller)
             } else {
                 shape
                     .train

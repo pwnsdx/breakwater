@@ -126,6 +126,13 @@ fn run(
         receiver.accept(Instant::ZERO, fd, &initial[4..n])?;
     }
     let mut shape = calibrate_for(cadence, rtt, 0)?;
+    // The local fixture injects the six decoded answers directly. Charge
+    // their encrypted length plus a modeled 2 KiB control exchange to the
+    // read cursor. None of those bytes may prove queued cover.
+    let handshake = 2048 + cadence.probes().map(usize::from).iter().sum::<usize>();
+    let mut framing = vec![0; handshake];
+    framing[..2].copy_from_slice(&((handshake - 2) as u16).to_be_bytes());
+    shape.ingress.handshake(&framing);
     let period = shape.controller.interval_ms();
     out.push_str(&format!("C {quantum} {period}\n"));
     let start = 1800 + (block * 37) % 109;
@@ -201,7 +208,8 @@ fn run(
                     shape.grant = false;
                     reading.0.extend(shape.ingress.consume(&buf[..n]));
                     if shape.controller.read_ahead() && shape.admitted {
-                        let n = c.peek(&mut buf[..shape.controller.preview_limit()])?;
+                        let n =
+                            c.peek(&mut buf[..shape.ingress.preview_limit(&shape.controller)])?;
                         reading.0.extend(shape.ingress.preview(&buf[..n]));
                     }
                     shape

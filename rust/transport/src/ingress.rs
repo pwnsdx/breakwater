@@ -75,6 +75,10 @@ pub struct Ingress {
     frame: Frame,
     // Prefix of the kernel receive queue that is already at the codec.
     forwarded: usize,
+    // Conservative byte counts for the non-consuming preview. Include the
+    // entire handshake in reads, but no probes or control traffic in proofs.
+    drained: u64,
+    verified: u64,
     // Only metadata. Never retain decrypted payloads here.
     waiting: VecDeque<Feedback>,
     // Only the scheduled path may lower upper bounds on receipt positions.
@@ -91,11 +95,12 @@ impl Ingress {
     }
 
     pub fn handshake(&mut self, data: &[u8]) {
+        self.drained = self.drained.saturating_add(data.len() as u64);
         self.frame.advance(data);
     }
 
     fn consumed(&mut self, data: &[u8]) {
-        self.frame.advance(data);
+        self.handshake(data);
         self.forwarded = self.forwarded.saturating_sub(data.len());
         for item in &mut self.waiting {
             item.ahead = item.ahead.saturating_sub(data.len());
@@ -224,7 +229,9 @@ impl Ingress {
     ) -> io::Result<()> {
         if self.forwarded == 0 {
             debug_assert!(self.waiting.is_empty());
-            return ctrl.observe(now, size, cover).map_err(io::Error::other);
+            ctrl.observe(now, size, cover).map_err(io::Error::other)?;
+            self.verified = self.verified.saturating_add(size as u64);
+            return Ok(());
         }
         let pending = self.waiting.iter().map(|r| (r.bytes, r.cover));
         #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
@@ -250,6 +257,7 @@ impl Ingress {
     }
 
     fn record(&mut self, size: usize, cover: bool) {
+        self.verified = self.verified.saturating_add(size as u64);
         // This record ends no later than the last byte sent to the codec.
         // FIFO order puts each previous end at or before the next start.
         // Internally consumed control frames can only delay settlement.
@@ -276,6 +284,26 @@ impl Ingress {
             .filter(|r| !r.cover)
             .map(|r| r.bytes)
             .sum()
+    }
+
+    /// At least verified - drained authenticated bytes still lie beyond the
+    /// read head, even if every byte removed was authenticated data. Debit
+    /// *all* unsettled IP, including records that straddle the head. Only
+    /// the remainder is proven cover inside the previously forwarded prefix.
+    /// It occupies space but cannot consume any new IP accounting headroom.
+    /// No feedback is settled here and the next read grant is unchanged.
+    #[cfg(feature = "userspace")]
+    pub(crate) fn preview_limit(&self, ctrl: &Controller) -> usize {
+        let base = ctrl.preview_limit();
+        let cap = ctrl.cadence().preview_bytes();
+        if base == cap || self.forwarded == 0 {
+            return base;
+        }
+        let proved = self
+            .verified
+            .saturating_sub(self.drained)
+            .min(self.forwarded as u64);
+        (base + (proved as usize).saturating_sub(self.preview_ip())).min(cap)
     }
 
     pub fn settle(&mut self, ctrl: &mut Controller, now: u64) -> io::Result<()> {

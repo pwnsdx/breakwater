@@ -170,7 +170,10 @@ impl Downlink {
         let bytes = self.buffered.drain(..n).collect::<Vec<_>>();
         self.codec.0.extend(shape.ingress.consume(&bytes));
         if shape.admitted && shape.controller.read_ahead() {
-            let ahead = shape.controller.preview_limit().min(self.buffered.len());
+            let ahead = shape
+                .ingress
+                .preview_limit(&shape.controller)
+                .min(self.buffered.len());
             self.codec.0.extend(
                 shape
                     .ingress
