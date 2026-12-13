@@ -32,6 +32,13 @@ pub const MAX_RESERVE: usize = 11;
 const MAX_PENDING: usize = 24;
 // Hold up to one TCP window of standing work and eight late receipts.
 const RESPONSIVE_PENDING: usize = RESPONSIVE_WINDOW + 8;
+// Keep a full receive window plus room for a record crossing the read head
+// and a change of keys. A byte ceiling prevents earlier stalls from building
+// a permanent queue. Charge short replies against the four slots between
+// this mark and the item ceiling, so even many tiny replies cannot starve it.
+const RETURN_WATERMARK: usize = (RESPONSIVE_WINDOW + 4) * Cadence::Responsive.bytes();
+// Leave half a window to clear pressure before stopping new device input.
+const RELIEF_SERVICE: u64 = 3 * RESPONSIVE_WINDOW as u64;
 const RESPONSIVE_SERVICE: u64 = (RESPONSIVE_WINDOW * 7 / 2) as u64;
 pub(crate) const REPLY_TIMEOUT_MS: u64 = 900;
 const MAX_IMBALANCE_SLOTS: i32 = 16;
@@ -49,6 +56,9 @@ struct Pending {
 
 #[derive(Debug, Default)]
 struct Progress {
+    // Unpaid requests suppressed by the byte limit since the last
+    // authenticated service. Count them only for the existing item brake.
+    suppressed: usize,
     settled: u64,
     padded: u64,
     boundary_ms: Option<u64>,
@@ -62,6 +72,7 @@ impl Progress {
     // Sample actual service at *settled* quantum boundaries. A long
     // scheduler stall cannot turn a single late record into many samples.
     fn account(&mut self, timing: Timing, now: u64, bytes: usize) {
+        self.suppressed = 0;
         let before = self.settled;
         self.settled = self.settled.saturating_add(bytes as u64);
         self.last_ms = now;
@@ -246,8 +257,12 @@ impl Controller {
                 Cadence::Responsive => RESPONSIVE_PENDING,
             }),
             progress: None,
-            // Leave two quanta of headroom in the initial prefill.
-            balance: 2 * cadence.bytes() as i32,
+            // Spend only one of the 27 standing requests on the larger
+            // window. A further opening credit can expose small responses.
+            balance: match cadence {
+                Cadence::Reference => 2 * SLOT_BYTES as i32,
+                Cadence::Responsive => cadence.bytes() as i32,
+            },
             reserved_ip: 0,
             fault: None,
         })
@@ -399,7 +414,7 @@ impl Controller {
                 // Even continuous data cannot postpone the service brake.
                 Cadence::Responsive => {
                     service >= RESPONSIVE_SERVICE
-                        || (self.pending.len() >= RESPONSIVE_PENDING
+                        || (self.pending.len() + p.suppressed >= RESPONSIVE_PENDING
                             && self.last_ms - p.last_ms >= 3 * self.interval_ms())
                 }
             }
@@ -409,6 +424,12 @@ impl Controller {
     /// The first terminal ledger error, if any. Contains no packet data.
     pub fn fault(&self) -> Option<Fault> {
         self.fault
+    }
+
+    fn pending_bytes(&self) -> usize {
+        // Only requests already committed by this controller count.
+        // No timer, ciphertext or preview may retire a pending receipt.
+        self.pending.iter().map(|p| p.size).sum()
     }
 
     fn fail<T>(&mut self, reason: Fault) -> Result<T, Fault> {
@@ -590,7 +611,7 @@ impl Controller {
     }
 
     /// Keep a full window of return work, even immediately after a burst.
-    /// The two-slot opening surplus and authenticated IP are the only
+    /// The opening surplus and authenticated IP are the only
     /// ordinary substitutes for a request. A late *previous* receipt has
     /// no bearing on whether more bytes will arrive in the next slot.
     fn responsive_target(
@@ -616,19 +637,54 @@ impl Controller {
             .min(self.cadence().preview_bytes())
             .saturating_sub(self.reserved_ip);
         let forecast = self.balance + available as i32;
-        let bytes = if full || forecast >= q as i32 {
+        let pending = self.pending_bytes();
+        let supplied = pending >= RETURN_WATERMARK;
+        // After three windows of settled data behind the *current* head,
+        // allow a single slot of debt. Only a full substitution can use
+        // this allowance. Short requests still use the ordinary forecast.
+        // Rechecking the same head or preview cannot renew the allowance.
+        let relief = if self
+            .progress
+            .as_ref()
+            .zip(self.pending.front())
+            .is_some_and(|(progress, head)| {
+                progress.slots_since(head, self.timing) >= RELIEF_SERVICE
+            }) {
+            q as i32
+        } else {
+            0
+        };
+        let bytes = if supplied || full || forecast + relief >= q as i32 {
             0
         } else {
-            (q as i32 - forecast).clamp(MIN_RETURN as i32, q as i32) as usize
+            // A short request uses a whole receipt position. Keep the
+            // watermark reachable even if no more replies retire. Each
+            // retirement frees one position and removes at most q bytes.
+            let remaining = (RESPONSIVE_PENDING - self.pending.len() - 1) * q;
+            let minimum = RETURN_WATERMARK.saturating_sub(pending + remaining);
+            debug_assert!(minimum <= q);
+            (q as i32 - forecast).clamp(MIN_RETURN.max(minimum) as i32, q as i32) as usize
         };
 
         // Pay first from settled surplus, then from the unspent prefix.
-        // Only a full pending queue can force unbacked padding. Bound the
-        // resulting debt, since a short read cannot be made up later.
+        // With a full window plus four slots already committed, any rest
+        // retires excess *demand*. Do not accumulate a deficit to refill
+        // after every key change. This gives no credit for future IP.
         let displaced = q - bytes;
         let reserved = available.min(displaced.saturating_sub(self.balance.max(0) as usize));
         self.reserved_ip += reserved;
-        let room = self.balance + (MAX_IMBALANCE_SLOTS - 1) * q as i32;
+        debug_assert!(!full || supplied);
+        if supplied
+            && forecast < q as i32
+            && let Some(p) = &mut self.progress
+        {
+            p.suppressed = (p.suppressed + 1).min(RESPONSIVE_PENDING);
+        }
+        let room = if supplied {
+            self.balance
+        } else {
+            self.balance + relief
+        };
         self.charge(-((displaced - reserved) as i32).min(room.max(0)))?;
         if bytes == 0 {
             self.note_padding();

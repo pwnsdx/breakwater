@@ -36,13 +36,11 @@ fn forecast_is_a_snapshot_and_never_credits_the_ledger_or_the_watchdog() {
     let head_time = c.next_ms();
     c.paced_slot(head_time, 0).unwrap().unwrap();
     let before = c.progress.as_ref().unwrap().settled;
-    assert_eq!(c.balance, (2 * q) as i32);
-    // Spend the two-slot opening surplus first. The same snapshot still
+    assert_eq!(c.balance, q as i32);
+    // Spend the opening surplus first. The same snapshot still
     // contains exactly one slot of usable credit afterwards.
-    for _ in 0..2 {
-        assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, q), Ok(None));
-        assert_eq!(c.reserved_ip, 0);
-    }
+    assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, q), Ok(None));
+    assert_eq!(c.reserved_ip, 0);
     assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, q), Ok(None));
     assert_eq!(c.pending.len(), 1);
     assert_eq!(c.reserved_ip, q);
@@ -84,8 +82,8 @@ fn stale_delay_cannot_empty_the_return_reserve_after_a_burst() {
     c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
     c.observe(c.next_ms(), 378, false).unwrap();
     c.progress.as_mut().unwrap().last_reply_slots = 60;
-    // Two full slots, then 378 bytes. Stop as soon as the surplus is gone.
-    for expected in [None, None, Some(q - 378), Some(q), Some(q)] {
+    // One full slot, then 378 bytes. Stop as soon as the surplus is gone.
+    for expected in [None, Some(q - 378), Some(q), Some(q)] {
         let target = c.paced_slot(c.next_ms(), 0).unwrap();
         assert_eq!(target.map(|n| n as usize - 25), expected);
     }
@@ -97,9 +95,7 @@ fn reservations_follow_ip_bytes_across_cover_and_half_consumed_records() {
     let mut c = primed();
     let q = c.cadence().bytes();
     c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
-    for _ in 0..2 {
-        assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
-    }
+    assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
     // Forecast an IP record ending on either side of one cover receipt.
     let target = c.paced_slot_with_preview(c.next_ms(), 0, 875).unwrap();
     assert_eq!(target, Some((q - 875 + 25) as u16));
@@ -118,8 +114,8 @@ fn a_long_preview_spends_only_authenticated_bytes_and_preserves_the_imbalance_li
     let mut c = primed();
     let q = c.cadence().bytes();
     c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
-    assert_eq!(c.preview_limit(), 12 * q);
-    for _ in 0..25 {
+    assert_eq!(c.preview_limit(), 13 * q);
+    for _ in 0..24 {
         let peek = c.preview_limit();
         assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, peek), Ok(None));
         assert_eq!(
@@ -149,9 +145,17 @@ fn a_long_preview_spends_only_authenticated_bytes_and_preserves_the_imbalance_li
 fn full_receipt_queue_allows_fresh_service_but_never_an_extra_request() {
     let mut c = primed();
     let q = c.cadence().bytes();
-    while c.pending.len() < RESPONSIVE_PENDING {
-        c.paced_slot(c.next_ms(), 0).unwrap();
+    c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
+    // Spend all four slots of slack on eight half-sized replies.
+    for i in 1..RESPONSIVE_PENDING {
+        if i <= 8 {
+            c.observe(c.next_ms(), q / 2, false).unwrap();
+        }
+        c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
     }
+    assert_eq!(c.pending.len(), RESPONSIVE_PENDING);
+    assert_eq!(c.pending_bytes(), RETURN_WATERMARK);
     let now = c.next_ms();
     c.observe(now, q, false).unwrap();
     for slot in 0..5 {
@@ -160,10 +164,178 @@ fn full_receipt_queue_allows_fresh_service_but_never_an_extra_request() {
         assert_eq!(c.backpressured(), slot >= 3);
         assert_eq!(c.paced_slot(t, 0), Ok(None));
         assert_eq!(c.pending.len(), RESPONSIVE_PENDING);
+        assert_eq!(c.balance, 0);
     }
     c.observe(c.next_ms(), q, true).unwrap();
     assert!(!c.backpressured());
     assert!(c.paced_slot(c.next_ms(), 0).unwrap().is_some());
+}
+
+#[test]
+fn short_replies_spend_only_the_displaced_part_of_a_verified_prefix() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    let next = |c: &mut Controller, preview| {
+        c.paced_slot_with_preview(c.next_ms(), 0, preview)
+            .unwrap()
+            .map(|wire| usize::from(wire) - 25)
+    };
+    assert_eq!(next(&mut c, 0), Some(q));
+    assert_eq!(next(&mut c, 0), None);
+    for _ in 0..7 {
+        c.observe(c.next_ms(), q / 2, false).unwrap();
+        assert_eq!(next(&mut c, 0), Some(q / 2));
+    }
+
+    // Half a quantum of slack remains. A smaller request would make
+    // 28 quanta unreachable in 32 positions even with full replies.
+    let preview = 3 * q / 4;
+    assert_eq!(next(&mut c, preview), Some(q / 2));
+    assert_eq!(c.reserved_ip, q / 2);
+    assert_eq!(next(&mut c, preview), Some(q));
+    assert_eq!(c.reserved_ip, q / 2);
+    c.observe(c.next_ms(), preview, false).unwrap();
+    assert_eq!(c.reserved_ip, 0);
+    assert_eq!(c.balance, (q / 4) as i32);
+
+    // A full receipt frees no fractional room. A half receipt frees
+    // exactly half a quantum and exposes the remaining verified credit.
+    c.observe(c.next_ms(), q, true).unwrap();
+    assert_eq!(next(&mut c, 0), Some(q));
+    c.observe(c.next_ms(), q / 2, true).unwrap();
+    assert_eq!(next(&mut c, 0), Some(3 * q / 4));
+    assert_eq!(c.balance, 0);
+}
+
+#[test]
+fn pressure_can_borrow_one_slot_only_after_three_settled_windows() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
+    for i in 1..=72 {
+        let now = c.next_ms();
+        assert_eq!(c.paced_slot_with_preview(now, 0, q), Ok(None));
+        assert_eq!(c.reserved_ip, q);
+        c.observe(now, q, false).unwrap();
+        assert_eq!(c.balance, 0);
+        if i == 71 {
+            assert!(c.paced_slot(c.next_ms(), 0).unwrap().is_some());
+        }
+    }
+
+    assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
+    for _ in 0..5 {
+        assert!(c.paced_slot(c.next_ms(), 0).unwrap().is_some());
+        assert_eq!(c.balance, -(q as i32));
+    }
+    // A real reply retires the head but cannot pay the advance twice.
+    c.observe(c.next_ms(), q, true).unwrap();
+    assert_eq!(c.balance, -(q as i32));
+    c.observe(c.next_ms(), q, false).unwrap();
+    assert_eq!(c.balance, 0);
+    assert!(c.paced_slot(c.next_ms(), 0).unwrap().is_some());
+}
+
+#[test]
+fn mixed_returns_never_run_out_of_receipt_positions_before_bytes() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    let mut seed = 314159_u32;
+    let mut draw = |bound: usize| {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        (seed >> 8) as usize % bound
+    };
+    let mut short = 0;
+    let mut filled = 0;
+    for i in 0..20_000 {
+        let now = c.next_ms();
+        // Exercise both quiescence and the near-slot 1,078-byte records
+        // of the load study, interleaved with shorter IP and cover.
+        if i % 47 < 28 {
+            let size = if i % 5 == 0 { 1078 } else { 26 + draw(q - 25) };
+            c.observe(now, size, false).unwrap();
+        }
+        if !c.pending.is_empty() && (i % 47 >= 28 || draw(4) == 0) {
+            let size = c.pending.front().unwrap().size;
+            c.observe(now, size, true).unwrap();
+        }
+        let issued = c.paced_slot(now, 0).unwrap();
+        if let Some(target) = issued {
+            let size = usize::from(target) - 25;
+            assert!((MIN_RETURN..=q).contains(&size));
+            short += usize::from(size < q);
+        }
+        let bytes = c.pending_bytes();
+        let slots = RESPONSIVE_PENDING - c.pending.len();
+        assert!(bytes + slots * q >= RETURN_WATERMARK);
+        assert!(bytes < RETURN_WATERMARK + q);
+        assert!(c.balance >= -(q as i32));
+        filled += usize::from(slots == 0);
+    }
+    assert!(short > 100 && filled > 100);
+}
+
+#[test]
+fn repeated_control_traffic_cannot_build_unbounded_demand_or_hide_silence() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    // One opening credit leaves 26 full requests. A missed grant leaves 27.
+    for _ in 0..RESPONSIVE_WINDOW + 4 {
+        c.paced_slot(c.next_ms(), 0).unwrap();
+    }
+    assert_eq!(c.pending.len(), RESPONSIVE_WINDOW + 3);
+    assert_eq!(c.balance, 0);
+    for _ in 0..60 {
+        // A control record displaces two read grants. The second one
+        // leaves enough outstanding work to suppress another request.
+        c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+        assert!(c.pending_bytes() >= RETURN_WATERMARK);
+        let last = c.progress.as_ref().unwrap().last_ms;
+        assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
+        assert_eq!(c.progress.as_ref().unwrap().last_ms, last);
+        assert_eq!(c.balance, 0);
+        assert_eq!(c.reserved_ip, 0);
+        for _ in 0..12 {
+            c.observe(c.next_ms(), q, true).unwrap();
+            assert!(!c.backpressured());
+            c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+        }
+        c.observe(c.next_ms(), q, true).unwrap();
+        assert_eq!(c.pending.len(), RESPONSIVE_WINDOW + 3);
+        assert!(c.pending_bytes() < RETURN_WATERMARK);
+    }
+    c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    let last = c.progress.as_ref().unwrap().last_ms;
+    for i in 0..20 {
+        let now = c.next_ms();
+        c.check(now).unwrap();
+        assert_eq!(
+            c.backpressured(),
+            i >= RESPONSIVE_PENDING - (RESPONSIVE_WINDOW + 4)
+        );
+        assert_eq!(c.paced_slot(now, 0), Ok(None));
+    }
+    assert_eq!(c.check(last + REPLY_TIMEOUT_MS), Err(Fault::Timeout));
+}
+
+#[test]
+fn supplied_window_still_spends_available_ip_once() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    for _ in 0..RESPONSIVE_WINDOW + 5 {
+        c.paced_slot(c.next_ms(), 0).unwrap();
+    }
+    assert!(c.pending_bytes() >= RETURN_WATERMARK);
+    c.observe(c.next_ms(), 200, false).unwrap();
+    assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, 700), Ok(None));
+    assert_eq!((c.reserved_ip, c.balance), (700, 0));
+    assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, 700), Ok(None));
+    assert_eq!((c.reserved_ip, c.balance), (700, 0));
+    c.observe(c.next_ms(), 700, false).unwrap();
+    c.observe(c.next_ms(), q, true).unwrap();
+    assert_eq!((c.reserved_ip, c.balance), (0, 0));
+    assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(Some(q as u16 + 25)));
 }
 
 #[test]
@@ -424,15 +596,17 @@ fn a_profile_cannot_change_mid_probe_or_accept_a_drifting_offset() {
 fn a_primed_window_has_a_hard_receipt_cap_and_no_extra_time_for_silence() {
     let mut c = responsive(35);
     c.enable_queue_tolerance();
-    while c.pending.len() < RESPONSIVE_PENDING {
-        assert!(!c.backpressured());
-        c.paced_slot(c.next_ms(), 0).unwrap();
+    for _ in 0..c.prefill() {
+        c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
     }
-    assert!(c.backpressured());
-    assert_eq!(c.pending.len(), 32);
-    for _ in 0..40 {
+    assert!(!c.backpressured());
+    assert_eq!(c.pending.len(), RESPONSIVE_PREFILL);
+    for i in 0..40 {
         assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
-        assert_eq!(c.pending.len(), 32);
+        assert_eq!(c.pending.len(), RESPONSIVE_PREFILL);
+        // The single opening credit buys one slot. Without a grant the
+        // next suppression already reaches the virtual receipt limit.
+        assert_eq!(c.backpressured(), i >= 1);
     }
     assert_eq!(c.check(899), Ok(()));
     assert_eq!(c.check(900), Err(Fault::Timeout));

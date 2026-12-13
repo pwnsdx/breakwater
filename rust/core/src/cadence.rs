@@ -8,8 +8,8 @@ pub const MAX_SLOT_BYTES: usize = 1_152;
 pub(crate) const RESPONSIVE_WINDOW: usize = 24;
 /// The consumed grant and the preview together fit in one receive window.
 pub const MAX_PREVIEW_BYTES: usize = (RESPONSIVE_WINDOW - 1) * MAX_SLOT_BYTES;
-// Spend the two-slot initial surplus and still leave a window plus one
-// boundary of return work. This count does not depend on application load.
+// Spending the opening slot leaves a window plus two slots of return work.
+// This count does not depend on application load.
 pub(crate) const PRIME_WRITES: usize = RESPONSIVE_WINDOW + 3;
 /// Prime the stream, then issue four regular read grants before admission.
 pub const RESPONSIVE_PREFILL: usize = PRIME_WRITES + 4;
