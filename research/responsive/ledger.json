@@ -1,0 +1,26 @@
+{
+  "logic": "QF_LIA",
+  "nonempty_antecedents": 20,
+  "unsatisfiable_negations": [
+    "initial state",
+    "full list supplies the watermark",
+    "full priming request",
+    "replace the last receipt",
+    "a free position can meet the size floor",
+    "one preparation preserves every bound",
+    "a positive request fits one position",
+    "ordinary displacement is fully paid",
+    "a supplied queue incurs no new debt",
+    "deeper debt requires a full substitution",
+    "no negative or repeated reservation",
+    "checked IP enters the waiting prefix",
+    "IP retirement preserves every bound",
+    "IP retirement conserves unspent credit",
+    "matching cover retirement preserves every bound",
+    "verified minus all drained bytes is conservative",
+    "full cover frame is never undercharged",
+    "a retired full IP can cancel its own debit",
+    "overlapping lower bounds can be combined by maximum",
+    "extended preview stays within its byte budget"
+  ]
+}

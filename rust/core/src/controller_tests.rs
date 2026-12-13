@@ -238,6 +238,88 @@ fn pressure_can_borrow_one_slot_only_after_three_settled_windows() {
 }
 
 #[test]
+fn reservations_and_retirements_conserve_unspent_credit() {
+    // Exercise the arithmetic in research/responsive/ledger.py through
+    // the real controller. This is a deterministic sequence of legal
+    // ledger operations. It makes no claim about attainable network RTTs.
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    let max = MAX_IMBALANCE_SLOTS * q as i32;
+    let mut waiting = VecDeque::<usize>::new();
+    let mut bytes = 0;
+    let mut seed = 894713_u32;
+    let mut sample = |limit: usize| {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        (seed >> 8) as usize % limit
+    };
+    let credit = |c: &Controller, a: usize| c.balance + (a - c.reserved_ip) as i32;
+    let (mut reservations, mut partial, mut suppressed) = (0, 0, 0);
+    for step in 0..50_000 {
+        let now = c.next_ms();
+        let limit = c.preview_limit();
+        // Alternate idle intervals with sustained and bursty input.
+        let additions = match step % 257 {
+            0..80 => 0,
+            80..175 => 1,
+            _ => sample(6),
+        };
+        for _ in 0..additions {
+            let size = 54 + sample(1253);
+            if bytes + size > limit {
+                break;
+            }
+            c.check_return(now, size, false, waiting.iter().map(|&n| (n, false)))
+                .unwrap();
+            bytes += size;
+            waiting.push_back(size);
+        }
+        let pending = c.pending_bytes();
+        let before = credit(&c, bytes);
+        let reserved = c.reserved_ip;
+        c.paced_slot_with_preview(now, 0, bytes).unwrap();
+        let displaced = q - (c.pending_bytes() - pending);
+        let spent = before - credit(&c, bytes);
+        assert!(c.reserved_ip <= bytes && bytes <= c.cadence().preview_bytes());
+        assert!(spent >= 0 && spent <= displaced as i32);
+        if pending < RETURN_WATERMARK {
+            assert_eq!(spent, displaced as i32);
+        } else {
+            suppressed += usize::from(spent < displaced as i32);
+        }
+        reservations += usize::from(c.reserved_ip > reserved);
+        assert!(!c.pending.is_empty() && c.pending.len() <= RESPONSIVE_PENDING);
+        let room = RESPONSIVE_PENDING - c.pending.len();
+        assert!(c.pending_bytes() + room * q >= RETURN_WATERMARK);
+        assert!(c.balance >= -(q as i32) && credit(&c, bytes) <= max);
+
+        // A prefix reservation may end halfway through a record.
+        let stable = credit(&c, bytes);
+        for _ in 0..sample(5) {
+            let Some(size) = waiting.pop_front() else {
+                break;
+            };
+            partial += usize::from(c.reserved_ip > 0 && c.reserved_ip < size);
+            c.observe(now, size, false).unwrap();
+            bytes -= size;
+            assert_eq!(credit(&c, bytes), stable);
+        }
+        // A short service pause during each quiet phase fills the
+        // watermark, with no change to the silence watchdog.
+        if step % 257 >= 38
+            && (step % 2 == 0 || sample(4) == 0)
+            && let Some(head) = c.pending.front()
+        {
+            c.observe(now, head.size, true).unwrap();
+            assert_eq!(credit(&c, bytes), stable);
+        }
+    }
+    assert!(
+        reservations > 100 && partial > 100 && suppressed > 100,
+        "reservations={reservations} partial={partial} suppressed={suppressed}"
+    );
+}
+
+#[test]
 fn mixed_returns_never_run_out_of_receipt_positions_before_bytes() {
     let mut c = primed();
     let q = c.cadence().bytes();

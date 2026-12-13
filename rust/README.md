@@ -74,6 +74,15 @@ let relay = Relay::with_cadence(local, peer, seed, Framing::Raw, Cadence::Respon
 | Startup writes | 11–19 | 31 |
 | Complete-record preview | Two slots at the five-slot reserve, otherwise zero | Up to 23 slots, subject to accounting headroom |
 
+The [capacity example](core/examples/capacity.rs) checks the byte
+position of every completed upload against the slot packer. Run it
+with `-- --responsive` after the Cargo example name for
+[all eleven periods](core/examples/capacity-responsive.csv). A single
+slot at this width can encode an entire 1,081-byte IP packet after
+the minimum control record. With a full queue of 1,280-byte datagrams
+at 6 ms the ideal UDP application upload is 1,415 kbit/s. This excludes
+stalls, traffic in other flows and missed deadlines.
+
 Both clocks check six authenticated replies for consistent framing and
 apply the same delay admission bound. In the [responsive policy](core/src/cadence.rs)
 the last four requests cross two encrypted request sizes with two reply
@@ -222,6 +231,15 @@ The [mobile](transport/src/mobile_tests.rs) and [sustained](transport/src/sustai
 tests exercise delayed connections, stalls, datagrams, concurrent short
 requests and downloads across the supported clocks. They check volume,
 ordering and recovery. These checks do not establish anonymity.
+
+The [integer model](../research/responsive/ledger.py) checks the
+receipt and byte invariants separately with Z3. Run
+`python3 research/responsive/ledger.py --check` from the repository
+root with the optional Z3 Python bindings. A [Rust regression](core/src/controller_tests.rs)
+exercises reservation and retirement across 50,000 preparations with
+bursts, quiet intervals and service pauses. The integer model assumes
+correct authentication, framing and FIFO settlement. It does not model
+timers, the network or implementation equivalence.
 
 ## Reuse the Rust crates
 
