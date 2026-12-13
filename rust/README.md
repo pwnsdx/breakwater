@@ -13,10 +13,12 @@ application → TUN → Rust relay + local OpenVPN client
 
 This is experimental software for an authorized lab. Get permission for two
 simultaneous tunnels and sustained diagnostic traffic. A compatible route
-between gateways is essential. The relay sends cover even while idle. The
-Economy schedule budgets 912 bytes per 38 ms, a ceiling of 192 kbit/s in
-each direction before protocol overhead. Historical trials used roughly
-0.19–0.27 GB/hour combined. Actual usage depends on the entry and link.
+between gateways is essential. Both schedules send cover while idle.
+The Linux command and `Relay::new` keep the reference rate of 192 kbit/s
+per direction. Historical trials used roughly 0.19–0.27 GB/hour combined.
+The higher rate requires an explicit userspace API choice. On a fast path,
+budget **1.5 GB or more per hour**, including both directions. Actual
+usage depends on the entry and link.
 Slow links, CPU contention and sustained transfers can end a session.
 
 ## Userspace TCP
@@ -29,7 +31,8 @@ and a protected device. It must own the policy, endpoints, DNS and capture
 throughout setup and teardown. It must also block bypass traffic including
 IPv6. This crate alone cannot provide a system kill switch.
 
-Drive one `Relay` with elapsed monotonic milliseconds. Attach the exit
+Drive one `Relay` with elapsed monotonic milliseconds. Keep all descriptors
+nonblocking. On Apple set `SO_NOSIGPIPE` on the local stream. Attach the exit
 datagram socket after authentication and expose the device only after
 `admitted()`. Discard the generation on any error. The optional `test-peer`
 feature exposes a synthetic remote endpoint only for tests.
@@ -50,77 +53,104 @@ encoder consumes a packet. This keeps the slot rate fixed during an upload
 burst. The operating system may still queue or drop excess traffic. A
 stalled codec, late replies and an excessive return balance remain terminal.
 
-The userspace TCP client allocates its receive window before it can
-calibrate the connection. The old 2,736-byte buffer held only 114 ms of
-traffic at 192 kbit/s. A longer round trip could stall replies even on
-an idle, lossless link. The window now holds 11 slots (10,032 bytes),
-enough for the longest accepted flight of nine slots plus two for window
-updates. Each read grant still consumes at most 912 bytes. The larger
-window can change packet bursts on the entry link. The published
-classification results predate this change.
+### Choosing a clock before application traffic
 
-### Sustained downloads
+Use the [userspace adapter](transport/src/userspace.rs) with the same
+entry and exit plumbing for either clock. The following construction
+selects the higher continuous data rate. Obtain consent before using it.
 
-Application data and cover replies share an ordered TCP stream. Asking for
-even the minimum 128-byte reply every 38 ms would require another 27 kbit/s
-on a saturated return path. The userspace adapter keeps the 912-byte write
-and the scheduled read grant. After prefill, it can replace an OCC request
-with an equally sized one-way OCC load. A stock OpenVPN peer consumes that
-load locally. No receipt is expected for it.
+```rust
+use breakwater_transport::{Cadence, Framing, Relay};
 
-The controller spends a whole slot of surplus above the startup cushion,
-or drains a measured backlog. To qualify as backlogged, the current or
-last completed request must have waited behind at least 11 slots of settled
-records, with IP data settling in the last three intervals. During that
-drain the return goal can shrink once debt reaches 11 slots. Missed reads
-cannot be made up later. If no request remains, the controller asks for
-at least 128 bytes to keep the reply clock running.
+let relay = Relay::with_cadence(local, peer, seed, Framing::Raw, Cadence::Responsive)?;
+```
 
-At 24 pending requests or 24 slots of service ahead of the oldest request,
-the adapter holds new application packets. It finishes partial records and
-continues the same schedule. Excess outstanding cover above prefill can
-reduce the next goal after a pause. The ledger holds at most 120 requests.
-Every requested receipt must match in order. Only complete, authenticated
-records settled since issue earn time, 38 ms per 912 bytes beyond the
-initial 900 ms. A preview alone earns nothing. A gap of 900 ms in settlement
-with a reply outstanding still ends the session. The separate 4.56 s age
-limit gains 38 ms for each subsequent one-way slot, up to 13.68 s total.
-The Linux reference relay retains its original 900 ms deadline.
+| Property | `Cadence::Reference` | `Cadence::Responsive` |
+| --- | ---: | ---: |
+| Stream bytes per write or maximum read | 912 | 1,152 |
+| Interval in milliseconds | 38 | 6, 8, 10, 12, 14, 16, 19, 22, 26, 32 or 38 |
+| Stream ceiling each way | 192 kbit/s | 243–1,536 kbit/s |
+| Receive capacity before the SYN | 11 slots | 16 slots |
+| Startup writes | 11–19 | 23 |
+| Complete-record preview | Two slots at the five-slot reserve, otherwise zero | Eleven slots on every admitted path |
 
-For eligible IPv4 TCP connections, the [adapter](transport/src/window.rs)
-limits the advertised receive window to 16 KiB, about 680 ms of service
-before overhead. It tracks up to 128 handshakes, respects negotiated
-scaling and smaller windows, and updates the TCP checksum. It skips
-fragments, unsupported options and untracked connections. UDP and the
-aggregate of concurrent senders can still overwhelm the queue.
+Both clocks check six authenticated replies for consistent framing and
+apply the same delay admission bound. In the [responsive policy](core/src/cadence.rs)
+the last four requests cross two encrypted request sizes with two reply
+targets. Comparing matched pairs gives a rough serialization cost for each
+direction. The slower estimate plus 25% sets a lower bound on the candidate
+intervals. The controller also budgets the worst observed round trip, one
+observed delay range, the encoder lead and three slots of window headroom.
+It falls back to 38 ms when no faster interval qualifies. A noisy estimate
+can leave a good link slow or a bad link overloaded.
 
-The [sustained tests](transport/src/sustained_tests.rs) exercise a growing
-TCP sender and a separate stream of 2,800 datagrams at 35, 160 and 320 ms
-round trips. Each run mixes in 61 small queries across 40 periods. They
-check the write clock, aggregate read volume and delivery. A short read
-can still reveal a transition back to idle. Neither these synthetic
-workloads nor the [ordered burst test](core/src/queued_tests.rs) establish
-equivalent privacy on the wire.
+The clock stays fixed until a fresh connection. Nineteen initial writes
+build a reserve. Four more grant reads before device admission. A full
+transmit queue can defer preparation by whole intervals. Incomplete
+encoding has a 300 ms grace period after the first missed boundary.
+A late wakeup never produces a burst of missed writes or extra grants.
+The [codec buffer](transport/src/codec.rs) holds an unsent local stream
+suffix during backpressure. No new read can overtake it.
 
-The [delayed TCP tests](transport/src/mobile_tests.rs) run two smoltcp
-endpoints on a virtual clock. They check four application exchanges at
-170, 300, 330 and 334 ms round trips and recovery after a 450 ms pause
-on the return path at 300 ms. These trials use no physical network.
+### Filling the return stream
 
-On a calibrated five-slot reserve, both transports can preview up to
-1,824 bytes already buffered after a scheduled read. Only complete records
-go to the authenticated decoder. The next reads skip the forwarded bytes.
-Validation is immediate, settlement waits for the scheduled read cursor.
-The smoltcp test checks that three queued records can reach the decoder in
-one grant while only 912 bytes leave the TCP receive window. With a deeper
-reserve the same test needs three grants. The two-period difference is a
-best-case mechanism check, not an end-to-end speed measurement.
+Cover and application records share a FIFO. A read grant removes at most
+one slot from the receive window. The [decoder](transport/src/ingress.rs)
+can also authenticate complete records already buffered beyond the read
+head. Later reads skip any forwarded prefix. The responsive controller
+uses the current total of unconsumed authenticated IP bytes to reduce
+new requests. It recomputes this value each time. Settlement transfers
+bytes to the balance exactly once. A preview never releases TCP space,
+retires a receipt or grants extra time.
+
+The [ledger](core/src/controller.rs) can substitute equally sized one-way
+padding for a request while another remains outstanding. This keeps small
+mandatory replies from filling a busy download queue. A surplus or delayed
+reply with recently settled IP data permits draining. On the faster clock
+a delay of 22 slots qualifies. After more than four slots of debt, draining
+also requires at least 16 outstanding receipts or 27 slots of delay.
+At 24 receipts or 32 slots of service ahead of the oldest, new input
+waits. Cover and already started records continue. The reference clock
+uses 11 slots for the delay test and 24 for the service brake.
+
+With receipts outstanding, 900 ms of silence in authenticated settlement
+still ends the session. The paced userspace controller gives a pending
+request time for actual service since issue. One unit of time is 38 ms
+on the reference path and at least 14 ms on the faster one. Its absolute
+age limit starts at 120 units and grows by one per later one-way slot,
+up to 360 units. Every receipt must match in order. The Linux socket
+relay keeps the original fixed 900 ms deadline.
+
+### Sharing a stream under load
+
+For ordinary IPv4 TCP flows, the [window tracker](transport/src/window.rs)
+remembers up to 128 handshakes. The responsive adapter starts at 4 KiB
+and shares a soft 22 KiB per direction among recent senders. A share is
+normally 4–16 KiB, subject to TCP scaling, credit already advertised and
+the receiver's smaller or closed window. The adapter updates checksums
+and skips fragments, unsupported options and untracked connections.
+The [queue](transport/src/queue.rs) can fit a short packet from a different
+flow before a bulk packet only when both can start in the same slot.
+UDP and simultaneous senders can still exceed capacity.
+
+The exit connection coalesces ACKs for up to 6 ms. A single missing
+full-sized segment can stall every application. The [recovery path](transport/src/recovery.rs)
+permits one early repeat of that exact ciphertext when the peer selectively
+acknowledges at least three full segments immediately beyond it. It requires
+an exact match to the outstanding send queue. Ambiguous feedback stays with
+the TCP stack. Neither a retransmission nor an ACK credits an application
+read. Loss, queue pressure, partial segments and timing can remain visible.
+
+The [mobile](transport/src/mobile_tests.rs) and [sustained](transport/src/sustained_tests.rs)
+tests exercise delayed connections, stalls, datagrams, concurrent short
+requests and downloads across the supported clocks. They check volume,
+ordering and recovery. These checks do not establish anonymity.
 
 ## Reuse the Rust crates
 
 | Package | Responsibility |
 | --- | --- |
-| [breakwater-core](core/src/lib.rs) | Portable Economy controller, timing, slot packing and authenticated return accounting. Uses the Rust standard library without external dependencies. |
+| [breakwater-core](core/src/lib.rs) | Portable reference and responsive clocks, slot packing and authenticated return accounting. Uses the Rust standard library without external dependencies. |
 | [breakwater-transport](transport/src/lib.rs) | Userspace TCP over an existing entry on Unix. Accepts raw IPv4 or Darwin frames. |
 | [breakwater-relay](relay/src/lib.rs) | Linux socket binding, codec launch, TUN handoff, calibration, pacing, buffering and optional arrival preview. |
 | [breakwater-cli](cli/src/main.rs) | The standalone `breakwater` binary. Its [provider adapter](cli/src/options.rs) handles entry names, trust files and the exit profile. |

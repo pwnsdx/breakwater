@@ -1,0 +1,108 @@
+//! Pick a clock from authenticated calibration traffic, before any workload.
+//! The policy also determines the MSS that must be offered before calibration.
+use crate::controller::{MAX_RESERVE, PREFILL_MS, PROBES, SLOT_BYTES, SLOT_MS};
+
+/// Largest stream write. With ordinary IPv4 and TCP headers this is a
+/// 1,192-byte packet, leaving 88 bytes under 1,280 for an entry envelope.
+pub const MAX_SLOT_BYTES: usize = 1_152;
+/// The decoder may see at most this many complete, still-buffered bytes.
+pub const MAX_PREVIEW_BYTES: usize = 11 * MAX_SLOT_BYTES;
+const RESPONSIVE_WINDOW: usize = 16;
+// Spend the two-slot initial surplus and still leave a window plus one
+// boundary of return work. This count does not depend on application load.
+pub(crate) const PRIME_WRITES: usize = RESPONSIVE_WINDOW + 3;
+/// Prime the stream, then issue four regular read grants before admission.
+pub const RESPONSIVE_PREFILL: usize = PRIME_WRITES + 4;
+
+/// A session chooses once. No timing choice uses application demand.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Cadence {
+    /// The published fixed-rate schedule and its original calibration.
+    #[default]
+    Reference,
+    /// Larger slots and one of a bounded set of fixed intervals.
+    Responsive,
+}
+
+impl Cadence {
+    /// Bytes in one write or read grant, including TCP record lengths.
+    pub const fn bytes(self) -> usize {
+        match self {
+            Self::Reference => SLOT_BYTES,
+            Self::Responsive => MAX_SLOT_BYTES,
+        }
+    }
+
+    /// TCP receive capacity in slots, fixed before the SYN.
+    pub const fn receive_slots(self) -> usize {
+        match self {
+            Self::Reference => MAX_RESERVE,
+            Self::Responsive => RESPONSIVE_WINDOW,
+        }
+    }
+
+    /// Each large target must still fit with the worst accepted framing offset.
+    pub const fn probes(self) -> [u16; 6] {
+        let large = (self.bytes() - 63) as u16;
+        match self {
+            Self::Reference => PROBES,
+            Self::Responsive => [large, 128, large, 128, large, 128],
+        }
+    }
+
+    /// Full encrypted request size, independent of the requested return size.
+    /// After two warm-up requests, cross two request sizes with two targets.
+    pub const fn probe_bytes(self, index: usize) -> usize {
+        match (self, index) {
+            (Self::Responsive, 2 | 3) => 128,
+            _ => self.bytes(),
+        }
+    }
+
+    /// Maximum non-consuming preview on an eligible session.
+    pub const fn preview_bytes(self) -> usize {
+        match self {
+            Self::Reference => 2 * SLOT_BYTES,
+            Self::Responsive => MAX_PREVIEW_BYTES,
+        }
+    }
+
+    pub(crate) fn timing(self, bound: u64, lead: u64, floor: u64) -> Timing {
+        let prepare = |period: u64| {
+            if self == Self::Responsive && period <= 10 {
+                // Hand the next slot to the encoder just after the previous
+                // write. A separate 1 ms timer here accumulates wakeup lag.
+                period
+            } else {
+                lead.min(period - 1)
+            }
+        };
+        let period = match self {
+            Self::Reference => SLOT_MS,
+            // Leave three slots for feedback and window updates at the
+            // faster rates. The original RTT admission limit still applies.
+            Self::Responsive => [6, 8, 10, 12, 14, 16, 19, 22, 26, 32]
+                .into_iter()
+                .find(|&t| t >= floor && bound + prepare(t) <= (RESPONSIVE_WINDOW as u64 - 3) * t)
+                .unwrap_or(SLOT_MS),
+        };
+        Timing {
+            cadence: self,
+            period,
+            lead: prepare(period),
+            // A long flight must not exhaust the pending limit during startup.
+            warm: match self {
+                Self::Reference => PREFILL_MS,
+                Self::Responsive => PREFILL_MS.max(period),
+            },
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Timing {
+    pub cadence: Cadence,
+    pub period: u64,
+    pub lead: u64,
+    pub warm: u64,
+}

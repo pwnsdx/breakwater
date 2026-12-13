@@ -1,4 +1,5 @@
 use super::*;
+const MAX_QUEUED_MS: u64 = EPOCH_SLOTS as u64 * SLOT_MS;
 
 fn samples(rtt_ms: u64) -> Vec<(u16, usize, u64)> {
     PROBES
@@ -9,6 +10,234 @@ fn samples(rtt_ms: u64) -> Vec<(u16, usize, u64)> {
 
 fn controller() -> Controller {
     Controller::measured(&samples(30)).unwrap()
+}
+
+fn responsive(rtt: u64) -> Controller {
+    let c = Cadence::Responsive;
+    let samples = c.probes().map(|n| (n, usize::from(n) - 25, rtt));
+    Controller::measured_for(c, &samples).unwrap()
+}
+
+fn primed() -> Controller {
+    let mut c = responsive(35);
+    c.enable_queue_tolerance();
+    for _ in 0..c.prefill() {
+        let t = c.next_ms();
+        c.paced_slot(t, 0).unwrap().unwrap();
+        c.observe(t, c.cadence().bytes(), true).unwrap();
+    }
+    c
+}
+
+#[test]
+fn forecast_is_a_snapshot_and_never_credits_the_ledger_or_the_watchdog() {
+    let mut c = primed();
+    let q = c.cadence().bytes();
+    let head_time = c.next_ms();
+    c.paced_slot(head_time, 0).unwrap().unwrap();
+    let before = c.progress.as_ref().unwrap().settled;
+    assert_eq!(c.balance, (2 * q) as i32);
+    // One queued IP record is enough to substitute padding for a request.
+    assert_eq!(c.paced_slot_with_preview(c.next_ms(), 0, q), Ok(None));
+    assert_eq!(c.pending.len(), 1);
+    assert_eq!(c.balance, q as i32);
+    // Presenting the same queued bytes again cannot spend them twice.
+    assert!(
+        c.paced_slot_with_preview(c.next_ms(), 0, q)
+            .unwrap()
+            .is_some()
+    );
+    assert_eq!(c.balance, q as i32);
+    assert_eq!(c.progress.as_ref().unwrap().settled, before);
+    c.observe(c.next_ms(), q, false).unwrap();
+    assert_eq!(c.balance, (2 * q) as i32);
+    assert_eq!(c.progress.as_ref().unwrap().settled, before + q as u64);
+
+    let mut c = primed();
+    let head_time = c.next_ms();
+    c.paced_slot(head_time, 0).unwrap().unwrap();
+    // Even the largest snapshot cannot refresh the clock or invent receipts.
+    let seen = c.progress.as_ref().unwrap().last_ms;
+    for _ in 0..6 {
+        assert_eq!(
+            c.paced_slot_with_preview(c.next_ms(), 0, usize::MAX),
+            Ok(None)
+        );
+    }
+    assert_eq!(c.pending.len(), 1);
+    assert_eq!(c.progress.as_ref().unwrap().last_ms, seen);
+    assert_eq!(c.check(head_time + REPLY_TIMEOUT_MS), Err(Fault::Timeout));
+}
+
+#[test]
+fn late_service_needs_pressure_to_spend_more_than_a_quarter_window() {
+    for (receipts, age, debt, pad) in [
+        (15, 21, 4, false),
+        (15, 22, 4, true),
+        (15, 22, 5, false),
+        (16, 22, 5, true),
+        (15, 26, 5, false),
+        (15, 27, 5, true),
+    ] {
+        let mut c = primed();
+        for _ in 0..receipts {
+            c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+        }
+        let now = c.next_ms();
+        c.balance = -debt * c.cadence().bytes() as i32;
+        let progress = c.progress.as_mut().unwrap();
+        progress.last_ip_ms = Some(now);
+        progress.last_reply_slots = age;
+        assert_eq!(c.paced_slot(now, 0).unwrap().is_none(), pad);
+        assert_eq!(c.pending.len(), receipts + usize::from(!pad));
+        assert_eq!(c.next_ms() - now, 6);
+    }
+}
+
+#[test]
+fn clock_is_chosen_once_with_the_same_rtt_admission_as_the_reference() {
+    for rtt in 0..=334 {
+        let c = responsive(rtt);
+        assert_eq!(c.cadence().receive_slots(), 16);
+        let interval = match rtt {
+            0..=72 => 6,
+            73..=96 => 8,
+            97..=120 => 10,
+            121..=148 => 12,
+            149..=174 => 14,
+            175..=200 => 16,
+            201..=239 => 19,
+            240..=278 => 22,
+            279..=330 => 26,
+            _ => 32,
+        };
+        assert_eq!(c.interval_ms(), interval);
+        assert_eq!(c.prefill_ms(), interval.max(14));
+        assert!(c.reserve_slots() < c.cadence().receive_slots());
+        assert_eq!(c.lead_ms(), if interval <= 10 { interval } else { 8 });
+    }
+    let fast = Cadence::Responsive;
+    for peak in 0..=350 {
+        for range in [0, 1, 7, 8, 9, 19, 51, 125, peak] {
+            if range > peak {
+                continue;
+            }
+            let run = |cadence: Cadence| {
+                let mut s = cadence.probes().map(|n| (n, usize::from(n), peak));
+                s[0].2 = 899;
+                s[3].2 -= range;
+                Controller::measured_for(cadence, &s)
+            };
+            let a = run(Cadence::Reference);
+            let b = run(fast);
+            assert_eq!(a.err(), b.as_ref().err().copied());
+            if let Ok(c) = b {
+                assert!(peak + range + c.lead_ms() <= 13 * c.interval_ms());
+                assert!(c.prefill() < MAX_PENDING);
+                assert!(c.prefill() as u64 * c.prefill_ms() < REPLY_TIMEOUT_MS);
+            }
+        }
+    }
+}
+
+#[test]
+fn size_pairs_measure_both_directions_before_the_clock_is_frozen() {
+    let c = Cadence::Responsive;
+    assert_eq!(
+        std::array::from_fn(|i| c.probe_bytes(i)),
+        [1152, 1152, 128, 128, 1152, 1152]
+    );
+    for (up, down, period) in [
+        (0, 0, 6),
+        (0, 4, 6),
+        (8, 0, 10),
+        (0, 8, 10),
+        (8, 8, 10),
+        (5, 12, 16),
+        (12, 5, 16),
+        (16, 8, 22),
+        (32, 0, 38),
+    ] {
+        let mut s = c.probes().map(|n| (n, usize::from(n) - 25, 30));
+        s[0].2 = 874;
+        s[2].2 += down;
+        s[4].2 += up + down;
+        s[5].2 += up;
+        let mut ctrl = Controller::measured_for(c, &s).unwrap();
+        assert_eq!(ctrl.interval_ms(), period);
+        for i in 0..=2 * EPOCH_SLOTS {
+            let now = ctrl.next_ms();
+            let target = ctrl.paced_slot(now, (i % 7) * 142).unwrap().unwrap();
+            ctrl.observe(now, usize::from(target) - 25, true).unwrap();
+            assert_eq!(ctrl.interval_ms(), period);
+        }
+    }
+}
+
+#[test]
+fn a_profile_cannot_change_mid_probe_or_accept_a_drifting_offset() {
+    let fast = Cadence::Responsive;
+    assert_eq!(
+        Controller::measured_for(fast, &samples(42)).err(),
+        Some(Fault::Calibration)
+    );
+    for offset in [-64i32, -63, 0, 63, 64] {
+        let mut s = fast
+            .probes()
+            .map(|n| (n, (i32::from(n) - offset) as usize, 97));
+        assert_eq!(
+            Controller::measured_for(fast, &s).is_ok(),
+            offset.abs() <= 63
+        );
+        s[5].1 += 1;
+        assert_eq!(
+            Controller::measured_for(fast, &s).err(),
+            Some(Fault::Calibration)
+        );
+    }
+}
+
+#[test]
+fn a_primed_window_does_not_buy_more_pending_receipts_or_time_for_silence() {
+    let mut c = responsive(35);
+    c.enable_queue_tolerance();
+    for _ in 0..MAX_PENDING {
+        assert!(!c.backpressured());
+        c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    }
+    assert!(c.backpressured());
+    assert_eq!(c.pending.len(), MAX_PENDING);
+    for _ in 0..40 {
+        assert_eq!(c.paced_slot(c.next_ms(), 0), Ok(None));
+        assert_eq!(c.pending.len(), MAX_PENDING);
+    }
+    assert_eq!(c.check(899), Ok(()));
+    assert_eq!(c.check(900), Err(Fault::Timeout));
+    assert_eq!(
+        c.observe(900, c.cadence().bytes(), true),
+        Err(Fault::Timeout)
+    );
+
+    let mut c = responsive(35);
+    let q = c.cadence().bytes();
+    c.enable_queue_tolerance();
+    for _ in 0..c.prefill() {
+        let t = c.next_ms();
+        c.paced_slot(t, 0).unwrap().unwrap();
+        c.observe(t, q, true).unwrap();
+    }
+    c.paced_slot(c.next_ms(), 0).unwrap().unwrap();
+    for number in 1..=35 {
+        let now = c.next_ms();
+        c.observe(now, q, false).unwrap();
+        assert_eq!(c.backpressured(), number >= 32);
+        assert_eq!(c.paced_slot(now, 0), Ok(None));
+        assert_eq!(c.pending.len(), 1);
+        assert_eq!(c.interval_ms(), 6);
+    }
+    let size = c.pending[0].size;
+    c.observe(c.next_ms(), size, true).unwrap();
+    assert!(!c.backpressured());
 }
 
 fn queued() -> Controller {

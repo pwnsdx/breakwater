@@ -1,12 +1,15 @@
-//! Limit each application TCP sender's flight before it can build a long
-//! queue in front of other flows. At 24 kB/s, 16 KiB is about 680 ms and
-//! permits at least twelve full-sized segments at the 1280-byte device MTU.
-//! This is per flow. It cannot bound aggregate traffic or throttle UDP.
+//! Keep bulk TCP data from filling the queue in front of interactive flows.
+//! Share a soft budget in each direction without changing the outer clock.
+//! Neither a per-flow floor nor TCP flow control bounds aggregate UDP traffic.
+use super::Cadence;
 use smoltcp::wire::{IPV4_HEADER_LEN, IpProtocol, Ipv4Packet, TcpOption, TcpPacket, TcpSeqNumber};
 use std::{collections::VecDeque, net::SocketAddrV4};
 
 const WINDOW: u16 = 16 * 1024;
 const MAX_FLOWS: usize = 128;
+const SHARED_BYTES: usize = 22 * 1024;
+const MIN_SHARE: usize = 4 * 1024;
+const RECENT_SLOTS: u64 = 48;
 
 #[derive(PartialEq, Eq)]
 struct Offer {
@@ -19,6 +22,42 @@ struct Flow {
     local: Offer,
     peer: Option<Offer>,
     established: bool,
+    // Indexed by which endpoint advertises the window. An ACK regulates
+    // the sender in the opposite direction. Keep their histories separate.
+    directions: [Direction; 2],
+}
+
+#[derive(Default)]
+struct Direction {
+    active_until: u64,
+    edge: Option<TcpSeqNumber>,
+}
+
+impl Direction {
+    fn limit(&mut self, tcp: &TcpPacket<&[u8]>, shift: u8, flows: usize) -> u16 {
+        let target = if tcp.syn() {
+            MIN_SHARE
+        } else {
+            (SHARED_BYTES / flows).clamp(MIN_SHARE, usize::from(WINDOW))
+        };
+        let unit = 1usize << shift;
+        // Never introduce a zero window even at the largest legal scale.
+        let mut units = (target / unit).max(1);
+        if tcp.ack() {
+            let ack = tcp.ack_number();
+            if let Some(edge) = self.edge {
+                // RFC 9293 §3.8.6. A smaller share takes effect as ACKs
+                // advance. Preserve credit already offered across wrap and
+                // round up to a representable edge. Never enlarge a peer's
+                // actual offer or let a stale ACK evade the per-flow cap.
+                let old = edge.0.wrapping_sub(ack.0).clamp(0, i32::from(WINDOW));
+                units = units.max((old as usize).div_ceil(unit));
+            }
+            units = units.min(usize::from(tcp.window_len()));
+            self.edge = Some(ack + units * unit);
+        }
+        units as u16
+    }
 }
 
 fn unicast(endpoint: &SocketAddrV4) -> bool {
@@ -31,6 +70,8 @@ fn unicast(endpoint: &SocketAddrV4) -> bool {
 #[derive(Default)]
 pub(super) struct Windows {
     flows: VecDeque<Flow>,
+    cadence: Cadence,
+    slot: u64,
 }
 
 // Only recognize ordinary TCP options. In particular never edit a signed
@@ -60,12 +101,27 @@ fn options(tcp: &TcpPacket<&[u8]>) -> Result<Option<u8>, ()> {
 }
 
 impl Windows {
-    pub(super) fn inbound(&mut self, packet: &[u8]) {
-        let _ = self.track(packet, false);
+    pub(super) fn new(cadence: Cadence) -> Self {
+        Self {
+            cadence,
+            ..Self::default()
+        }
+    }
+
+    pub(super) fn advance(&mut self) {
+        self.slot = self.slot.saturating_add(1);
+    }
+
+    pub(super) fn inbound(&mut self, packet: &mut [u8]) {
+        self.apply(packet, false);
     }
 
     pub(super) fn outbound(&mut self, packet: &mut [u8]) {
-        if let Some((src, dst, limit)) = self.track(packet, true) {
+        self.apply(packet, true);
+    }
+
+    fn apply(&mut self, packet: &mut [u8], outbound: bool) {
+        if let Some((src, dst, limit)) = self.track(packet, outbound) {
             // Only a checked, option-free IPv4 header can reach this point.
             let mut tcp = TcpPacket::new_unchecked(&mut packet[IPV4_HEADER_LEN..]);
             tcp.set_window_len(limit);
@@ -118,7 +174,7 @@ impl Windows {
             scale: options(&tcp).ok()?,
         };
         let mut shift = 0;
-        let flow = if outbound && tcp.syn() && !tcp.ack() {
+        let mut flow = if outbound && tcp.syn() && !tcp.ack() {
             // RFC 7323: the SYN's window is always in bytes.
             if let Some(old) = prior
                 && old.local.seq == offer.seq
@@ -133,6 +189,7 @@ impl Windows {
                     local: offer,
                     peer: None,
                     established: false,
+                    directions: Default::default(),
                 }
             }
         } else {
@@ -164,15 +221,32 @@ impl Windows {
             } else if !flow.established {
                 // Data before the final ACK is outside the plain handshake.
                 return None;
+            } else if flow.local.scale.is_some() {
+                shift = flow.peer.as_ref()?.scale.unwrap_or(0);
             }
             flow
         };
         if self.flows.len() == MAX_FLOWS {
             self.flows.pop_front();
         }
+        let limit = match self.cadence {
+            Cadence::Reference if outbound => WINDOW >> shift,
+            Cadence::Reference => u16::MAX,
+            Cadence::Responsive => {
+                let side = usize::from(outbound);
+                if tcp.syn() || !tcp.payload().is_empty() {
+                    flow.directions[1 - side].active_until = self.slot.saturating_add(RECENT_SLOTS);
+                }
+                let others = self
+                    .flows
+                    .iter()
+                    .filter(|f| f.directions[side].active_until > self.slot)
+                    .count();
+                flow.directions[side].limit(&tcp, shift, others + 1)
+            }
+        };
         self.flows.push_back(flow);
-        let limit = WINDOW >> shift;
-        (outbound && tcp.window_len() > limit).then_some((src, dst, limit))
+        (tcp.window_len() > limit).then_some((src, dst, limit))
     }
 }
 

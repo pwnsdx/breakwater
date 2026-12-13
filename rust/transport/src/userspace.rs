@@ -2,7 +2,11 @@
 //! descriptors and a monotonic clock. The relay never opens a physical socket.
 //! Only authenticated exit records may be submitted on the TUN channel.
 //! After any error retire the generation and discard all four channels.
-use crate::ingress::{Ingress, LOOKAHEAD};
+use crate::ingress::Ingress;
+#[path = "codec.rs"]
+mod codec;
+#[path = "queue.rs"]
+mod queue;
 #[path = "tcp.rs"]
 mod tcp;
 #[path = "window.rs"]
@@ -14,10 +18,14 @@ pub mod test_peer {
     pub use smoltcp::time::Instant;
 }
 
+pub use breakwater_core::cadence::Cadence;
+#[cfg(test)]
+use breakwater_core::controller::{PROBES, SLOT_BYTES};
 use breakwater_core::{
-    controller::{Controller, Fault as ControllerFault, PROBES, SLOT_BYTES},
+    cadence::MAX_SLOT_BYTES,
+    controller::{Controller, Fault as ControllerFault},
     schedule::{Event, Schedule},
-    slots::{FRAMING, fit, ipv4, padding, receipt, request},
+    slots::{FRAMING, fit_for, ipv4, padding, receipt, request},
 };
 use smoltcp::time::Instant;
 use std::{collections::VecDeque, net::SocketAddrV4, os::fd::RawFd};
@@ -65,10 +73,10 @@ impl Framing {
 }
 
 const MAX_PENDING: usize = 48;
-const STREAM_CAP: usize = 6 * SLOT_BYTES;
+const STREAM_SLOTS: usize = 6;
 
-// A short write also ends this generation. Never retry a partial slot, nor
-// silently discard an authenticated reply. The worker sets SO_NOSIGPIPE.
+// Datagram boundaries are atomic. A short write ends this generation.
+// Only the private byte stream to the decoder can have a pending suffix.
 fn send(fd: RawFd, bytes: &[u8]) -> Result<()> {
     // SAFETY: send borrows the slice only for this nonblocking call.
     let n = unsafe { libc::send(fd, bytes.as_ptr().cast(), bytes.len(), libc::MSG_DONTWAIT) };
@@ -138,12 +146,16 @@ fn device_write(fd: RawFd, packet: &[u8]) -> Result<()> {
 }
 
 impl Channels {
-    fn wait(self, delay: u64, read_codec: bool) -> Result<()> {
+    fn wait(self, delay: u64, read_codec: bool, write_codec: bool) -> Result<()> {
         // App arrivals cannot advance a slot. Sample the device on the
         // existing timer and transport wakes instead of waking for every IP.
         let inputs = [
             self.entry,
-            if read_codec { self.codec } else { -1 },
+            if read_codec || write_codec {
+                self.codec
+            } else {
+                -1
+            },
             self.tun,
         ];
         let mut fds = inputs.map(|fd| libc::pollfd {
@@ -151,6 +163,8 @@ impl Channels {
             events: libc::POLLIN,
             revents: 0,
         });
+        fds[1].events =
+            if read_codec { libc::POLLIN } else { 0 } | if write_codec { libc::POLLOUT } else { 0 };
         let ms = i32::try_from(delay.min(50)).map_err(|_| Fault)?;
         // SAFETY: all three pollfd records are live until poll returns.
         let n = unsafe { libc::poll(fds.as_mut_ptr(), 3, ms) };
@@ -167,6 +181,7 @@ impl Channels {
 
 #[derive(Default)]
 struct Calibration {
+    cadence: Cadence,
     ingress: Ingress,
     samples: Vec<(u16, usize, u64)>,
     sent: Option<u64>,
@@ -182,8 +197,9 @@ impl Calibration {
             }
             return Ok(());
         }
-        let target = *PROBES.get(self.samples.len()).ok_or(Fault)?;
-        send(tun, request(&mut [0; SLOT_BYTES], SLOT_BYTES, target))?;
+        let target = *self.cadence.probes().get(self.samples.len()).ok_or(Fault)?;
+        let size = self.cadence.probe_bytes(self.samples.len());
+        send(tun, request(&mut [0; MAX_SLOT_BYTES], size, target))?;
         self.sent = Some(now);
         Ok(())
     }
@@ -195,27 +211,29 @@ impl Calibration {
         let rtt = now
             .checked_sub(self.sent.take().ok_or(Fault)?)
             .ok_or(Fault)?;
+        let probes = self.cadence.probes();
         self.samples.push((
-            *PROBES.get(self.samples.len()).ok_or(Fault)?,
+            *probes.get(self.samples.len()).ok_or(Fault)?,
             packet.len() + FRAMING,
             rtt,
         ));
-        if self.samples.len() != PROBES.len() {
+        if self.samples.len() != probes.len() {
             return Ok(None);
         }
-        let mut controller = Controller::measured(&self.samples).map_err(|cause| {
-            self.fault = Some(cause);
-            Fault
-        })?;
+        let mut controller =
+            Controller::measured_for(self.cadence, &self.samples).map_err(|cause| {
+                self.fault = Some(cause);
+                Fault
+            })?;
         controller.enable_queue_tolerance();
         Ok(Some(Shaper {
             ingress: std::mem::take(&mut self.ingress),
             controller,
             start: now,
             schedule: Schedule::new(),
-            stream: VecDeque::with_capacity(STREAM_CAP),
+            stream: VecDeque::with_capacity(STREAM_SLOTS * self.cadence.bytes()),
             packets: VecDeque::new(),
-            windows: window::Windows::default(),
+            windows: window::Windows::new(self.cadence),
             expected: 0,
             grant: false,
             admitted: false,
@@ -237,6 +255,10 @@ struct Shaper {
 }
 
 impl Shaper {
+    fn stream_room(&self) -> usize {
+        STREAM_SLOTS * self.controller.cadence().bytes() - self.stream.len()
+    }
+
     fn queue(&mut self, framing: Framing, frame: &[u8]) -> Result<()> {
         // A system TUN may still have a datagram from the previous MTU.
         // Discard it locally like a malformed frame, never send it unshaped.
@@ -266,9 +288,9 @@ impl Shaper {
             )
             .map_err(|_| Fault)?;
         if self.admitted && !cover && ipv4(packet) && app >= 0 {
-            self.windows.inbound(packet);
+            self.windows.inbound(&mut frame[4..]);
             if framing == Framing::Raw {
-                return device_write(app, packet);
+                return device_write(app, &frame[4..]);
             }
             frame[..4].copy_from_slice(&AF_INET.to_be_bytes());
             send(app, frame)?;
@@ -277,21 +299,26 @@ impl Shaper {
     }
 
     fn prepare(&mut self, elapsed: u64, tun: RawFd) -> Result<()> {
+        self.windows.advance();
         let carry = self.stream.len();
         // While old replies drain, finish any already encoded record but
         // leave new packets queued. Cover still occupies every wire slot.
         let empty = VecDeque::new();
+        let cadence = self.controller.cadence();
         let input = if self.controller.backpressured() {
             &empty
         } else {
+            if cadence == Cadence::Responsive {
+                queue::share(&mut self.packets, carry, cadence.bytes());
+            }
             &self.packets
         };
-        let (count, fill) = fit(carry, input).map_err(|_| Fault)?;
+        let (count, fill) = fit_for(cadence, carry, input).map_err(|_| Fault)?;
         let target = self
             .controller
-            .paced_slot(elapsed, SLOT_BYTES - fill)
+            .paced_slot_with_preview(elapsed, cadence.bytes() - fill, self.ingress.preview_ip())
             .map_err(|_| Fault)?;
-        let mut buf = [0; SLOT_BYTES];
+        let mut buf = [0; MAX_SLOT_BYTES];
         send(
             tun,
             match target {
@@ -307,30 +334,45 @@ impl Shaper {
         Ok(())
     }
 
-    fn tick(
+    #[cfg(test)]
+    fn tick(&mut self, now: u64, tun: RawFd, write: impl FnMut(&[u8]) -> Result<()>) -> Result<()> {
+        self.tick_ready(now, tun, true, write)
+    }
+
+    fn tick_ready(
         &mut self,
         now: u64,
         tun: RawFd,
+        writable: bool,
         mut write: impl FnMut(&[u8]) -> Result<()>,
     ) -> Result<()> {
         let elapsed = now.checked_sub(self.start).ok_or(Fault)?;
-        while let Some(event) = self.schedule.tick(
+        // A stopped transmit queue must never stop the receipt clock.
+        self.controller.check(elapsed).map_err(|_| Fault)?;
+        while let Some(event) = self.schedule.tick_ready(
             elapsed,
             &self.controller,
             self.stream.len() >= self.expected,
+            writable,
         ) {
             match event {
                 Event::Prepare => self.prepare(elapsed, tun)?,
                 Event::Transmit { read, admit } => {
-                    self.controller.check(elapsed).map_err(|_| Fault)?;
-                    if self.expected < SLOT_BYTES || self.stream.len() < self.expected {
+                    let quantum = self.controller.cadence().bytes();
+                    if self.expected < quantum || self.stream.len() < self.expected {
                         return Err(Fault);
                     }
-                    write(&self.stream.make_contiguous()[..SLOT_BYTES])?;
-                    self.stream.drain(..SLOT_BYTES);
+                    write(&self.stream.make_contiguous()[..quantum])?;
+                    self.stream.drain(..quantum);
                     self.expected = 0;
                     self.grant |= read;
                     self.admitted |= admit;
+                    // At the fastest rates the next preparation is due
+                    // immediately. First service this read and recompute
+                    // free transmit space. Never reuse the previous check.
+                    if self.admitted {
+                        break;
+                    }
                 }
             }
         }
@@ -345,6 +387,7 @@ pub struct Relay {
     device: Option<RawFd>,
     link: Link,
     buffer: Vec<u8>,
+    decoder: codec::Decoder,
     calibration: Calibration,
     shaper: Option<Shaper>,
     last: u64,
@@ -360,7 +403,19 @@ impl Relay {
         seed: u64,
         framing: Framing,
     ) -> Result<Self> {
-        let mut link = Link::new(local, peer, seed)?;
+        Self::with_cadence(local, peer, seed, framing, Cadence::Reference)
+    }
+
+    /// Select the clock family before the TCP handshake. A responsive relay
+    /// fixes the interval during calibration and never switches on demand.
+    pub fn with_cadence(
+        local: std::net::Ipv4Addr,
+        peer: SocketAddrV4,
+        seed: u64,
+        framing: Framing,
+        cadence: Cadence,
+    ) -> Result<Self> {
+        let mut link = Link::with_cadence(local, peer, seed, cadence)?;
         link.framing = framing;
         Ok(Self {
             link,
@@ -368,7 +423,11 @@ impl Relay {
             endpoints: None,
             device: None,
             buffer: vec![0; FRAME],
-            calibration: Calibration::default(),
+            decoder: codec::Decoder::new(cadence),
+            calibration: Calibration {
+                cadence,
+                ..Calibration::default()
+            },
             shaper: None,
             last: 0,
             tun: None,
@@ -394,7 +453,7 @@ impl Relay {
             let room = self
                 .shaper
                 .as_ref()
-                .map_or_else(|| self.link.space(), |s| STREAM_CAP - s.stream.len());
+                .map_or_else(|| self.link.space(), Shaper::stream_room);
             if room == 0 {
                 break;
             }
@@ -411,35 +470,41 @@ impl Relay {
     }
 
     fn codec_input(&mut self, codec: RawFd) -> Result<()> {
+        // A partial local write owns its original grant. Do not remove
+        // or preview any more bytes until that suffix has been delivered.
+        if !self.decoder.flush(codec)? {
+            return Ok(());
+        }
         if self.shaper.as_ref().is_some_and(|s| !s.grant) {
             return Ok(());
         }
-        let limit = if self.shaper.is_some() {
-            SLOT_BYTES
+        let limit = if let Some(shape) = &self.shaper {
+            shape.controller.cadence().bytes()
         } else {
-            self.buffer.len()
+            self.decoder.capacity()
         };
         let n = self.link.read(&mut self.buffer[..limit])?;
         if n != 0 {
             let Some(shape) = self.shaper.as_mut() else {
                 self.calibration.ingress.handshake(&self.buffer[..n]);
-                return send(codec, &self.buffer[..n]);
+                return self.decoder.push(codec, &self.buffer[..n]);
             };
             shape.grant = false;
             if !shape.controller.read_ahead() {
-                return send(codec, &self.buffer[..n]);
+                return self.decoder.push(codec, &self.buffer[..n]);
             }
             // Only the scheduled read removes bytes and opens the window.
             // A preview never sends an incomplete record to the decoder.
             let new = shape.ingress.consume(&self.buffer[..n]);
             if !new.is_empty() {
-                send(codec, new)?;
+                self.decoder.push(codec, new)?;
             }
             if shape.admitted {
-                let ready = self.link.peek(&mut self.buffer[..LOOKAHEAD])?;
+                let preview = shape.controller.cadence().preview_bytes();
+                let ready = self.link.peek(&mut self.buffer[..preview])?;
                 let extra = shape.ingress.preview(&self.buffer[..ready]);
                 if !extra.is_empty() {
-                    send(codec, extra)?;
+                    self.decoder.push(codec, extra)?;
                 }
             }
             shape
@@ -547,7 +612,10 @@ impl Relay {
                     shape.queue(self.link.framing, &self.buffer[..n])?;
                 }
             }
-            shape.tick(now, io.tun, |slot| self.link.write(slot))?;
+            // Only this owner enqueues bytes after calibration. A full
+            // write reserved at preparation cannot be displaced by the codec.
+            let writable = self.link.ready_for_slot(&shape.controller);
+            shape.tick_ready(now, io.tun, writable, |slot| self.link.write(slot))?;
             if shape.admitted != admitted {
                 delay = 0;
             }
@@ -559,8 +627,12 @@ impl Relay {
         let read_codec = self
             .shaper
             .as_ref()
-            .map_or_else(|| self.link.space() != 0, |s| s.stream.len() < STREAM_CAP);
-        io.wait(delay.min(self.link.delay(time)), read_codec)
+            .map_or_else(|| self.link.space() != 0, |s| s.stream_room() != 0);
+        io.wait(
+            delay.min(self.link.delay(time)),
+            read_codec,
+            self.decoder.waiting(),
+        )
     }
 }
 

@@ -1,7 +1,10 @@
 //! Read-ahead for a single-owner TCP socket. Only the scheduled read can
 //! remove bytes. A peek hands ciphertext to the same authenticating engine.
+#[cfg(all(target_os = "linux", feature = "linux-io"))]
+use breakwater_core::controller::SLOT_BYTES;
 use breakwater_core::{
-    controller::{Controller, SLOT_BYTES},
+    cadence::{Cadence, MAX_PREVIEW_BYTES},
+    controller::Controller,
     slots::FRAMING,
 };
 #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
@@ -16,7 +19,7 @@ use std::{
     os::fd::AsRawFd,
 };
 
-pub(crate) const LOOKAHEAD: usize = 2 * SLOT_BYTES;
+pub(crate) const LOOKAHEAD: usize = Cadence::Reference.preview_bytes();
 // One record crossing the read boundary and one more to disambiguate its end.
 const MAX_WAITING: usize = 2 + LOOKAHEAD / FRAMING;
 
@@ -107,7 +110,7 @@ impl Ingress {
     }
 
     pub(crate) fn preview<'a>(&mut self, data: &'a [u8]) -> &'a [u8] {
-        debug_assert!(data.len() <= LOOKAHEAD);
+        debug_assert!(data.len() <= MAX_PREVIEW_BYTES);
         let complete = self.complete(data);
         let start = self.forwarded.min(complete);
         self.forwarded = self.forwarded.max(complete);
@@ -221,7 +224,11 @@ impl Ingress {
         let pending = self.waiting.iter().map(|r| (r.bytes, r.cover));
         #[cfg(all(target_os = "linux", feature = "arrival-preview"))]
         let pending = pending.chain(self.withheld.iter().copied());
-        if pending.clone().count() >= MAX_WAITING {
+        let limit = match ctrl.cadence() {
+            Cadence::Reference => MAX_WAITING,
+            Cadence::Responsive => 2 + MAX_PREVIEW_BYTES / FRAMING,
+        };
+        if pending.clone().count() >= limit {
             return Err(io::Error::other("exit feedback queue full"));
         }
         ctrl.check_return(now, size, cover, pending)
@@ -254,6 +261,16 @@ impl Ingress {
             cover,
             ahead: self.forwarded,
         });
+    }
+
+    /// No ciphertext-only peeks or pending cover replies enter this count.
+    #[cfg(feature = "userspace")]
+    pub(crate) fn preview_ip(&self) -> usize {
+        self.waiting
+            .iter()
+            .filter(|r| !r.cover)
+            .map(|r| r.bytes)
+            .sum()
     }
 
     pub fn settle(&mut self, ctrl: &mut Controller, now: u64) -> io::Result<()> {

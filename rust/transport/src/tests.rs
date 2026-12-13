@@ -1,5 +1,7 @@
 //! Two independent TCP endpoints over an in-memory entry tunnel. No physical
 //! sockets, routing changes, account credentials or network access.
+#[path = "study.rs"]
+mod study;
 #[path = "sustained_tests.rs"]
 mod sustained_tests;
 
@@ -88,20 +90,30 @@ fn the_only_tcp_path_is_the_entry_and_the_app_waits() {
 }
 
 fn load(size: usize) -> Vec<u8> {
-    let mut reply = request(&mut [0; SLOT_BYTES], size, 128).to_vec();
+    let mut reply = request(&mut [0; MAX_SLOT_BYTES], size, 128).to_vec();
     reply[16] = 3;
     reply
 }
 
 fn calibrate(delay: u64, wrong_size: usize) -> Result<Shaper> {
+    calibrate_for(Cadence::Reference, delay, wrong_size)
+}
+
+fn calibrate_for(cadence: Cadence, delay: u64, wrong_size: usize) -> Result<Shaper> {
     let (tun, engine) = datagrams();
-    let mut calibration = Calibration::default();
+    let mut calibration = Calibration {
+        cadence,
+        ..Calibration::default()
+    };
     let mut measured = None;
     let mut now = 0;
-    for (number, target) in PROBES.into_iter().enumerate() {
+    for (number, target) in cadence.probes().into_iter().enumerate() {
         calibration.probe(now, tun.as_raw_fd())?;
-        let mut request = [0; SLOT_BYTES];
-        assert_eq!(engine.recv(&mut request).unwrap() + FRAMING, SLOT_BYTES);
+        let mut request = [0; MAX_SLOT_BYTES];
+        assert_eq!(
+            engine.recv(&mut request).unwrap() + FRAMING,
+            cadence.probe_bytes(number)
+        );
         assert_eq!(&request[17..19], &target.to_be_bytes());
         now += delay;
         let size = usize::from(target) + if number == 1 { wrong_size } else { 0 };
@@ -339,16 +351,59 @@ fn queue_memory_is_bounded_even_when_the_device_is_faster_than_the_exit() {
     assert_eq!(shape.packets.len(), MAX_PENDING);
 }
 
-// Three complete records in one real smoltcp receive window. Only one
-// quantum may leave the window per grant, even when the decoder works ahead.
+// Complete records in a real smoltcp window. Only one quantum may
+// leave per grant, even when the decoder works ahead.
 #[test]
-fn short_paths_decode_buffered_records_two_periods_earlier_without_extra_reads() {
-    for delay in [30, 180] {
+fn only_complete_authenticated_waiting_ip_contributes_to_the_forecast() {
+    let mut shape = calibrate_for(Cadence::Responsive, 30, 0).unwrap();
+    let ctrl = &mut shape.controller;
+    let q = ctrl.cadence().bytes();
+    let mut data = vec![0; 2 * q];
+    for msg in data.chunks_mut(q) {
+        msg[..2].copy_from_slice(&((q - 2) as u16).to_be_bytes());
+    }
+    let input = &mut shape.ingress;
+    ctrl.paced_slot(0, 0).unwrap().unwrap();
+    assert_eq!(input.preview(&data[..2 * q - 1]).len(), q);
+    assert_eq!(input.preview_ip(), 0);
+    input.authenticated(ctrl, 1, q, true).unwrap();
+    assert_eq!(input.preview_ip(), 0);
+    assert_eq!(input.preview(&data).len(), q);
+    assert_eq!(input.preview_ip(), 0);
+    input.authenticated(ctrl, 2, q, false).unwrap();
+    assert_eq!(input.preview_ip(), q);
+    assert!(input.preview(&data).is_empty());
+    assert_eq!(input.preview_ip(), q);
+    assert!(input.consume(&data[..q]).is_empty());
+    input.settle(ctrl, 3).unwrap();
+    assert_eq!(input.preview_ip(), q);
+    assert!(input.consume(&data[q..]).is_empty());
+    input.settle(ctrl, 4).unwrap();
+    assert_eq!(input.preview_ip(), 0);
+}
+
+#[test]
+fn preview_never_reopens_a_window_early_or_decodes_a_record_twice() {
+    for (cadence, delay, count, lookahead) in [
+        (Cadence::Reference, 30, 3, 2),
+        (Cadence::Reference, 180, 3, 0),
+        (Cadence::Responsive, 30, 14, 11),
+        (Cadence::Responsive, 334, 14, 11),
+    ] {
         let (entry, network) = datagrams();
         let (codec, local) = UnixStream::pair().unwrap();
-        let mut client = relay(Framing::Darwin);
+        codec.set_nonblocking(true).unwrap();
+        let mut client = Relay::with_cadence(
+            "10.0.0.2".parse().unwrap(),
+            "192.0.2.1:443".parse().unwrap(),
+            88,
+            Framing::Darwin,
+            cadence,
+        )
+        .unwrap();
         let mut peer = client.link.reverse();
-        let mut buf = [0; 4096];
+        let q = cadence.bytes();
+        let mut buf = vec![0; count * q];
         client
             .link
             .poll(Instant::ZERO, entry.as_raw_fd(), None)
@@ -364,46 +419,50 @@ fn short_paths_decode_buffered_records_two_periods_earlier_without_extra_reads()
         let n = network.recv(&mut buf).unwrap();
         peer.accept(Instant::from_millis(3), network.as_raw_fd(), &buf[4..n])
             .unwrap();
-        let mut data = vec![0; SLOT_BYTES * 3];
-        for (i, frame) in data.chunks_mut(SLOT_BYTES).enumerate() {
-            frame[..2].copy_from_slice(&((SLOT_BYTES - 2) as u16).to_be_bytes());
+        let mut data = vec![0; count * q];
+        for (i, frame) in data.chunks_mut(q).enumerate() {
+            frame[..2].copy_from_slice(&((q - 2) as u16).to_be_bytes());
             frame[2..].fill(i as u8 + 1);
         }
-        peer.write(&data).unwrap();
-        peer.poll(Instant::from_millis(4), network.as_raw_fd(), None)
-            .unwrap();
-        for _ in 0..3 {
+        // Fill TCP, without depending on the host's datagram queue depth.
+        for (i, chunk) in data.chunks(q).enumerate() {
+            let now = Instant::from_millis(4 + i as i64);
+            peer.write(chunk).unwrap();
+            peer.poll(now, network.as_raw_fd(), None).unwrap();
             let Some(n) = receive(entry.as_raw_fd(), &mut buf).unwrap() else {
                 panic!("missing TCP segment")
             };
             client
                 .link
-                .poll(Instant::from_millis(5), entry.as_raw_fd(), Some(&buf[4..n]))
+                .poll(now, entry.as_raw_fd(), Some(&buf[4..n]))
                 .unwrap();
+            while let Some(n) = receive(network.as_raw_fd(), &mut buf).unwrap() {
+                peer.accept(now, network.as_raw_fd(), &buf[4..n]).unwrap();
+            }
         }
-        let mut shape = calibrate(delay, 0).unwrap();
+        let mut shape = calibrate_for(cadence, delay, 0).unwrap();
         shape.admitted = true;
+        let interval = shape.controller.interval_ms();
         client.last = shape.start;
         client.shaper = Some(shape);
         let mut seen = Vec::new();
-        for grant in 1..=3 {
+        for grant in 1..=count {
             client.shaper.as_mut().unwrap().grant = true;
-            client.codec_input(codec.as_raw_fd()).unwrap();
-            client.codec_input(codec.as_raw_fd()).unwrap();
-            while let Some(n) = receive(local.as_raw_fd(), &mut buf).unwrap() {
-                seen.extend_from_slice(&buf[..n]);
+            for _ in 0..16 {
+                client.codec_input(codec.as_raw_fd()).unwrap();
+                client.codec_input(codec.as_raw_fd()).unwrap();
+                while let Some(n) = receive(local.as_raw_fd(), &mut buf).unwrap() {
+                    seen.extend_from_slice(&buf[..n]);
+                }
+                if !client.decoder.waiting() {
+                    break;
+                }
             }
-            assert_eq!(
-                seen,
-                data[..if delay == 30 {
-                    data.len()
-                } else {
-                    grant * SLOT_BYTES
-                }]
-            );
+            assert!(!client.decoder.waiting());
+            assert_eq!(seen, data[..count.min(grant + lookahead) * q]);
             let left = client.link.peek(&mut buf).unwrap();
-            assert_eq!(&buf[..left], &data[grant * SLOT_BYTES..]);
-            client.last += breakwater_core::controller::SLOT_MS;
+            assert_eq!(&buf[..left], &data[grant * q..]);
+            client.last += interval;
         }
     }
 }

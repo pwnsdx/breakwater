@@ -1,7 +1,7 @@
 //! Asymmetric download over an ordered exit stream. A synthetic codec preserves
 //! the wire length of every record, including the two-byte TCP length word.
 use super::*;
-use breakwater_core::controller::{EPOCH_SLOTS, SLOT_MS};
+use breakwater_core::controller::EPOCH_SLOTS;
 use smoltcp::wire::{IpProtocol, Ipv4Address, Ipv4Packet, TcpPacket, TcpSeqNumber, UdpPacket};
 
 const MTU: usize = 1280;
@@ -164,12 +164,13 @@ impl Downlink {
             return;
         }
         shape.grant = false;
-        let n = SLOT_BYTES.min(self.buffered.len());
+        let cadence = shape.controller.cadence();
+        let n = cadence.bytes().min(self.buffered.len());
         self.consumed += n;
         let bytes = self.buffered.drain(..n).collect::<Vec<_>>();
         self.codec.0.extend(shape.ingress.consume(&bytes));
         if shape.admitted && shape.controller.read_ahead() {
-            let ahead = LOOKAHEAD.min(self.buffered.len());
+            let ahead = cadence.preview_bytes().min(self.buffered.len());
             self.codec.0.extend(
                 shape
                     .ingress
@@ -180,10 +181,11 @@ impl Downlink {
     }
 }
 
-fn exercise(mode: Download, rtt: u64) {
+fn exercise(mode: Download, rtt: u64, cadence: Cadence) {
     let (tun, engine) = datagrams();
     let (app, system) = datagrams();
-    let mut shape = calibrate(rtt, 0).unwrap();
+    let mut shape = calibrate_for(cadence, rtt, 0).unwrap();
+    let interval = shape.controller.interval_ms();
     let mut upload = Codec::default();
     let mut down = Downlink::default();
     let mut requests = VecDeque::new();
@@ -206,9 +208,9 @@ fn exercise(mode: Download, rtt: u64) {
         }
         shape
             .tick(now, tun.as_raw_fd(), |slot| {
-                assert_eq!(slot.len(), SLOT_BYTES);
+                assert_eq!(slot.len(), cadence.bytes());
                 if writes >= prefill {
-                    assert_eq!(t - last_write, SLOT_MS);
+                    assert_eq!(t - last_write, interval);
                 }
                 last_write = t;
                 writes += 1;
@@ -248,7 +250,19 @@ fn exercise(mode: Download, rtt: u64) {
             }
             let n = delivery.unwrap();
             let ip = Framing::Darwin.packet(&buf[..n]).unwrap();
-            assert_eq!(ip, p);
+            if cadence == Cadence::Responsive && p[9] == 6 {
+                // Only the receive window and its checksum may change.
+                assert_eq!(ip[..34], p[..34]);
+                assert_eq!(ip[38..], p[38..]);
+                let delivered = Ipv4Packet::new_checked(ip).unwrap();
+                let tcp = TcpPacket::new_checked(delivered.payload()).unwrap();
+                assert!(
+                    tcp.verify_checksum(&delivered.src_addr().into(), &delivered.dst_addr().into())
+                );
+                assert_eq!(tcp.window_len(), if tcp.syn() { 4096 } else { 2048 });
+            } else {
+                assert_eq!(ip, p);
+            }
             match ip.len() {
                 44 => device.push_back(packet(false, 40 + REQUEST, Some((1, 1)))),
                 MTU if matches!(mode, Download::FixedRate) => {
@@ -293,9 +307,13 @@ fn exercise(mode: Download, rtt: u64) {
     eprintln!("rtt={rtt}ms, data={data}, queries={replies}, slowest={slowest}ms");
     // Include prefill only in the upper bound. An implementation which
     // simply stops filling the return link cannot pass these workloads.
-    let steady = PERIODS * EPOCH_SLOTS * SLOT_BYTES;
+    let steady = PERIODS * EPOCH_SLOTS * cadence.bytes();
     assert!(down.consumed >= steady * 99 / 100);
-    assert!(down.consumed <= steady + prefill.div_ceil(2) * SLOT_BYTES);
+    let warm_reads = match cadence {
+        Cadence::Reference => prefill.div_ceil(2),
+        Cadence::Responsive => 4,
+    };
+    assert!(down.consumed <= steady + warm_reads * cadence.bytes());
     match mode {
         Download::GrowingWindow => assert!(data > 3000),
         Download::FixedRate => assert_eq!(data, DATAGRAMS),
@@ -308,7 +326,7 @@ fn exercise(mode: Download, rtt: u64) {
 #[test]
 fn sustained_download_and_small_requests_share_one_clock() {
     for rtt in [35, 160, 320] {
-        exercise(Download::GrowingWindow, rtt);
+        exercise(Download::GrowingWindow, rtt, Cadence::Reference);
     }
 }
 
@@ -317,6 +335,18 @@ fn sustained_datagrams_can_fill_the_return_path_without_mandatory_extra_cover() 
     // At 871 wire bytes per slot the data fit the read budget, but a
     // further 128 bytes of mandatory replies per slot would not.
     for rtt in [35, 160, 320] {
-        exercise(Download::FixedRate, rtt);
+        exercise(Download::FixedRate, rtt, Cadence::Reference);
+    }
+}
+
+#[test]
+fn responsive_downloads_and_datagrams_keep_their_grants_across_all_clocks() {
+    for rtt in [
+        1, 35, 72, 73, 96, 97, 120, 121, 148, 149, 174, 175, 200, 201, 239, 240, 278, 279, 330,
+        331, 334,
+    ] {
+        for mode in [Download::GrowingWindow, Download::FixedRate] {
+            exercise(mode, rtt, Cadence::Responsive);
+        }
     }
 }

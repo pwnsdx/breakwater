@@ -2,11 +2,12 @@
 //! inner record's TCP length word. The caller owns the timer and both sockets.
 //! After a failed send or a controller fault the channel must be discarded.
 
+use crate::cadence::{Cadence, PRIME_WRITES, RESPONSIVE_PREFILL, Timing};
 use std::{collections::VecDeque, fmt};
 
-/// Wire bytes committed to the inner TCP stream per scheduled write.
+/// Reference stream bytes per scheduled write.
 pub const SLOT_BYTES: usize = 912;
-/// Steady-state interval in milliseconds, fixed for both directions.
+/// Reference steady-state interval in milliseconds, fixed for both directions.
 pub const SLOT_MS: u64 = 38;
 /// Required sequence of calibration targets, in bytes. Even a peer with a
 /// −63 byte offset must fit in one slot.
@@ -22,16 +23,12 @@ pub(crate) const PREFILL_MS: u64 = 14;
 const CLOSING_SLOTS: usize = 3;
 const MIN_RETURN: usize = 128;
 const MIN_RESERVE: usize = 5;
-/// Largest supported reserve, including two slots beyond the calibrated
-/// flight. Transports with a fixed TCP window must provision it before
-/// the first probe can measure the path.
+/// Reference receive capacity, including two slots beyond the calibrated
+/// flight. For other policies use [`Cadence::receive_slots`].
 pub const MAX_RESERVE: usize = 11;
 const MAX_PENDING: usize = 24;
-const REPLY_TIMEOUT_MS: u64 = 900;
+pub(crate) const REPLY_TIMEOUT_MS: u64 = 900;
 const MAX_IMBALANCE_SLOTS: i32 = 16;
-// One accounting period for a request on every write. Paid slots add
-// no pending reply. Bound that extra service by two more periods.
-const MAX_QUEUED_MS: u64 = EPOCH_SLOTS as u64 * SLOT_MS;
 
 #[derive(Debug)]
 struct Pending {
@@ -53,16 +50,23 @@ struct Progress {
 }
 
 impl Progress {
-    fn slots_since(&self, head: &Pending) -> u64 {
-        (self.settled - head.settled) / SLOT_BYTES as u64
+    fn slots_since(&self, head: &Pending, timing: Timing) -> u64 {
+        (self.settled - head.settled) / timing.cadence.bytes() as u64
     }
 
-    fn draining(&self, head: &Pending, now_ms: u64) -> bool {
+    fn draining(&self, head: &Pending, now_ms: u64, timing: Timing) -> bool {
         let age = now_ms - head.sent;
+        // The slow-start period is the minimum time budget per unit of
+        // authenticated service. Otherwise the fastest clocks can exhaust a
+        // whole accounting epoch before the 900 ms watchdog even runs.
+        // At most one base period plus two periods of paid slots.
+        let service_ms = timing.period.max(timing.warm);
         let paid = (self.padded - head.padded).min(2 * EPOCH_SLOTS as u64);
-        age < MAX_QUEUED_MS + paid * SLOT_MS
+        age < (EPOCH_SLOTS as u64 + paid) * service_ms
             && now_ms - self.last_ms < REPLY_TIMEOUT_MS
-            && age < REPLY_TIMEOUT_MS + self.slots_since(head).min(3 * EPOCH_SLOTS as u64) * SLOT_MS
+            && age
+                < REPLY_TIMEOUT_MS
+                    + self.slots_since(head, timing).min(3 * EPOCH_SLOTS as u64) * service_ms
     }
 }
 
@@ -97,7 +101,7 @@ impl std::error::Error for Fault {}
 #[derive(Debug)]
 pub struct Controller {
     delta: i16,
-    lead_ms: u64,
+    timing: Timing,
     reserve_slots: usize,
     window_slots: usize,
     slots: usize,
@@ -116,13 +120,13 @@ pub struct Controller {
 impl Controller {
     /// Validate every authenticated probe before admitting any workload.
     /// Calibration traffic is excluded from all epoch accounting.
-    fn calibrate(samples: &[(u16, usize, u64)]) -> Result<i16, Fault> {
+    fn calibrate(cadence: Cadence, samples: &[(u16, usize, u64)]) -> Result<i16, Fault> {
         if samples.len() != PROBES.len() {
             return Err(Fault::Calibration);
         }
         let mut delta = None;
-        for (&expected, &(target, size, rtt)) in PROBES.iter().zip(samples) {
-            if target != expected || size > SLOT_BYTES {
+        for (expected, &(target, size, rtt)) in cadence.probes().into_iter().zip(samples) {
+            if target != expected || size > cadence.bytes() {
                 return Err(Fault::Calibration);
             }
             let offset = target as i16 - size as i16;
@@ -140,7 +144,12 @@ impl Controller {
     /// Each sample is (requested target, complete encrypted reply size, RTT in ms).
     /// Timing and volume parameters are frozen before the first workload packet.
     pub fn measured(samples: &[(u16, usize, u64)]) -> Result<Self, Fault> {
-        let delta = Self::calibrate(samples)?;
+        Self::measured_for(Cadence::Reference, samples)
+    }
+
+    /// Validate the samples against the same cadence used for the SYN and probes.
+    pub fn measured_for(cadence: Cadence, samples: &[(u16, usize, u64)]) -> Result<Self, Fault> {
+        let delta = Self::calibrate(cadence, samples)?;
         // Provision for the slowest observed return plus one observed
         // delay range, the encoder lead, and two scheduling boundaries.
         // This is a startup heuristic, not a guarantee of future RTT.
@@ -153,24 +162,42 @@ impl Controller {
             });
         let jitter = high - low;
         let lead = 8 + jitter.div_ceil(8).min(6);
+        // A larger receive window buys rate, never wider RTT admission.
+        if high + jitter + lead > (MAX_RESERVE as u64 - 2) * SLOT_MS {
+            return Err(Fault::Latency);
+        }
+        // The last four probes are (short,large), (short,small),
+        // (full,large), (full,small). Compare matched pairs so propagation
+        // delay cancels. Allow some room for headers, delayed ACKs and noise.
+        // This is a conservative rate hint, never a way to relax admission.
+        let floor = match cadence {
+            Cadence::Reference => 0,
+            Cadence::Responsive => {
+                let (a, b, c, d) = (samples[2].2, samples[3].2, samples[4].2, samples[5].2);
+                let up = (c.saturating_sub(a) + d.saturating_sub(b)).div_ceil(2);
+                let down = (a.saturating_sub(b) + c.saturating_sub(d)).div_ceil(2);
+                (up.max(down) * 5).div_ceil(4)
+            }
+        };
+        let timing = cadence.timing(high + jitter, lead, floor);
         // A short, stable path can drain part of the startup reserve.
         // Keep three slots beyond the measured flight for short paths.
         // Longer flights retain the original seven-slot floor and bounds.
-        let flight = (high + jitter + lead).div_ceil(SLOT_MS) as usize;
+        let flight = (high + jitter + timing.lead).div_ceil(timing.period) as usize;
         let reserve = match flight {
             0..=2 => MIN_RESERVE,
             3 => 6,
             _ => (flight + 2).max(7),
         };
-        if reserve > MAX_RESERVE {
+        if reserve > cadence.receive_slots() {
             return Err(Fault::Latency);
         }
         // At least the bytes consumed during one round trip must be
         // allowed in flight. Two quanta alone can starve longer paths.
-        let window = (high + jitter).div_ceil(SLOT_MS).max(2) as usize;
+        let window = (high + jitter).div_ceil(timing.period).max(2) as usize;
         Ok(Self {
             delta,
-            lead_ms: lead,
+            timing,
             reserve_slots: reserve,
             window_slots: window,
             slots: 0,
@@ -179,7 +206,7 @@ impl Controller {
             pending: VecDeque::with_capacity(MAX_PENDING),
             progress: None,
             // Leave two quanta of headroom in the initial prefill.
-            balance: 2 * SLOT_BYTES as i32,
+            balance: 2 * cadence.bytes() as i32,
             fault: None,
         })
     }
@@ -191,7 +218,22 @@ impl Controller {
 
     /// Whether calibration permits an authenticated preview of queued data.
     pub fn read_ahead(&self) -> bool {
-        self.reserve_slots == MIN_RESERVE
+        self.cadence() == Cadence::Responsive || self.reserve_slots == MIN_RESERVE
+    }
+
+    /// Immutable policy for the lifetime of the TCP stream.
+    pub fn cadence(&self) -> Cadence {
+        self.timing.cadence
+    }
+
+    /// One fixed period in milliseconds for both directions after prefill.
+    pub fn interval_ms(&self) -> u64 {
+        self.timing.period
+    }
+
+    /// Startup write interval in milliseconds.
+    pub fn prefill_ms(&self) -> u64 {
+        self.timing.warm
     }
 
     /// Suggested TCP receive window in whole slots.
@@ -201,14 +243,23 @@ impl Controller {
 
     /// Writes needed to build the startup reserve.
     pub fn prefill(&self) -> usize {
-        // Keep a full startup cushion even on a short path. Alternating
-        // read grants require two more sends per additional reserve slot.
-        PREFILL_SLOTS.max(2 * self.reserve_slots() - 3)
+        // Only the reference policy alternates read grants during startup.
+        match self.cadence() {
+            Cadence::Reference => PREFILL_SLOTS.max(2 * self.reserve_slots() - 3),
+            Cadence::Responsive => RESPONSIVE_PREFILL,
+        }
+    }
+
+    pub(crate) fn grants_read(&self, number: usize) -> bool {
+        match self.cadence() {
+            Cadence::Reference => number >= self.prefill() || number % 2 == 1,
+            Cadence::Responsive => number > PRIME_WRITES,
+        }
     }
 
     /// Time allotted to encode a regular slot, in milliseconds.
     pub fn lead_ms(&self) -> u64 {
-        self.lead_ms
+        self.timing.lead
     }
 
     /// Earliest time in milliseconds at which a new slot can be issued.
@@ -227,12 +278,18 @@ impl Controller {
     /// Hold new input at the queue limit in replies or served slots. The relay
     /// must keep sending and reading on the same clock while replies drain.
     pub fn backpressured(&self) -> bool {
+        // Count receipts separately from stream service. On a primed stream
+        // allow a window of data after a window of standing return work.
+        let service = match self.cadence() {
+            Cadence::Reference => MAX_PENDING,
+            Cadence::Responsive => 2 * self.cadence().receive_slots(),
+        };
         self.progress.as_ref().is_some_and(|p| {
             self.pending.len() >= MAX_PENDING
                 || self
                     .pending
                     .front()
-                    .is_some_and(|head| p.slots_since(head) >= MAX_PENDING as u64)
+                    .is_some_and(|head| p.slots_since(head, self.timing) >= service as u64)
         })
     }
 
@@ -262,7 +319,7 @@ impl Controller {
             && !self
                 .progress
                 .as_ref()
-                .is_some_and(|p| p.draining(head, now_ms))
+                .is_some_and(|p| p.draining(head, now_ms, self.timing))
         {
             return self.fail(Fault::Timeout);
         }
@@ -272,7 +329,7 @@ impl Controller {
     fn charge(&mut self, amount: i32) -> Result<(), Fault> {
         // Each update is at most one validated record, or one slot.
         self.balance += amount;
-        if self.balance.abs() > MAX_IMBALANCE_SLOTS * SLOT_BYTES as i32 {
+        if self.balance.abs() > MAX_IMBALANCE_SLOTS * self.cadence().bytes() as i32 {
             return self.fail(Fault::Overload);
         }
         Ok(())
@@ -300,7 +357,7 @@ impl Controller {
             let queued: usize = waiting.filter(|(_, reply)| !reply).map(|(n, _)| n).sum();
             if !(26..=usize::from(u16::MAX) + 2).contains(&record_bytes)
                 || self.balance + (record_bytes + queued) as i32
-                    > MAX_IMBALANCE_SLOTS * SLOT_BYTES as i32
+                    > MAX_IMBALANCE_SLOTS * self.cadence().bytes() as i32
             {
                 return self.fail(Fault::Overload);
             }
@@ -315,7 +372,7 @@ impl Controller {
         self.check_return(now_ms, record_bytes, cover, std::iter::empty())?;
         if cover {
             if let (Some(head), Some(p)) = (self.pending.pop_front(), &mut self.progress) {
-                p.last_reply_slots = p.slots_since(&head);
+                p.last_reply_slots = p.slots_since(&head, self.timing);
             }
             // Already charged when the request was scheduled.
         } else {
@@ -336,14 +393,27 @@ impl Controller {
     /// even if there is no space for a request. A returned target commits
     /// exactly one request. Early calls leave the schedule unchanged.
     pub fn slot(&mut self, now_ms: u64, uplink_bytes: usize) -> Result<Option<u16>, Fault> {
-        self.schedule(now_ms, uplink_bytes, false)
+        self.schedule(now_ms, uplink_bytes, false, 0)
     }
 
     /// Prepare a due userspace slot with space reserved by [`crate::slots::fit`].
     /// `None` requires one-way [`crate::slots::padding`] of the same wire size.
     /// An early call is a clock error, never a padding opportunity.
     pub fn paced_slot(&mut self, now_ms: u64, uplink_bytes: usize) -> Result<Option<u16>, Fault> {
-        self.schedule(now_ms, uplink_bytes, true)
+        self.paced_slot_with_preview(now_ms, uplink_bytes, 0)
+    }
+
+    /// Like [`Self::paced_slot`], with the current encrypted size of the
+    /// authenticated, unconsumed IP records. This is a snapshot, not an
+    /// increment. It may suppress a future request but cannot settle any
+    /// record, extend a deadline or open the input gate.
+    pub fn paced_slot_with_preview(
+        &mut self,
+        now_ms: u64,
+        uplink_bytes: usize,
+        preview_ip: usize,
+    ) -> Result<Option<u16>, Fault> {
+        self.schedule(now_ms, uplink_bytes, true, preview_ip)
     }
 
     fn schedule(
@@ -351,6 +421,7 @@ impl Controller {
         now_ms: u64,
         uplink_bytes: usize,
         paced: bool,
+        preview_ip: usize,
     ) -> Result<Option<u16>, Fault> {
         self.check(now_ms)?;
         if now_ms < self.due_ms {
@@ -360,13 +431,17 @@ impl Controller {
                 Ok(None)
             };
         }
-        let quantum = SLOT_BYTES;
+        let quantum = self.cadence().bytes();
         let initial = self.prefill();
         if uplink_bytes > quantum || (paced && quantum - uplink_bytes < MIN_REQUEST_BYTES) {
             return self.fail(Fault::Overload);
         }
         let prefill = self.slots < initial;
-        let interval = if prefill { PREFILL_MS } else { SLOT_MS };
+        let interval = if prefill {
+            self.prefill_ms()
+        } else {
+            self.interval_ms()
+        };
         // One send after a late wakeup, never a burst of missed slots.
         let Some(next) = now_ms.checked_add(interval) else {
             return self.fail(Fault::Clock);
@@ -381,6 +456,14 @@ impl Controller {
             return Ok(None);
         }
 
+        // Avoid requesting cover for space already occupied by authenticated
+        // IP records. A record moves from the snapshot to the settled balance
+        // exactly once. Keep the actual ledger and its limits independent.
+        let projected = if self.cadence() == Cadence::Responsive && !prefill {
+            self.balance + preview_ip.min(self.cadence().preview_bytes()) as i32
+        } else {
+            self.balance
+        };
         // A new head can be young while the previous reply waited behind
         // a long download. Keep both samples, but only while IP records
         // are settling. Allow two reads for a spanning record and one
@@ -388,11 +471,37 @@ impl Controller {
         let delayed = paced
             && !prefill
             && self.progress.as_ref().is_some_and(|p| {
-                let recent = p
-                    .last_reply_slots
-                    .max(self.pending.front().map_or(0, |h| p.slots_since(h)));
-                recent >= MAX_RESERVE as u64
-                    && p.last_ip_ms.is_some_and(|t| now_ms - t <= 3 * SLOT_MS)
+                // A slower link can leave the pending count pinned at the
+                // gate. Stop adding receipts at that limit even during idle.
+                // This still permits just one read per successful write.
+                if self.cadence() == Cadence::Responsive && self.pending.len() >= MAX_PENDING {
+                    return true;
+                }
+                // The responsive clock deliberately carries a full window.
+                // Do not mistake its standing return work for congestion.
+                let deep = match self.cadence() {
+                    Cadence::Reference => MAX_RESERVE,
+                    Cadence::Responsive => PRIME_WRITES + 3,
+                };
+                let recent = p.last_reply_slots.max(
+                    self.pending
+                        .front()
+                        .map_or(0, |h| p.slots_since(h, self.timing)),
+                );
+                // Repeatedly draining on one late sample can empty the
+                // standing reserve, making otherwise equal returns diverge.
+                // Once a quarter-window of debt has accumulated, require a full
+                // window of receipts or a delay beyond the window plus
+                // preview. The hard pressure and silence checks still run.
+                let window = self.cadence().receive_slots();
+                let pressure = self.cadence() == Cadence::Reference
+                    || self.balance >= -((window * quantum / 4) as i32)
+                    || self.pending.len() >= window
+                    || recent >= (window + self.cadence().preview_bytes() / quantum) as u64;
+                recent >= deep as u64
+                    && pressure
+                    && p.last_ip_ms
+                        .is_some_and(|t| now_ms - t <= 3 * self.interval_ms())
             });
         // Short or unused grants cannot be replayed. During verified
         // congestion allow one reserve of return debt, then reduce the
@@ -409,7 +518,7 @@ impl Controller {
         if paced
             && !prefill
             && !self.pending.is_empty()
-            && (self.balance >= (3 * quantum) as i32 || delayed)
+            && (projected >= (3 * quantum) as i32 || delayed)
             && let Some(p) = &mut self.progress
         {
             p.padded = p.padded.saturating_add(1);
@@ -421,7 +530,8 @@ impl Controller {
         if self.pending.len() >= MAX_PENDING
             && (self.pending.len() >= EPOCH_SLOTS
                 || !self.progress.as_ref().is_some_and(|p| {
-                    p.slots_since(&self.pending[0]) > (self.pending.len() - MAX_PENDING) as u64
+                    p.slots_since(&self.pending[0], self.timing)
+                        > (self.pending.len() - MAX_PENDING) as u64
                 }))
         {
             return self.fail(Fault::Timeout);
@@ -430,13 +540,18 @@ impl Controller {
         let committed = self.pending.iter().map(|p| p.size).sum::<usize>();
         // After a gap, replacing every full reply with a full request can
         // keep the input gate closed forever. Without a surplus, use
-        // cover already in flight above the entire startup prefill to meet
+        // cover already in flight above the startup reserve to meet
         // part of this slot's return goal. Neither grant an extra read nor
         // retire a receipt. The upload is still exactly one full slot.
         let goal = if delayed {
             budget.max(MIN_RETURN)
         } else if self.backpressured() && self.balance <= 0 {
-            let excess = committed.saturating_sub(initial * quantum);
+            // Keep the priming cushion but leave room to reopen the gate.
+            let cushion = match self.cadence() {
+                Cadence::Reference => initial,
+                Cadence::Responsive => PRIME_WRITES,
+            };
+            let excess = committed.saturating_sub(cushion * quantum);
             quantum.saturating_sub(excess).max(MIN_RETURN)
         } else {
             quantum
@@ -447,15 +562,13 @@ impl Controller {
             // Allocate the still-unpaid target across the remaining slots.
             // Carry infeasible shortfalls or excess into the next epoch.
             let left = left as i32;
-            let share = (left * goal as i32 - self.balance) / left;
+            let share = (left * goal as i32 - projected) / left;
             share.clamp(MIN_RETURN as i32, quantum as i32) as usize
         } else if prefill || committed < self.reserve_slots() * quantum {
             goal
         } else {
-            // Spend only the surplus we have actually observed. A deep
-            // startup queue alone cannot justify a permanent shortfall:
-            // later requests can never return more than one whole slot.
-            (goal as i32 - self.balance).clamp(MIN_RETURN as i32, quantum as i32) as usize
+            // Only already authenticated bytes can displace new cover.
+            (goal as i32 - projected).clamp(MIN_RETURN as i32, quantum as i32) as usize
         };
         self.charge(bytes as i32 - goal as i32)?;
         self.pending.push_back(Pending {
@@ -464,7 +577,7 @@ impl Controller {
             settled: self.progress.as_ref().map_or(0, |p| p.settled),
             padded: self.progress.as_ref().map_or(0, |p| p.padded),
         });
-        // Calibration bounds ensure 65..=975. One encrypted reply never
+        // Calibration bounds ensure a positive 16-bit target. One reply never
         // exceeds the full outbound quantum, even for a short request.
         Ok(Some((bytes as i16 + self.delta) as u16))
     }

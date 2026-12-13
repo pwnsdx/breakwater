@@ -61,8 +61,68 @@ fn check(windows: &mut Windows, mut original: Vec<u8>, limit: u16) {
 fn handshake(local: &[u8], peer: &[u8]) -> Windows {
     let mut windows = Windows::default();
     check(&mut windows, segment(PORT, SYN, 65535, local), WINDOW);
-    windows.inbound(&segment(PORT, SYN | ACK, 123, peer));
+    windows.inbound(&mut segment(PORT, SYN | ACK, 123, peer));
     windows
+}
+
+fn join(windows: &mut Windows, port: u16) {
+    check(windows, segment(port, SYN, 65535, SCALE), 4096);
+    let mut reply = segment(port, SYN | ACK, 65535, &[1, 3, 3, 5]);
+    windows.inbound(&mut reply);
+    let tcp = TcpPacket::new_checked(&reply[20..]).unwrap();
+    assert_eq!(tcp.window_len(), 4096);
+    assert!(tcp.verify_checksum(&SERVER.into(), &CLIENT.into()));
+}
+
+fn upload_ack(port: u16, ack: i32) -> Vec<u8> {
+    let mut p = segment(port, ACK, 65535, &[]);
+    let mut tcp = TcpPacket::new_unchecked(&mut p[20..]);
+    tcp.set_ack_number(TcpSeqNumber(ack));
+    tcp.fill_checksum(&CLIENT.into(), &SERVER.into());
+    p
+}
+
+#[test]
+fn shared_windows_keep_the_edge_until_ack_progress_then_release_idle_shares() {
+    let mut windows = Windows::new(Cadence::Responsive);
+    join(&mut windows, PORT);
+    check(&mut windows, upload_ack(PORT, 43), 128);
+    join(&mut windows, PORT + 1);
+    check(&mut windows, upload_ack(PORT + 1, 43), 88);
+    // Both connections now want 11 KiB. No artificial shrink, including
+    // a one-byte ACK, whose new edge must round up to a 128-byte unit.
+    for (advance, limit) in [(0, 128), (1, 128), (129, 127), (8192, 88)] {
+        check(&mut windows, upload_ack(PORT, 43 + advance), limit);
+    }
+    let mut reply = segment(PORT, SYN | ACK, 65535, &[]);
+    let mut tcp = TcpPacket::new_unchecked(&mut reply[20..]);
+    tcp.set_syn(false);
+    tcp.fill_checksum(&SERVER.into(), &CLIENT.into());
+    windows.inbound(&mut reply);
+    let tcp = TcpPacket::new_checked(&reply[20..]).unwrap();
+    assert_eq!(tcp.window_len(), 352); // peer scale 5, not local scale 7
+    assert!(tcp.verify_checksum(&SERVER.into(), &CLIENT.into()));
+    for _ in 0..RECENT_SLOTS {
+        windows.advance();
+    }
+    check(&mut windows, upload_ack(PORT, 43 + 8192), 128);
+}
+
+#[test]
+fn shares_never_enlarge_zero_or_small_windows_even_at_extreme_scales_and_wrap() {
+    let mut state = Direction::default();
+    for (ack, shift, offered, expected) in [
+        (-512, 0, 65000, 4096),
+        (512, 0, 1200, 1200),
+        (712, 0, 0, 0),
+        (712, 14, 64000, 1),
+        (713, 14, 0, 0),
+    ] {
+        let mut p = upload_ack(PORT, ack);
+        TcpPacket::new_unchecked(&mut p[20..]).set_window_len(offered);
+        let tcp = TcpPacket::new_checked(&p[20..]).unwrap();
+        assert_eq!(state.limit(&tcp, shift, MAX_FLOWS), expected);
+    }
 }
 
 #[test]
@@ -92,7 +152,7 @@ fn timestamps_sack_and_padded_options_preserve_negotiated_scale() {
         2, 4, 4, 216, 1, 3, 3, 6, 1, 1, 8, 10, 0, 0, 0, 42, 0, 0, 0, 0, 4, 2, 0, 0,
     ];
     let mut windows = handshake(&syn, SCALE);
-    windows.inbound(&segment(PORT, SYN | ACK, 123, SCALE));
+    windows.inbound(&mut segment(PORT, SYN | ACK, 123, SCALE));
     check(&mut windows, segment(PORT, ACK, 65535, &syn[8..20]), 256);
     let ack = [
         1, 1, 8, 10, 0, 0, 0, 43, 0, 0, 0, 1, 1, 1, 5, 10, 0, 0, 0, 64, 0, 0, 1, 0,
@@ -122,13 +182,13 @@ fn absent_scale_and_largest_scale_never_zero_or_enlarge_a_window() {
 #[test]
 fn midstream_and_ambiguous_connections_pass_unchanged() {
     let mut windows = Windows::default();
-    windows.inbound(&segment(PORT, SYN | ACK, 65535, SCALE));
+    windows.inbound(&mut segment(PORT, SYN | ACK, 65535, SCALE));
     check(&mut windows, segment(PORT, ACK, 65535, &[]), 65535);
     check(&mut windows, segment(PORT, SYN, 65535, SCALE), WINDOW);
-    windows.inbound(&segment(PORT + 1, SYN | ACK, 65535, SCALE));
+    windows.inbound(&mut segment(PORT + 1, SYN | ACK, 65535, SCALE));
     check(&mut windows, segment(PORT, ACK, 65535, &[]), 65535);
     let mut windows = handshake(SCALE, SCALE);
-    windows.inbound(&segment(PORT, SYN | ACK, 65535, &[]));
+    windows.inbound(&mut segment(PORT, SYN | ACK, 65535, &[]));
     check(&mut windows, segment(PORT, ACK, 65535, &[]), 65535);
     let mut windows = handshake(&[], SCALE);
     check(&mut windows, segment(PORT, ACK, 65535, &[]), 65535);
@@ -162,12 +222,12 @@ fn reject_bad_sequence_numbers_on_either_handshake_ack() {
         let mut tcp = TcpPacket::new_unchecked(&mut packet[IPV4_HEADER_LEN..]);
         tcp.set_ack_number(TcpSeqNumber(99));
         if flags == ACK {
-            windows.inbound(&segment(PORT, SYN | ACK, 65535, SCALE));
+            windows.inbound(&mut segment(PORT, SYN | ACK, 65535, SCALE));
             tcp.fill_checksum(&CLIENT.into(), &SERVER.into());
             check(&mut windows, packet, 65535);
         } else {
             tcp.fill_checksum(&SERVER.into(), &CLIENT.into());
-            windows.inbound(&packet);
+            windows.inbound(&mut packet);
         }
         check(&mut windows, segment(PORT, ACK, 65535, &[]), 65535);
     }

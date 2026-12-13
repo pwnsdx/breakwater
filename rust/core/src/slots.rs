@@ -1,6 +1,9 @@
 //! The inner data channel is uncompressed P_DATA_V2 with AEAD.
 //! A record costs 2 bytes TCP length, 4 opcode/peer id, 4 packet id and 16 tag.
-use crate::controller::{MIN_REQUEST_BYTES, SLOT_BYTES};
+use crate::{
+    cadence::{Cadence, MAX_SLOT_BYTES},
+    controller::MIN_REQUEST_BYTES,
+};
 use std::io::{self, ErrorKind};
 
 /// Wire overhead per encrypted record, including the TCP length word.
@@ -17,8 +20,8 @@ const LOAD: u8 = 3;
 /// # Panics
 ///
 /// Panics if the request cannot fit between [`MIN_REQUEST_BYTES`] and
-/// [`SLOT_BYTES`] inclusive.
-pub fn request(storage: &mut [u8; SLOT_BYTES], wire_len: usize, target: u16) -> &[u8] {
+/// [`MAX_SLOT_BYTES`] inclusive or exceeds the supplied storage.
+pub fn request(storage: &mut [u8], wire_len: usize, target: u16) -> &[u8] {
     let out = control(storage, wire_len, REQUEST);
     out[17..19].copy_from_slice(&target.to_be_bytes());
     out
@@ -26,12 +29,12 @@ pub fn request(storage: &mut [u8; SLOT_BYTES], wire_len: usize, target: u16) -> 
 
 /// Pad a paid slot with an OCC_MTU_LOAD. The peer consumes the load
 /// locally without queuing a reply. Same size range as [`request`].
-pub fn padding(storage: &mut [u8; SLOT_BYTES], wire_len: usize) -> &[u8] {
+pub fn padding(storage: &mut [u8], wire_len: usize) -> &[u8] {
     control(storage, wire_len, LOAD)
 }
 
-fn control(storage: &mut [u8; SLOT_BYTES], wire_len: usize, opcode: u8) -> &mut [u8] {
-    assert!((MIN_REQUEST_BYTES..=SLOT_BYTES).contains(&wire_len));
+fn control(storage: &mut [u8], wire_len: usize, opcode: u8) -> &mut [u8] {
+    assert!((MIN_REQUEST_BYTES..=MAX_SLOT_BYTES.min(storage.len())).contains(&wire_len));
     let out = &mut storage[..wire_len - FRAMING];
     out.fill(0);
     out[..16].copy_from_slice(&MAGIC);
@@ -65,7 +68,16 @@ pub fn fit(
     carry: usize,
     packets: &std::collections::VecDeque<Vec<u8>>,
 ) -> io::Result<(usize, usize)> {
-    let quantum = SLOT_BYTES;
+    fit_for(Cadence::Reference, carry, packets)
+}
+
+/// As [`fit`], using the immutable cadence of this generation.
+pub fn fit_for(
+    cadence: Cadence,
+    carry: usize,
+    packets: &std::collections::VecDeque<Vec<u8>>,
+) -> io::Result<(usize, usize)> {
+    let quantum = cadence.bytes();
     if carry > quantum * 3 {
         return Err(io::Error::new(
             ErrorKind::InvalidData,
@@ -87,6 +99,7 @@ pub fn fit(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::controller::SLOT_BYTES;
     use std::collections::VecDeque;
 
     #[test]

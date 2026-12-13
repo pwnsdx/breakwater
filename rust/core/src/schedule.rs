@@ -1,7 +1,14 @@
 //! Separate the encoder deadline from the instant we commit a TCP write.
 //! The delay between them is chosen once, before the workload starts.
 
-use crate::controller::{Controller, PREFILL_MS, SLOT_MS};
+use crate::{
+    cadence::Cadence,
+    controller::{Controller, REPLY_TIMEOUT_MS, SLOT_MS},
+};
+
+// Bound encoder stalls independently of application data. A retry
+// cannot extend the receipt watchdog.
+const ENCODER_GRACE_MS: u64 = REPLY_TIMEOUT_MS / 3;
 
 /// One event due on the monotonic slot clock.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -22,8 +29,8 @@ pub struct Schedule {
     due: u64,
     next: Event,
     sent: usize,
-    // True only while a late regular transmission waits one more period.
-    deferred: bool,
+    // Absolute limit for a late encoder. No credit for missed writes.
+    retry_until: Option<u64>,
 }
 
 impl Default for Schedule {
@@ -39,7 +46,7 @@ impl Schedule {
             due: 0,
             next: Event::Prepare,
             sent: 0,
-            deferred: false,
+            retry_until: None,
         }
     }
 
@@ -52,7 +59,25 @@ impl Schedule {
     /// instead of compressing the following slot or replaying missed writes.
     /// The caller must discard the session if it cannot complete an event.
     pub fn tick(&mut self, now: u64, ctrl: &Controller, encoded: bool) -> Option<Event> {
+        self.tick_ready(now, ctrl, encoded, true)
+    }
+
+    /// As [`Self::tick`], but a full local TCP queue may pause a regular
+    /// preparation before it commits a request. One owner must reserve room
+    /// for the entire write until transmit. Keep checking [`Controller::check`]
+    /// while blocked. Already prepared writes retain their normal deadline.
+    pub fn tick_ready(
+        &mut self,
+        now: u64,
+        ctrl: &Controller,
+        encoded: bool,
+        writable: bool,
+    ) -> Option<Event> {
         if now < self.due {
+            return None;
+        }
+        if !writable && self.next == Event::Prepare && self.sent >= ctrl.prefill() {
+            self.due = now.saturating_add(ctrl.interval_ms());
             return None;
         }
         let event = self.next;
@@ -62,33 +87,45 @@ impl Schedule {
                 self.next = Event::Transmit {
                     // Seed faster than we read. Only an actual write can
                     // grant credit, and there is no bank of unused reads.
-                    read: number >= ctrl.prefill() || number % 2 == 1,
+                    read: ctrl.grants_read(number),
                     admit: number == ctrl.prefill(),
                 };
                 if number <= ctrl.prefill() {
-                    PREFILL_MS
+                    ctrl.prefill_ms()
                 } else {
                     ctrl.lead_ms()
                 }
             }
             Event::Transmit { .. } => {
-                // A short preparation lead can be missed under CPU pressure.
-                // Skip exactly one wire opportunity. Do not prepare more
-                // data, grant read credit or transmit a partial slot. The
-                // second deadline is final, even if encoding is still late.
-                if !encoded && !self.deferred && self.sent >= ctrl.prefill() {
-                    self.due = now.saturating_add(SLOT_MS);
-                    self.deferred = true;
-                    return None;
+                // Retry a late encoder in whole periods. Never prepare more
+                // data, grant a read or send a partial slot while waiting.
+                let warm = self.sent < ctrl.prefill();
+                if !encoded && (!warm || ctrl.cadence() == Cadence::Responsive) {
+                    let grace = match ctrl.cadence() {
+                        Cadence::Reference => SLOT_MS,
+                        Cadence::Responsive => ENCODER_GRACE_MS,
+                    };
+                    let period = if warm {
+                        ctrl.prefill_ms()
+                    } else {
+                        ctrl.interval_ms()
+                    };
+                    let limit = *self.retry_until.get_or_insert(now.saturating_add(grace));
+                    if let Some(next) = now.checked_add(period)
+                        && next <= limit
+                    {
+                        self.due = next;
+                        return None;
+                    }
                 }
-                self.deferred = false;
+                self.retry_until = None;
                 // Only the startup count matters. Stay admitted indefinitely.
                 self.sent = (self.sent + 1).min(ctrl.prefill());
                 self.next = Event::Prepare;
                 if self.sent < ctrl.prefill() {
                     0
                 } else {
-                    SLOT_MS - ctrl.lead_ms()
+                    ctrl.interval_ms() - ctrl.lead_ms()
                 }
             }
         };
@@ -100,7 +137,7 @@ impl Schedule {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::controller::PROBES;
+    use crate::controller::{PREFILL_MS, PROBES};
 
     fn calibrated(rtt: u64) -> Controller {
         let samples = PROBES
@@ -108,6 +145,59 @@ mod tests {
             .map(|&n| (n, usize::from(n) - 25, rtt))
             .collect::<Vec<_>>();
         Controller::measured(&samples).unwrap()
+    }
+
+    #[test]
+    fn prime_once_then_keep_one_grant_per_successful_write_at_every_rate() {
+        for rtt in [1, 73, 97, 121, 149, 175, 201, 240, 279, 331] {
+            let c = Cadence::Responsive;
+            let samples = c.probes().map(|n| (n, usize::from(n), rtt));
+            let ctrl = Controller::measured_for(c, &samples).unwrap();
+            let mut s = Schedule::new();
+            let mut previous = 0;
+            for n in 1..=300 {
+                assert_eq!(s.tick(s.deadline(), &ctrl, true), Some(Event::Prepare));
+                let period = if n <= 23 {
+                    ctrl.prefill_ms()
+                } else {
+                    ctrl.interval_ms()
+                };
+                assert_eq!(s.deadline(), previous + period);
+                previous = s.deadline();
+                assert_eq!(
+                    s.tick(previous, &ctrl, true),
+                    Some(Event::Transmit {
+                        read: n > 19,
+                        admit: n == 23,
+                    })
+                );
+            }
+            let period = ctrl.interval_ms();
+            for _ in 0..8 {
+                let due = s.deadline();
+                assert_eq!(s.tick_ready(due, &ctrl, true, false), None);
+                assert_eq!(s.deadline(), due + period);
+            }
+            assert_eq!(s.tick(s.deadline(), &ctrl, false), Some(Event::Prepare));
+            let start = s.deadline();
+            for n in 1..=ENCODER_GRACE_MS / period {
+                assert_eq!(s.tick(s.deadline(), &ctrl, false), None);
+                assert_eq!(s.deadline(), start + n * period);
+            }
+            // A missing frame is now terminal in the writer. There is no
+            // extra prepare event, partial transmission or catch-up credit.
+            assert_eq!(
+                s.tick(s.deadline(), &ctrl, false),
+                Some(Event::Transmit {
+                    read: true,
+                    admit: false
+                })
+            );
+            assert_eq!(
+                s.deadline() + ctrl.lead_ms(),
+                start + (ENCODER_GRACE_MS / period + 1) * period
+            );
+        }
     }
 
     #[test]
@@ -135,6 +225,53 @@ mod tests {
                 );
                 ctrl.observe(write, usize::from(target) - 25, true).unwrap();
                 last = write;
+            }
+        }
+    }
+
+    #[test]
+    fn responsive_encoder_waits_whole_periods_and_never_issues_early_credit() {
+        let c = Cadence::Responsive;
+        for rtt in [35, 185, 334] {
+            let samples = c.probes().map(|n| (n, usize::from(n), rtt));
+            let ctrl = Controller::measured_for(c, &samples).unwrap();
+            for warm in [true, false] {
+                let mut clock = Schedule::new();
+                if !warm {
+                    for _ in 0..ctrl.prefill() * 2 {
+                        clock.tick(clock.deadline(), &ctrl, true).unwrap();
+                    }
+                    for _ in 0..10 {
+                        let due = clock.deadline();
+                        assert_eq!(clock.tick_ready(due, &ctrl, true, false), None);
+                        assert_eq!(clock.deadline(), due + ctrl.interval_ms());
+                    }
+                }
+                assert_eq!(
+                    clock.tick(clock.deadline(), &ctrl, false),
+                    Some(Event::Prepare)
+                );
+                let first = clock.deadline();
+                let step = if warm {
+                    ctrl.prefill_ms()
+                } else {
+                    ctrl.interval_ms()
+                };
+                let skips = ENCODER_GRACE_MS / step;
+                for i in 1..=skips {
+                    assert_eq!(clock.tick(clock.deadline(), &ctrl, false), None);
+                    assert_eq!(clock.deadline(), first + i * step);
+                    assert_eq!(clock.tick(clock.deadline() - 1, &ctrl, true), None);
+                }
+                // This is the final attempt. The caller must fail if the
+                // slot is still missing, without spending the grant.
+                assert_eq!(
+                    clock.tick(clock.deadline(), &ctrl, false),
+                    Some(Event::Transmit {
+                        read: !warm,
+                        admit: false
+                    })
+                );
             }
         }
     }

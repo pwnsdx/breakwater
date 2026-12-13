@@ -9,6 +9,7 @@
 //!    controller fault or failed transmission.
 #![forbid(unsafe_code)]
 
+pub mod cadence;
 pub mod controller;
 pub mod schedule;
 pub mod slots;
