@@ -9,6 +9,8 @@ mod codec;
 mod queue;
 #[path = "tcp.rs"]
 mod tcp;
+#[path = "train.rs"]
+mod train;
 #[path = "window.rs"]
 mod window;
 
@@ -227,6 +229,7 @@ impl Calibration {
             })?;
         controller.enable_queue_tolerance();
         Ok(Some(Shaper {
+            train: None,
             ingress: std::mem::take(&mut self.ingress),
             controller,
             start: now,
@@ -242,6 +245,7 @@ impl Calibration {
 }
 
 struct Shaper {
+    train: Option<train::Train>,
     ingress: Ingress,
     controller: Controller,
     start: u64,
@@ -287,6 +291,9 @@ impl Shaper {
                 cover,
             )
             .map_err(|_| Fault)?;
+        if let Some(train) = &mut self.train {
+            train.authenticate(cover, packet.len() + FRAMING);
+        }
         if self.admitted && !cover && ipv4(packet) && app >= 0 {
             self.windows.inbound(&mut frame[4..]);
             if framing == Framing::Raw {
@@ -299,6 +306,13 @@ impl Shaper {
     }
 
     fn prepare(&mut self, elapsed: u64, tun: RawFd) -> Result<()> {
+        if self
+            .train
+            .as_ref()
+            .is_some_and(|train| train.finish(&mut self.controller))
+        {
+            self.train = None;
+        }
         self.windows.advance();
         let carry = self.stream.len();
         // While old replies drain, finish any already encoded record but
@@ -363,6 +377,9 @@ impl Shaper {
                         return Err(Fault);
                     }
                     write(&self.stream.make_contiguous()[..quantum])?;
+                    if let Some(train) = &mut self.train {
+                        train.write(elapsed, read);
+                    }
                     self.stream.drain(..quantum);
                     self.expected = 0;
                     self.grant |= read;
@@ -508,8 +525,16 @@ impl Relay {
             if !new.is_empty() {
                 self.decoder.push(codec, new)?;
             }
-            if shape.admitted {
-                let preview = shape.controller.preview_limit();
+            let preview = if shape.admitted {
+                shape.controller.preview_limit()
+            } else {
+                shape
+                    .train
+                    .as_mut()
+                    .map_or(0, train::Train::preview)
+                    .min(shape.controller.preview_limit())
+            };
+            if preview != 0 {
                 let ready = self.link.peek(&mut self.buffer[..preview])?;
                 let extra = shape.ingress.preview(&self.buffer[..ready]);
                 if !extra.is_empty() {
@@ -546,7 +571,11 @@ impl Relay {
                 shape.observe(now, self.link.framing, io.app, &mut self.buffer[..n + 4])?;
             } else {
                 self.shaper = self.calibration.observe(now, &self.buffer[4..n + 4])?;
-                if self.shaper.is_none() {
+                if let Some(shape) = self.shaper.as_mut() {
+                    if shape.ingress.at_boundary() && shape.controller.begin_train() {
+                        shape.train = Some(train::Train::default());
+                    }
+                } else {
                     self.calibration.probe(now, io.tun)?;
                 }
             }
@@ -597,6 +626,11 @@ impl Relay {
             if let Some(ip) = self.link.framing.packet(&self.buffer[..n]) {
                 self.link.poll(time, io.entry, Some(ip))?;
             }
+        }
+        if let Some(shape) = self.shaper.as_mut()
+            && let Some(train) = &mut shape.train
+        {
+            train.mark(now - shape.start, &mut self.link, &mut self.buffer)?;
         }
         self.codec_output(io.codec)?;
         self.codec_input(io.codec)?;

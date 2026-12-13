@@ -78,15 +78,29 @@ Both clocks check six authenticated replies for consistent framing and
 apply the same delay admission bound. In the [responsive policy](core/src/cadence.rs)
 the last four requests cross two encrypted request sizes with two reply
 targets. Comparing matched pairs gives a rough serialization cost for each
-direction. The slower estimate plus 25% sets a lower bound on the candidate
-intervals. The controller also budgets the worst observed round trip, one
-observed delay range, the encoder lead and three slots of window headroom.
-It falls back to 38 ms when no faster interval qualifies. A noisy estimate
-can leave a good link slow or a bad link overloaded.
+direction. The slower estimate plus 25% sets an initial interval floor.
+The controller also budgets the worst round trip of those four probes,
+one observed delay range, the encoder lead and three slots of window
+headroom. It falls back to 38 ms when no faster interval qualifies.
 
-The clock stays fixed until a fresh connection. Twenty-seven initial writes
-build a reserve. Four more grant reads before device admission. The startup
-interval is the chosen interval limited to 14–26 ms. A full
+Twenty-seven initial writes build a reserve. Four more grant reads before
+device admission. At a clean record boundary the relay reuses the first
+ten writes as a [spacing sample](transport/src/train.rs) at 6 ms. All
+other startup writes use the initial interval limited to 14–26 ms.
+Only the contiguous prefix present before the first read grant counts.
+The decoder must authenticate every sampled record at the expected size.
+No extra read or request is issued. Missing, ambiguous or late evidence
+leaves the initial choice in place.
+
+For pairs at least three writes apart, take the larger of elapsed
+transmit and receive time per slot. The upper median sets the revised
+floor. A verified prefix of six to nine can only slow the clock. All
+ten are required to speed up. Selecting 6 ms also requires the initial
+choice to be 6 ms and at least 15 of 28 pairs to support 7.5 ms or less.
+Both decisions obey the same flight budget. A noisy path can still
+produce a poor estimate.
+
+The clock stays fixed from admission until a fresh connection. A full
 transmit queue can defer preparation by whole intervals. Incomplete
 encoding has a 300 ms grace period after the first missed boundary.
 A late wakeup never produces a burst of missed writes or extra grants.

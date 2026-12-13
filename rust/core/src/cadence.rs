@@ -13,6 +13,11 @@ pub const MAX_PREVIEW_BYTES: usize = (RESPONSIVE_WINDOW - 1) * MAX_SLOT_BYTES;
 pub(crate) const PRIME_WRITES: usize = RESPONSIVE_WINDOW + 3;
 /// Prime the stream, then issue four regular read grants before admission.
 pub const RESPONSIVE_PREFILL: usize = PRIME_WRITES + 4;
+/// Number of existing priming writes used for a spacing measurement.
+pub const TRAIN_SLOTS: usize = 10;
+/// A shorter authenticated prefix is allowed only as a rate brake.
+pub const MIN_TRAIN: usize = 6;
+pub(crate) const TRAIN_MS: u64 = 6;
 
 /// A session chooses once. No timing choice uses application demand.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -81,13 +86,15 @@ impl Cadence {
             Self::Reference => SLOT_MS,
             // Leave three slots for feedback and window updates at the
             // faster rates. The original RTT admission limit still applies.
-            Self::Responsive => [6, 8, 10, 12, 14, 16, 19, 22, 26, 32]
+            Self::Responsive => [TRAIN_MS, 8, 10, 12, 14, 16, 19, 22, 26, 32]
                 .into_iter()
                 .find(|&t| t >= floor && bound + prepare(t) <= (RESPONSIVE_WINDOW as u64 - 3) * t)
                 .unwrap_or(SLOT_MS),
         };
         Timing {
             cadence: self,
+            bound,
+            calibration_lead: lead,
             period,
             lead: prepare(period),
             // Even the slowest warm-up finishes inside 810 ms, with
@@ -103,7 +110,53 @@ impl Cadence {
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Timing {
     pub cadence: Cadence,
+    pub bound: u64,
+    pub calibration_lead: u64,
     pub period: u64,
     pub lead: u64,
     pub warm: u64,
+}
+
+/// Upper median of packet dispersion across pairs at least three slots
+/// apart. Limit the estimate by the spacing of the actual writes.
+/// All marks are monotonic milliseconds relative to this generation.
+pub(crate) fn spacing(writes: &[u64], returns: &[u64], initial: u64) -> Option<u64> {
+    let n = writes.len();
+    if !(MIN_TRAIN..=TRAIN_SLOTS).contains(&n) || returns.len() != n {
+        return None;
+    }
+    const PAIRS: usize = (TRAIN_SLOTS - 3) * (TRAIN_SLOTS - 2) / 2;
+    let mut slopes = [0; PAIRS];
+    let mut count = 0;
+    let mut short = 0;
+    for i in 0..n {
+        if returns[i] < writes[i]
+            || (i > 0
+                && (writes[i] < writes[i - 1].checked_add(TRAIN_MS)?
+                    || returns[i] < returns[i - 1]))
+        {
+            return None;
+        }
+        for j in i + 3..n {
+            let gap = writes[j]
+                .checked_sub(writes[i])?
+                .max(returns[j].checked_sub(returns[i])?);
+            let steps = (j - i) as u64;
+            slopes[count] = gap.div_ceil(steps);
+            count += 1;
+            short += usize::from(gap <= 5 * TRAIN_MS * steps / 4);
+        }
+    }
+    // At 6 ms a single millisecond of local wake-up lag is common.
+    // Give that tier limited slack only with independent probe support.
+    if initial == TRAIN_MS && n == TRAIN_SLOTS && short > PAIRS / 2 {
+        return Some(TRAIN_MS);
+    }
+    slopes[..count].sort_unstable();
+    let floor = if n == TRAIN_SLOTS {
+        TRAIN_MS + 1
+    } else {
+        initial
+    };
+    Some(slopes[count / 2].max(floor))
 }

@@ -2,7 +2,10 @@
 //! inner record's TCP length word. The caller owns the timer and both sockets.
 //! After a failed send or a controller fault the channel must be discarded.
 
-use crate::cadence::{Cadence, PRIME_WRITES, RESPONSIVE_PREFILL, RESPONSIVE_WINDOW, Timing};
+use crate::cadence::{
+    Cadence, PRIME_WRITES, RESPONSIVE_PREFILL, RESPONSIVE_WINDOW, TRAIN_MS, TRAIN_SLOTS, Timing,
+    spacing,
+};
 use std::{collections::VecDeque, fmt};
 
 /// Reference stream bytes per scheduled write.
@@ -128,6 +131,7 @@ impl std::error::Error for Fault {}
 /// Use one monotonic clock for all calls, measured from the first slot.
 #[derive(Debug)]
 pub struct Controller {
+    training: bool,
     delta: i16,
     timing: Timing,
     reserve_slots: usize,
@@ -149,6 +153,22 @@ pub struct Controller {
 }
 
 impl Controller {
+    fn limits(timing: Timing) -> Result<(usize, usize), Fault> {
+        let flight = (timing.bound + timing.lead).div_ceil(timing.period) as usize;
+        // Two additional slots for feedback and preparation. Preserve the
+        // original floors for short links and longer flights.
+        let reserve = match flight {
+            0..=2 => MIN_RESERVE,
+            3 => 6,
+            _ => (flight + 2).max(7),
+        };
+        if reserve > timing.cadence.receive_slots() {
+            return Err(Fault::Latency);
+        }
+        let window = timing.bound.div_ceil(timing.period).max(2) as usize;
+        Ok((reserve, window))
+    }
+
     /// Validate every authenticated probe before admitting any workload.
     /// Calibration traffic is excluded from all epoch accounting.
     fn calibrate(cadence: Cadence, samples: &[(u16, usize, u64)]) -> Result<i16, Fault> {
@@ -211,22 +231,9 @@ impl Controller {
             }
         };
         let timing = cadence.timing(high + jitter, lead, floor);
-        // A short, stable path can drain part of the startup reserve.
-        // Keep three slots beyond the measured flight for short paths.
-        // Longer flights retain the original seven-slot floor and bounds.
-        let flight = (high + jitter + timing.lead).div_ceil(timing.period) as usize;
-        let reserve = match flight {
-            0..=2 => MIN_RESERVE,
-            3 => 6,
-            _ => (flight + 2).max(7),
-        };
-        if reserve > cadence.receive_slots() {
-            return Err(Fault::Latency);
-        }
-        // At least the bytes consumed during one round trip must be
-        // allowed in flight. Two quanta alone can starve longer paths.
-        let window = (high + jitter).div_ceil(timing.period).max(2) as usize;
+        let (reserve, window) = Self::limits(timing)?;
         Ok(Self {
+            training: false,
             delta,
             timing,
             reserve_slots: reserve,
@@ -244,6 +251,58 @@ impl Controller {
             reserved_ip: 0,
             fault: None,
         })
+    }
+
+    /// Begin the optional spacing measurement before the first priming
+    /// slot. It reuses existing cover and leaves all grants unchanged.
+    pub fn begin_train(&mut self) -> bool {
+        if self.cadence() != Cadence::Responsive
+            || self.training
+            || self.progress.is_none()
+            || self.slots != 0
+            || self.fault.is_some()
+        {
+            return false;
+        }
+        self.training = true;
+        true
+    }
+
+    pub(crate) fn startup_ms(&self, number: usize) -> u64 {
+        if self.training && number <= TRAIN_SLOTS {
+            TRAIN_MS
+        } else {
+            self.prefill_ms()
+        }
+    }
+
+    /// Supply spacing of an authenticated prefix immediately before the last
+    /// startup preparation. Never use application data or unverified records.
+    /// Only the steady clock and its flight estimate may change. The
+    /// timestamps use the same origin as the first slot.
+    pub fn confirm_train(&mut self, writes: &[u64], returns: &[u64]) -> bool {
+        if !self.training || self.fault.is_some() || self.slots != RESPONSIVE_PREFILL - 1 {
+            return false;
+        }
+        self.training = false;
+        if returns.last().is_none_or(|&t| t > self.last_ms) {
+            return false;
+        }
+        let Some(floor) = spacing(writes, returns, self.interval_ms()) else {
+            return false;
+        };
+        let bound = self.timing.bound;
+        let mut next = self
+            .cadence()
+            .timing(bound, self.timing.calibration_lead, floor);
+        next.warm = self.timing.warm;
+        let Ok((reserve, window)) = Self::limits(next) else {
+            return false;
+        };
+        self.window_slots = window;
+        self.reserve_slots = reserve;
+        self.timing = next;
+        true
     }
 
     /// Target queue depth in slots, fixed during calibration.
@@ -279,7 +338,7 @@ impl Controller {
         self.timing.period
     }
 
-    /// Startup write interval in milliseconds.
+    /// Startup interval outside the optional ten-slot spacing sample.
     pub fn prefill_ms(&self) -> u64 {
         self.timing.warm
     }
@@ -493,7 +552,7 @@ impl Controller {
         }
         let prefill = self.slots < initial;
         let interval = if prefill {
-            self.prefill_ms()
+            self.startup_ms(self.slots + 1)
         } else {
             self.interval_ms()
         };

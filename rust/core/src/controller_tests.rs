@@ -210,6 +210,103 @@ fn clock_is_chosen_once_with_the_same_rtt_admission_as_the_reference() {
 }
 
 #[test]
+fn timing_train_reuses_the_existing_primer_and_can_only_select_once() {
+    use crate::schedule::{Event, Schedule};
+    let mut reference = controller();
+    reference.enable_queue_tolerance();
+    assert!(!reference.begin_train());
+    let mut c = responsive(36);
+    assert!(!c.begin_train());
+    c.enable_queue_tolerance();
+    assert!(c.begin_train());
+    assert!(!c.begin_train());
+    let mut s = Schedule::new();
+    let writes = std::array::from_fn::<_, TRAIN_SLOTS, _>(|i| (i + 1) as u64 * TRAIN_MS);
+    let replies = std::array::from_fn::<_, TRAIN_SLOTS, _>(|i| 42 + i as u64 * 18);
+    for n in 1..=RESPONSIVE_PREFILL {
+        let now = s.deadline();
+        c.check(now).unwrap();
+        assert_eq!(s.tick(now, &c, true), Some(Event::Prepare));
+        let period = if n <= TRAIN_SLOTS { TRAIN_MS } else { 14 };
+        assert_eq!(s.deadline(), now + period);
+        assert_eq!(c.interval_ms(), TRAIN_MS);
+        assert_eq!(c.confirm_train(&writes, &replies), n == RESPONSIVE_PREFILL);
+        assert!(c.paced_slot(now, 0).unwrap().is_some());
+        assert_eq!(c.next_ms(), now + period);
+        assert_eq!(
+            s.tick(s.deadline(), &c, true),
+            Some(Event::Transmit {
+                read: n > PRIME_WRITES,
+                admit: n == RESPONSIVE_PREFILL
+            })
+        );
+        if n > PRIME_WRITES {
+            c.observe(now + period, c.cadence().bytes(), true).unwrap();
+        }
+    }
+    assert_eq!(c.pending.len(), PRIME_WRITES);
+    assert_eq!(c.interval_ms(), 19);
+    assert_eq!(c.prefill_ms(), 14);
+    assert_eq!(c.window_slots(), 2);
+    assert!(!c.begin_train());
+    assert!(!c.confirm_train(&writes, &writes));
+    let regular = c.next_ms();
+    assert_eq!(s.deadline(), regular + 19 - c.lead_ms());
+    assert_eq!(s.tick(s.deadline(), &c, true), Some(Event::Prepare));
+    assert_eq!(s.deadline(), regular + 19);
+}
+
+#[test]
+fn compressed_receipts_and_a_single_delayed_sample_cannot_set_the_clock() {
+    let marks = |start, gap| std::array::from_fn::<_, TRAIN_SLOTS, _>(|i| start + gap * i as u64);
+    let writes = marks(6, 6);
+    let mut rx = marks(102, 7);
+    assert_eq!(spacing(&writes, &rx, 6), Some(6));
+    assert_eq!(spacing(&writes, &rx, 8), Some(7));
+    rx[9] = 355;
+    assert_eq!(spacing(&writes, &rx, 6), Some(6));
+    assert_eq!(spacing(&marks(6, 12), &marks(170, 0), 6), Some(12));
+    assert_eq!(spacing(&writes, &marks(35, 8), 6), Some(8));
+    assert_eq!(spacing(&writes, &marks(5, 9), 6), None);
+    assert_eq!(spacing(&marks(6, 5), &rx, 6), None);
+    assert_eq!(spacing(&[u64::MAX; 10], &[u64::MAX; 10], 6), None);
+    rx[4] = rx[3] - 1;
+    assert_eq!(spacing(&writes, &rx, 6), None);
+}
+
+#[test]
+fn delayed_prefix_is_a_brake_never_an_accelerator() {
+    let tx = [0, 7, 15, 23, 31, 38, 44, 50];
+    let rx = [207, 225, 244, 260, 277, 294, 312, 331];
+    for n in 6..=8 {
+        assert!(spacing(&tx[..n], &rx[..n], 12).unwrap() >= 17);
+        assert_eq!(spacing(&tx[..n], &rx[..n], 26), Some(26));
+        assert_eq!(spacing(&tx[..n], &rx[..n - 1], 12), None);
+    }
+    assert_eq!(spacing(&tx[..5], &rx[..5], 12), None);
+    assert_eq!(spacing(&[], &[], 6), None);
+    assert_eq!(spacing(&[0; 11], &[0; 11], 6), None);
+}
+
+#[test]
+fn invalid_or_late_train_keeps_the_six_probe_clock() {
+    let mut c = responsive(176);
+    c.enable_queue_tolerance();
+    assert!(c.begin_train());
+    for _ in 1..RESPONSIVE_PREFILL {
+        c.paced_slot(c.next_ms(), 0).unwrap();
+    }
+    let w = std::array::from_fn::<_, TRAIN_SLOTS, _>(|i| (i + 1) as u64 * 6);
+    assert!(!c.confirm_train(&w, &[u64::MAX; TRAIN_SLOTS]));
+    assert!(!c.confirm_train(&w, &w.map(|t| t * 5 + 12)));
+    c.paced_slot(c.next_ms(), 0).unwrap();
+    assert!(!c.begin_train());
+    assert_eq!(c.interval_ms(), 10);
+    assert_eq!(c.check(REPLY_TIMEOUT_MS), Err(Fault::Timeout));
+    assert!(!c.confirm_train(&w, &w));
+}
+
+#[test]
 fn slow_service_requires_fresh_whole_quanta_and_still_has_two_deadlines() {
     let mut c = primed();
     let q = c.cadence().bytes();

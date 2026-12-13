@@ -317,6 +317,10 @@ impl Link {
         Ok(())
     }
 
+    pub(super) fn available(&mut self) -> usize {
+        self.socket().recv_queue()
+    }
+
     pub(super) fn peek(&mut self, out: &mut [u8]) -> Result<usize> {
         self.socket().peek_slice(out).map_err(|_| Fault)
     }

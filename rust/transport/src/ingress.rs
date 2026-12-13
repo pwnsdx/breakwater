@@ -85,6 +85,11 @@ pub struct Ingress {
 }
 
 impl Ingress {
+    #[cfg(feature = "userspace")]
+    pub(crate) fn at_boundary(&self) -> bool {
+        matches!(self.frame, Frame::Start)
+    }
+
     pub fn handshake(&mut self, data: &[u8]) {
         self.frame.advance(data);
     }

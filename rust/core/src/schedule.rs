@@ -91,7 +91,7 @@ impl Schedule {
                     admit: number == ctrl.prefill(),
                 };
                 if number <= ctrl.prefill() {
-                    ctrl.prefill_ms()
+                    ctrl.startup_ms(number)
                 } else {
                     ctrl.lead_ms()
                 }
@@ -106,7 +106,7 @@ impl Schedule {
                         Cadence::Responsive => ENCODER_GRACE_MS,
                     };
                     let period = if warm {
-                        ctrl.prefill_ms()
+                        ctrl.startup_ms(self.sent + 1)
                     } else {
                         ctrl.interval_ms()
                     };

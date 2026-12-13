@@ -394,6 +394,145 @@ fn only_complete_authenticated_waiting_ip_contributes_to_the_forecast() {
     assert_eq!(input.preview_ip(), 0);
 }
 
+fn buffered_client(
+    cadence: Cadence,
+    count: usize,
+    mut arrived: impl FnMut(&mut Relay, usize),
+) -> (Relay, UnixStream, UnixStream, Vec<u8>) {
+    let (entry, network) = datagrams();
+    let (codec, local) = UnixStream::pair().unwrap();
+    codec.set_nonblocking(true).unwrap();
+    let mut client = Relay::with_cadence(
+        "10.0.0.2".parse().unwrap(),
+        "192.0.2.1:443".parse().unwrap(),
+        88,
+        Framing::Darwin,
+        cadence,
+    )
+    .unwrap();
+    let mut peer = client.link.reverse();
+    let q = cadence.bytes();
+    let mut buf = vec![0; count * q];
+    client
+        .link
+        .poll(Instant::ZERO, entry.as_raw_fd(), None)
+        .unwrap();
+    let n = network.recv(&mut buf).unwrap();
+    peer.accept(Instant::from_millis(1), network.as_raw_fd(), &buf[4..n])
+        .unwrap();
+    let n = entry.recv(&mut buf).unwrap();
+    client
+        .link
+        .poll(Instant::from_millis(2), entry.as_raw_fd(), Some(&buf[4..n]))
+        .unwrap();
+    let n = network.recv(&mut buf).unwrap();
+    peer.accept(Instant::from_millis(3), network.as_raw_fd(), &buf[4..n])
+        .unwrap();
+    let mut data = vec![0; count * q];
+    for (i, frame) in data.chunks_mut(q).enumerate() {
+        frame[..2].copy_from_slice(&((q - 2) as u16).to_be_bytes());
+        frame[2..].fill(i as u8 + 1);
+    }
+    // Fill TCP, without depending on the host's datagram queue depth.
+    for (i, chunk) in data.chunks(q).enumerate() {
+        let now = Instant::from_millis(4 + i as i64);
+        peer.write(chunk).unwrap();
+        peer.poll(now, network.as_raw_fd(), None).unwrap();
+        let Some(n) = receive(entry.as_raw_fd(), &mut buf).unwrap() else {
+            panic!("missing TCP segment")
+        };
+        client
+            .link
+            .poll(now, entry.as_raw_fd(), Some(&buf[4..n]))
+            .unwrap();
+        arrived(&mut client, i + 1);
+        while let Some(n) = receive(network.as_raw_fd(), &mut buf).unwrap() {
+            peer.accept(now, network.as_raw_fd(), &buf[4..n]).unwrap();
+        }
+    }
+
+    (client, codec, local, data)
+}
+
+#[test]
+fn priming_marks_do_not_advance_the_tcp_window_or_cause_duplicate_delivery() {
+    use breakwater_core::cadence::{RESPONSIVE_PREFILL, TRAIN_SLOTS};
+    for authenticated in [TRAIN_SLOTS - 1, TRAIN_SLOTS] {
+        let c = Cadence::Responsive;
+        let q = c.bytes();
+        let mut shape = calibrate_for(c, 36, 0).unwrap();
+        assert!(shape.controller.begin_train());
+        let mut sample = train::Train::default();
+        for _ in 1..=RESPONSIVE_PREFILL - 4 {
+            shape
+                .controller
+                .paced_slot(shape.controller.next_ms(), 0)
+                .unwrap();
+            sample.write(shape.controller.next_ms(), false);
+            assert!(!shape.grant);
+            assert!(!shape.admitted);
+        }
+        let mut buf = vec![0; 12 * q];
+        let (mut client, codec, local, data) = buffered_client(c, 12, |client, n| {
+            sample
+                .mark(38 + 17 * n as u64, &mut client.link, &mut buf)
+                .unwrap();
+            assert_eq!(client.link.available(), n * q);
+        });
+        shape.train = Some(sample);
+        client.shaper = Some(shape);
+        let mut decoded = Vec::new();
+        for grant in 1..=3 {
+            let shape = client.shaper.as_mut().unwrap();
+            shape
+                .controller
+                .paced_slot(shape.controller.next_ms(), 0)
+                .unwrap();
+            shape
+                .train
+                .as_mut()
+                .unwrap()
+                .write(shape.controller.next_ms(), true);
+            shape.grant = true;
+            client.last = shape.start + shape.controller.next_ms();
+            for _ in 0..16 {
+                client.codec_input(codec.as_raw_fd()).unwrap();
+                while let Some(n) = receive(local.as_raw_fd(), &mut buf).unwrap() {
+                    decoded.extend_from_slice(&buf[..n]);
+                }
+                if !client.decoder.waiting() {
+                    break;
+                }
+            }
+            assert_eq!(decoded, data[..TRAIN_SLOTS * q]);
+            assert_eq!(client.link.available(), (12 - grant) * q);
+            let shape = client.shaper.as_mut().unwrap();
+            if grant == 1 {
+                let mut reply = vec![0; 4];
+                reply.extend(load(q));
+                for _ in 0..authenticated {
+                    shape
+                        .observe(client.last, Framing::Darwin, -1, &mut reply)
+                        .unwrap();
+                }
+            }
+            assert!(!shape.admitted);
+            assert_eq!(shape.controller.interval_ms(), 6);
+        }
+        let shape = client.shaper.as_mut().unwrap();
+        let (tun, _engine) = datagrams();
+        shape
+            .prepare(client.last - shape.start, tun.as_raw_fd())
+            .unwrap();
+        assert!(shape.train.is_none());
+        assert_eq!(
+            shape.controller.interval_ms(),
+            if authenticated == TRAIN_SLOTS { 19 } else { 6 }
+        );
+        assert_eq!(client.interval_ms(), None);
+    }
+}
+
 #[test]
 fn preview_never_reopens_a_window_early_or_decodes_a_record_twice() {
     for (cadence, delay, count, lookahead) in [
@@ -404,56 +543,9 @@ fn preview_never_reopens_a_window_early_or_decodes_a_record_twice() {
         (Cadence::Responsive, 30, 22, 12),
         (Cadence::Responsive, 334, 22, 12),
     ] {
-        let (entry, network) = datagrams();
-        let (codec, local) = UnixStream::pair().unwrap();
-        codec.set_nonblocking(true).unwrap();
-        let mut client = Relay::with_cadence(
-            "10.0.0.2".parse().unwrap(),
-            "192.0.2.1:443".parse().unwrap(),
-            88,
-            Framing::Darwin,
-            cadence,
-        )
-        .unwrap();
-        let mut peer = client.link.reverse();
         let q = cadence.bytes();
         let mut buf = vec![0; count * q];
-        client
-            .link
-            .poll(Instant::ZERO, entry.as_raw_fd(), None)
-            .unwrap();
-        let n = network.recv(&mut buf).unwrap();
-        peer.accept(Instant::from_millis(1), network.as_raw_fd(), &buf[4..n])
-            .unwrap();
-        let n = entry.recv(&mut buf).unwrap();
-        client
-            .link
-            .poll(Instant::from_millis(2), entry.as_raw_fd(), Some(&buf[4..n]))
-            .unwrap();
-        let n = network.recv(&mut buf).unwrap();
-        peer.accept(Instant::from_millis(3), network.as_raw_fd(), &buf[4..n])
-            .unwrap();
-        let mut data = vec![0; count * q];
-        for (i, frame) in data.chunks_mut(q).enumerate() {
-            frame[..2].copy_from_slice(&((q - 2) as u16).to_be_bytes());
-            frame[2..].fill(i as u8 + 1);
-        }
-        // Fill TCP, without depending on the host's datagram queue depth.
-        for (i, chunk) in data.chunks(q).enumerate() {
-            let now = Instant::from_millis(4 + i as i64);
-            peer.write(chunk).unwrap();
-            peer.poll(now, network.as_raw_fd(), None).unwrap();
-            let Some(n) = receive(entry.as_raw_fd(), &mut buf).unwrap() else {
-                panic!("missing TCP segment")
-            };
-            client
-                .link
-                .poll(now, entry.as_raw_fd(), Some(&buf[4..n]))
-                .unwrap();
-            while let Some(n) = receive(network.as_raw_fd(), &mut buf).unwrap() {
-                peer.accept(now, network.as_raw_fd(), &buf[4..n]).unwrap();
-            }
-        }
+        let (mut client, codec, local, data) = buffered_client(cadence, count, |_, _| {});
         let mut shape = calibrate_for(cadence, delay, 0).unwrap();
         shape.admitted = true;
         let interval = shape.controller.interval_ms();
