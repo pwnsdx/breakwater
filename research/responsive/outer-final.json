@@ -1,0 +1,372 @@
+{
+  "sha256": "19e44eebb82595025d29223f0f07decd7f8443515bd9cc8a8abf65121a307d27",
+  "attempts_per_arm": 120,
+  "added_bytes_per_packet": 0,
+  "paired_training": 60,
+  "paired_holdout": 60,
+  "windows_per_session": 24,
+  "echoes_per_session": 192,
+  "reference": {
+    "completed": 120,
+    "failed_sessions": {},
+    "failure_counts": {},
+    "failure_stages": {},
+    "test": {
+      "sessions": 60,
+      "echoes": 11520,
+      "period_counts_ms": {
+        "38": 60
+      },
+      "median_session_p50_ms": 357.5,
+      "median_session_p95_ms": 408.4,
+      "max_ms": 675.2,
+      "packets_per_second": 82.0,
+      "outer_ip_MB_per_hour": 190.66,
+      "idle_outer_ip_MB_per_hour": 188.71
+    },
+    "by_base_rtt_ms": {
+      "36": {
+        "sessions": 20,
+        "echoes": 3840,
+        "period_counts_ms": {
+          "38": 20
+        },
+        "median_session_p50_ms": 189.6,
+        "median_session_p95_ms": 237.1,
+        "max_ms": 313.7,
+        "packets_per_second": 83.6,
+        "outer_ip_MB_per_hour": 191.9,
+        "idle_outer_ip_MB_per_hour": 188.97,
+        "forest_percent": 100.0
+      },
+      "90": {
+        "sessions": 20,
+        "echoes": 3840,
+        "period_counts_ms": {
+          "38": 20
+        },
+        "median_session_p50_ms": 357.5,
+        "median_session_p95_ms": 408.4,
+        "max_ms": 481.2,
+        "packets_per_second": 83.5,
+        "outer_ip_MB_per_hour": 191.69,
+        "idle_outer_ip_MB_per_hour": 188.55,
+        "forest_percent": 100.0
+      },
+      "176": {
+        "sessions": 20,
+        "echoes": 3840,
+        "period_counts_ms": {
+          "38": 20
+        },
+        "median_session_p50_ms": 421.4,
+        "median_session_p95_ms": 568.05,
+        "max_ms": 675.2,
+        "packets_per_second": 79.0,
+        "outer_ip_MB_per_hour": 188.4,
+        "idle_outer_ip_MB_per_hour": 188.61,
+        "forest_percent": 100.0
+      }
+    },
+    "observers": {
+      "forest": {
+        "balanced_percent": 100.0,
+        "confusion": {
+          "burst": {
+            "burst": 480,
+            "even": 0,
+            "idle": 0
+          },
+          "even": {
+            "burst": 0,
+            "even": 480,
+            "idle": 0
+          },
+          "idle": {
+            "burst": 0,
+            "even": 0,
+            "idle": 480
+          }
+        }
+      },
+      "centroid": {
+        "balanced_percent": 89.72,
+        "confusion": {
+          "burst": {
+            "burst": 400,
+            "even": 40,
+            "idle": 40
+          },
+          "even": {
+            "burst": 8,
+            "even": 412,
+            "idle": 60
+          },
+          "idle": {
+            "burst": 0,
+            "even": 0,
+            "idle": 480
+          }
+        }
+      },
+      "timing_centroid": {
+        "balanced_percent": 92.92,
+        "confusion": {
+          "burst": {
+            "burst": 418,
+            "even": 35,
+            "idle": 27
+          },
+          "even": {
+            "burst": 21,
+            "even": 440,
+            "idle": 19
+          },
+          "idle": {
+            "burst": 0,
+            "even": 0,
+            "idle": 480
+          }
+        }
+      },
+      "idle_active": {
+        "balanced_percent": 100.0,
+        "confusion": {
+          "active": {
+            "active": 960,
+            "idle": 0
+          },
+          "idle": {
+            "active": 0,
+            "idle": 480
+          }
+        }
+      }
+    },
+    "all_completed": {
+      "training": 60,
+      "test": {
+        "sessions": 60,
+        "echoes": 11520,
+        "period_counts_ms": {
+          "38": 60
+        },
+        "median_session_p50_ms": 357.5,
+        "median_session_p95_ms": 408.4,
+        "max_ms": 675.2,
+        "packets_per_second": 82.0,
+        "outer_ip_MB_per_hour": 190.66,
+        "idle_outer_ip_MB_per_hour": 188.71
+      },
+      "balanced_percent": {
+        "forest": 100.0,
+        "centroid": 89.72,
+        "timing_centroid": 92.92,
+        "idle_active": 100.0
+      }
+    }
+  },
+  "responsive": {
+    "completed": 120,
+    "failed_sessions": {},
+    "failure_counts": {},
+    "failure_stages": {},
+    "test": {
+      "sessions": 60,
+      "echoes": 11520,
+      "period_counts_ms": {
+        "6": 36,
+        "8": 4,
+        "10": 18,
+        "12": 2
+      },
+      "median_session_p50_ms": 135.7,
+      "median_session_p95_ms": 146.0,
+      "max_ms": 286.8,
+      "packets_per_second": 275.0,
+      "outer_ip_MB_per_hour": 1103.12,
+      "idle_outer_ip_MB_per_hour": 1103.28
+    },
+    "by_base_rtt_ms": {
+      "36": {
+        "sessions": 20,
+        "echoes": 3840,
+        "period_counts_ms": {
+          "6": 19,
+          "8": 1
+        },
+        "median_session_p50_ms": 94.9,
+        "median_session_p95_ms": 103.75,
+        "max_ms": 139.2,
+        "packets_per_second": 310.8,
+        "outer_ip_MB_per_hour": 1270.32,
+        "idle_outer_ip_MB_per_hour": 1270.18,
+        "forest_percent": 34.38
+      },
+      "90": {
+        "sessions": 20,
+        "echoes": 3840,
+        "period_counts_ms": {
+          "6": 17,
+          "8": 3
+        },
+        "median_session_p50_ms": 135.7,
+        "median_session_p95_ms": 146.0,
+        "max_ms": 165.9,
+        "packets_per_second": 307.2,
+        "outer_ip_MB_per_hour": 1241.6,
+        "idle_outer_ip_MB_per_hour": 1242.12,
+        "forest_percent": 36.46
+      },
+      "176": {
+        "sessions": 20,
+        "echoes": 3840,
+        "period_counts_ms": {
+          "10": 18,
+          "12": 2
+        },
+        "median_session_p50_ms": 245.45,
+        "median_session_p95_ms": 261.15,
+        "max_ms": 286.8,
+        "packets_per_second": 207.0,
+        "outer_ip_MB_per_hour": 797.43,
+        "idle_outer_ip_MB_per_hour": 797.54,
+        "forest_percent": 32.92
+      }
+    },
+    "observers": {
+      "forest": {
+        "balanced_percent": 34.58,
+        "confusion": {
+          "burst": {
+            "burst": 165,
+            "even": 134,
+            "idle": 181
+          },
+          "even": {
+            "burst": 154,
+            "even": 156,
+            "idle": 170
+          },
+          "idle": {
+            "burst": 141,
+            "even": 162,
+            "idle": 177
+          }
+        }
+      },
+      "centroid": {
+        "balanced_percent": 33.19,
+        "confusion": {
+          "burst": {
+            "burst": 191,
+            "even": 209,
+            "idle": 80
+          },
+          "even": {
+            "burst": 187,
+            "even": 223,
+            "idle": 70
+          },
+          "idle": {
+            "burst": 191,
+            "even": 225,
+            "idle": 64
+          }
+        }
+      },
+      "timing_centroid": {
+        "balanced_percent": 33.26,
+        "confusion": {
+          "burst": {
+            "burst": 203,
+            "even": 147,
+            "idle": 130
+          },
+          "even": {
+            "burst": 193,
+            "even": 132,
+            "idle": 155
+          },
+          "idle": {
+            "burst": 198,
+            "even": 138,
+            "idle": 144
+          }
+        }
+      },
+      "idle_active": {
+        "balanced_percent": 49.79,
+        "confusion": {
+          "active": {
+            "active": 946,
+            "idle": 14
+          },
+          "idle": {
+            "active": 475,
+            "idle": 5
+          }
+        }
+      }
+    },
+    "all_completed": {
+      "training": 60,
+      "test": {
+        "sessions": 60,
+        "echoes": 11520,
+        "period_counts_ms": {
+          "6": 36,
+          "8": 4,
+          "10": 18,
+          "12": 2
+        },
+        "median_session_p50_ms": 135.7,
+        "median_session_p95_ms": 146.0,
+        "max_ms": 286.8,
+        "packets_per_second": 275.0,
+        "outer_ip_MB_per_hour": 1103.12,
+        "idle_outer_ip_MB_per_hour": 1103.28
+      },
+      "balanced_percent": {
+        "forest": 34.58,
+        "centroid": 33.19,
+        "timing_centroid": 33.26,
+        "idle_active": 49.79
+      }
+    }
+  },
+  "paired": {
+    "forest": {
+      "sessions": 60,
+      "delta_pp": -65.42,
+      "percentile_95_pp": [
+        -67.78,
+        -62.99
+      ]
+    },
+    "centroid": {
+      "sessions": 60,
+      "delta_pp": -56.53,
+      "percentile_95_pp": [
+        -57.99,
+        -55.0
+      ]
+    },
+    "timing_centroid": {
+      "sessions": 60,
+      "delta_pp": -59.65,
+      "percentile_95_pp": [
+        -61.94,
+        -57.36
+      ]
+    },
+    "idle_active": {
+      "sessions": 60,
+      "delta_pp": -50.21,
+      "percentile_95_pp": [
+        -50.73,
+        -49.58
+      ]
+    }
+  }
+}

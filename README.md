@@ -2,58 +2,80 @@
 
 **Client-side traffic shaping for OpenVPN and IKEv2/IPsec**
 
-[Rust implementation](rust/README.md) · [OpenVPN paper](paper/breakwater.pdf) · [IPsec supplement](paper/ipsec.pdf) · [Replay the analysis](#reproduce-the-analysis) · [Follow-up research](research/README.md)
+[Read the paper](paper/responsive.pdf) · [Compare with DAITA](#breakwater-and-mullvad-daita) · [Rust implementation](rust/README.md) · [Replay the study](#reproduce-the-analysis) · [Data and methods](research/responsive/README.md)
 
-Breakwater aims to make quiet periods and bursts of activity harder to distinguish on a VPN connection. The entry tunnel can use **OpenVPN** or **IKEv2/IPsec (strongSwan)**. Both paths require a **separate OpenVPN TCP exit**. The gateways can run stock software.
+A VPN encrypts the content of a message. The time it was sent and the size of the reply can still be visible on the access link. Breakwater experiments with making quiet periods, regular messages and bursts look more alike to a passive observer.
 
-| Entry tunnel | Exit tunnel | Lab evidence |
+The client sends a paced stream through two tunnels. When applications are quiet, encrypted diagnostic replies supply cover. As traffic increases, application records replace some of that cover. Both gateways can run stock software.
+
+Think of [constant-bitrate Opus audio with silence suppression turned off](https://www.rfc-editor.org/rfc/rfc7587#section-3.1.2). Breakwater applies a similar idea to tunnel bytes. The client keeps a steady budget during silence, while TCP and the network still influence the packets an observer sees.
+
+| Entry | Separate exit | Evidence |
 | --- | --- | --- |
-| OpenVPN over UDP or TCP | OpenVPN over TCP | [Original study with a UDP entry](paper/breakwater.pdf) |
-| IKEv2/IPsec via strongSwan | OpenVPN over TCP | [Hybrid study](research/ipsec.md) |
+| OpenVPN over UDP or TCP | OpenVPN over TCP | [Encrypted UDP entry trials](research/responsive/release-http.json) · [Original study](paper/breakwater.pdf) |
+| IKEv2/IPsec via strongSwan | OpenVPN over TCP | [Encrypted ESP trials](research/responsive/release-ike.json) · [IPsec study](paper/ipsec.pdf) |
 
-The client paces the inner TCP stream. When applications are quiet, encrypted diagnostic replies supply cover. Application data replaces part of that cover as traffic picks up. The **Economy** schedule keeps running even at idle, so [bandwidth and latency costs](#who-might-benefit) matter.
+> [!WARNING]
+> **Experimental.** The fastest schedule can use **over 1.5 GB per hour** including overhead, even while idle. Both recent one-hour tests of the embedded client ended in a timeout. No live Mullvad comparison or physical iPhone endurance test was performed. Use only where you have permission to run both tunnels and sustained diagnostic traffic.
 
-Use the [standalone Rust implementation](rust/README.md) only where you have permission to run two tunnels and send sustained diagnostic traffic. The results below come from earlier Linux lab experiments with a proprietary VPN client that remains outside this repository. You can [replay the results](#reproduce-the-analysis) offline without a VPN account.
+## Faster service on a stock exit
 
-On Linux, run `make rust-check` to test and build the relay without starting a VPN. The [setup guide](rust/README.md) covers the dedicated exit client, lab requirements and verified entry modes. To reuse the scheduler or build a provider adapter, see the [Rust crates](rust/README.md#reuse-the-rust-crates).
+[Research paper](paper/responsive.pdf) · [LaTeX source](paper/responsive.tex) · [Results and controls](research/responsive/comparison.md) · [Experiments that did not advance](research/responsive/experiments.md)
 
-### Userspace adapter and capacity
+The portable Rust adapter now measures the path before admitting application traffic. It uses authenticated probes and the spacing of startup replies to choose one fixed period. A verified response can reach the application while the bytes still occupy the TCP receive window. This shortens delivery time without issuing extra read grants.
 
-The [MIT userspace TCP adapter](rust/transport) runs over an existing IPv4 packet tunnel on Unix. It shares scheduled read-ahead with the Linux relay. A host must still supply the packet tunnel, authenticated decoder, DNS and traffic policy. The [implementation appendix](paper/breakwater.pdf#page=12) separates these tests from the earlier classifier experiments.
+In [48 paired HTTP and HTTP/3 scenarios](research/responsive/release-pages.json), each session moved 375 KiB of verified bodies in each direction. All 96 sessions completed. The responsive clock finished first in all 48 pairs. The **median paired speedup was 4.36×** (95% stratified bootstrap interval 4.33–4.71×) against the original Breakwater schedule.
 
-| Check | Result | Limit of the result |
-| --- | --- | --- |
-| [Fixed-rate packing](rust/core/examples/capacity.csv) | A single slot fits 841 IP bytes. Continuous 1,280-byte datagrams carry at most about 175 kbit/s of UDP payload in this model. | No link loss or codec stalls |
-| [Buffered delivery](rust/transport/src/tests.rs) | The decoder saw the third queued record two periods earlier on the short-path setting. | Best case with three full records already present |
-| [Queued replies](rust/core/src/queued_tests.rs) | The userspace policy delivered all 44 application records and stayed connected for three periods at 56, 84 and 140 ms round trips. | Synthetic, lossless stream with fixed read and write grants |
-| [Delayed TCP](rust/transport/src/mobile_tests.rs) | Four application exchanges completed at each tested round trip up to 334 ms. At 300 ms they also resumed after a 450 ms return pause. | Two simulated TCP endpoints. The larger receive window may change burst patterns. |
-| [Sustained downloads](rust/transport/src/sustained_tests.rs) | All 61 small queries completed in each 182.4 s simulation. With one TCP download, the slowest took 760 ms at 35 ms RTT and 1,178 ms at 320 ms RTT. | Synthetic lossless FIFO, virtual clock, no device or privacy inference |
-| [Long sessions](rust/core/src/controller_tests.rs) | 19,000 accounting periods, one admission on the reference path | Virtual clock, no device uptime claim |
-| [Upload pressure](rust/relay/src/relay.rs) | Pause input at 48 queued IP packets and resume when space opens. | The OS can still drop excess traffic |
+| Median over the same 48 pairs | Reference | Responsive |
+| --- | ---: | ---: |
+| GET and POST, including setup | 41.94 s | 9.95 s |
+| Download payload | 147 kbit/s | 565 kbit/s |
+| Upload payload | 149 kbit/s | 692 kbit/s |
+| Concurrent echo p95 | 2,428.7 ms | 474.5 ms |
+| Entry data during the transfer | 3.69 MB | 4.67 MB |
 
-Under sustained load the userspace adapter can send one-way padding and limit the advertised receive window on eligible TCP flows. The 192 kbit/s ceiling is unchanged. The updated return pattern may affect observability. The classifier results below predate [these changes](rust/README.md#sustained-downloads).
+**Much of this gain comes from using more bandwidth.** A separate [900-attempt study](research/responsive/comparison.md#what-changes-when-the-data-budget-is-held-fixed) compared five settings. At the same nominal stream rate, HTTP improved by 1.07× and HTTPS by 1.03×. Busy echo traffic took longer. The chart uses fixed observation windows. A faster transfer can finish sooner even while consuming more bytes per second.
+
+![Speed and observed entry bytes across four settings, each relative to the 38 ms reference](research/responsive/budgets.svg)
+
+### What an observer could still learn
+
+The [main encrypted trials](research/responsive/comparison.md#how-the-newer-adapter-compares-with-its-own-reference) paired both Breakwater schedules on the same synthetic workloads. The table shows balanced accuracy for a forest predicting idle, regular or burst activity. Chance is 33.33%. The test pairs include only sessions that completed on both schedules.
+
+| Workload | Test pairs | Reference | Responsive | Median session p95 |
+| --- | ---: | ---: | ---: | ---: |
+| [OpenVPN · busy echo](research/responsive/release-busy.json) | 58/90 | 71.77% | 33.62% | 1,106 → 234 ms |
+| [IKEv2 · busy echo](research/responsive/release-ike.json) | 90/90 | 74.81% | 31.94% | 1,063 → 175 ms |
+| [OpenVPN · HTTP](research/responsive/release-http.json) | 60/60 | 100.00% | 33.06% | 3,847 → 709 ms |
+| [OpenVPN · 60% of each schedule’s capacity](research/responsive/release-load.json) | 75/90 | 92.78% | 34.22% | 876 → 658 ms |
+
+An accuracy near chance describes one observer on one task. In a separate [whole-session test](research/responsive/sensitivity.json) at 60% nominal load, only 64/108 held-out pairs completed on both schedules. On the responsive arm, a rule using **only whether the session finished** distinguished activity from silence with 60.42% balanced accuracy (chance 50%). Some source failures occurred inside the lab generator.
+
+### What changed after those tests
+
+* [`e9f174c`](https://github.com/pwnsdx/breakwater/commit/e9f174c56a4c1f03ff79ba29aa0057978f627b45) supplied the encrypted transfer and recognition results above. On [five simulated entry links with embedded engines](research/responsive/integration.md), all 30 paired HTTPS workloads finished sooner. The median gains were 2.45× with OpenVPN and 2.52× with IKEv2.
+* [`6291fae`](https://github.com/pwnsdx/breakwater/commit/6291fae7f11752961f6eae91b6f0a6db283541fe) improved recovery across multiple TCP gaps. In the [final programmed-loss series](research/responsive/losses.json) it completed **157/160** attempts versus **102/160** before. Three attempts failed the initial latency check. The new sender’s visibility under loss remains open.
+* With that later sender, both [124-second embedded tests](research/responsive/continuity.csv) verified 1,180 replies despite 46 programmed drops each. **Both one-hour attempts timed out.** The last full checkpoints were at 59 and 36 minutes. The tests shared a Mac. Their timing alone cannot identify the cause. The [interrupted collections](research/responsive/integration.md#interrupted-collections) have their own register and contribute no efficacy estimates.
 
 ## Breakwater and Mullvad DAITA
 
-Both designs aim to reduce what a passive observer can learn from encrypted packet sizes, directions and timing on the client’s access link.
+**A credible experimental alternative for stock gateways. Equivalence to production DAITA remains untested.** Both designs address packet sizes, directions and timing on the access link. [The detailed comparison](research/responsive/comparison.md) separates the deployed design, the public lab configurations and the newer Breakwater measurements.
 
-| Design choice | Breakwater · Economy | [Mullvad DAITA v2](https://mullvad.net/en/blog/daita-version-2-now-available-on-all-platforms) |
+| Design choice | Breakwater · responsive adapter | [Mullvad DAITA v2](https://mullvad.net/en/blog/daita-version-2-now-available-on-all-platforms) |
 | --- | --- | --- |
-| Who shapes the traffic? | Client software, with an OpenVPN or IKEv2/IPsec entry and an OpenVPN TCP exit | DAITA-capable WireGuard client and relay |
-| How are downloads shaped? | Paced reads influence TCP flow control. Diagnostic replies supply cover. | Both endpoints insert cover under coordinated policies. |
-| Packet sizes | With the original OpenVPN UDP entry, a full write typically yielded a 1,016-byte outer IPv4 packet. TCP can vary the result. | Pads tunnel packets to a common size. |
-| Connection setup | Six probes select a reserve. The 38 ms schedule stays fixed. | The relay assigns a dynamic configuration per connection. |
-| Cost when idle | Sustained cover even during silence | Depends on the assigned policy and traffic |
-| Evidence | Short synthetic sessions in an isolated Linux lab | Deployed service with a private policy distribution |
-| Censorship resistance | Untested. The regular clock may be recognizable. | [Separate from Mullvad’s anti-censorship features](https://mullvad.net/en/help/connecting-to-mullvad-vpn-from-restrictive-locations) |
+| Who shapes traffic? | Client with an OpenVPN or IKEv2/IPsec entry and a separate OpenVPN TCP exit | DAITA-capable WireGuard client and relay |
+| How are downloads shaped? | Diagnostic replies and paced TCP receive space influence the exit | A cooperating relay generates cover traffic directly |
+| Packet sizes | Fixed stream grants. ACKs, segmentation and retries can still vary. | Pads packets to a common size |
+| Connection setup | Authenticated measurements choose a period before application traffic | Relay assigns a randomized configuration for each connection |
+| Idle cost | Continuous cover, up to 1.3824 GB/h in stream bytes before overhead | Depends on the policy and traffic. No matched hourly measurement. |
+| Evidence | Synthetic workloads, two entry protocols and explicit failure counts | Deployed service with a changing policy distribution |
+| Censorship resistance | Untested. The regular clock may be recognizable. | [Separate from Mullvad’s anti-censorship measures](https://mullvad.net/en/help/connecting-to-mullvad-vpn-from-restrictive-locations) |
 
 ### What we actually measured
 
-The DAITA comparison used Breakwater with an **OpenVPN UDP entry**. The [strongSwan experiment](#can-strongswan-carry-breakwater) ran separately. **No live Mullvad sessions were measured.**
+The following table concerns the **original Breakwater Economy clock** with an OpenVPN UDP entry. Mirror and Paired use Mullvad’s public DAITA-capable engine in the isolated lab. Mirror repeats four historical client machines at both ends. Paired rotates 24 client and relay policy pairs derived from a public research artifact. Neither reproduces the deployed policy distribution. [Configuration details and sources](METHODS.md#public-reference-configurations)
 
-Mirror and Paired use Mullvad’s public DAITA-capable engine with two lab configurations. Mirror repeats four historical client machines at both ends. Paired rotates 24 client and relay policy pairs derived from a public research artifact. [Configuration details and sources](METHODS.md#public-reference-configurations)
-
-| Held-out metric | Breakwater | DAITA lab · Mirror | DAITA lab · Paired | Stock OpenVPN | WireGuard |
+| Held-out metric | Breakwater · original | DAITA lab · Mirror | DAITA lab · Paired | Stock OpenVPN | WireGuard |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Correct activity labels out of 96 | 24 | 79 | 80 | 96 | 96 |
 | Correct even vs. burst labels out of 64 | 31 | 48 | 57 | 64 | 64 |
@@ -65,7 +87,7 @@ Mirror and Paired use Mullvad’s public DAITA-capable engine with two lab confi
 
 Each arm contributed 16 held-out sessions lasting 10.8 seconds. Hourly volumes extrapolate those short measurements. The primary centroid classifier distinguished idle, evenly spaced and bursty traffic. Random guessing averages 32 correct labels out of 96. A below-chance result can reflect a poor classifier.
 
-**Three of six planned comparisons passed.** The classifier identified fewer Breakwater windows against both references. Breakwater used fewer bytes than Mirror in all 16 blocks, but beat Paired on cost in only five despite the lower pooled ratio. Both references delivered bursts faster in every block. The experiment cannot establish superiority to production DAITA.
+**Three of six planned comparisons passed.** The classifier identified fewer Breakwater windows against both references. Breakwater used fewer bytes than Mirror in all 16 blocks. Against Paired, [a few large savings lowered the total](research/responsive/comparison.md#why-is-the-pooled-byte-cost-lower-despite-only-five-wins) even though Breakwater used more data in 11 of 16 blocks. Both references delivered bursts faster in every block. The experiment cannot establish superiority to production DAITA.
 
 ### A later experiment reduced download delay
 
@@ -82,9 +104,46 @@ The five-arm comparison predates read-ahead. A separate follow-up enabled read-a
 
 ### Who might benefit?
 
-The design is most relevant to research on short, low-volume messaging where the *timing of an exchange* could be sensitive. Brief idle windows on the revised build imply approximately 233 MB/h if sustained. Its inner stream ceiling is 192 kbit/s per direction before overhead. The measured delays and sustained cover make it a poor fit for calls, games, streaming, large transfers or metered connections.
+Breakwater is most useful for experiments on short, low-volume messaging where the *timing of an exchange* could be sensitive. The reference clock has a 192 kbit/s stream ceiling per direction. The fastest responsive setting budgets 1.536 Mbit/s per direction. Useful payload is lower. The data cost, delays and unresolved timeouts make it a poor fit for metered connections, calls, games and streaming.
 
-We have no evidence that Breakwater conceals VPN use, resists blocking in mainland China or protects a person against an observer watching both ends of a connection. It is experimental and unsuitable as a sole safeguard for high-risk communication.
+We have no evidence that Breakwater conceals VPN use, resists blocking in mainland China or protects a person against an observer watching both ends of a connection. It is unsuitable as a sole safeguard for high-risk communication.
+
+## Using the Rust implementation
+
+The [Linux CLI](rust/README.md#run-in-a-private-network-namespace) keeps the reference clock. Integrators can opt into the new policy in the [userspace adapter](rust/README.md#choosing-a-clock-before-application-traffic) after obtaining consent for the higher cost. The host supplies the IPv4 tunnel, authenticated decoder, DNS and traffic policy. The public repository contains the standalone Rust implementation. Older and embedded integration studies also used an external VPN client.
+
+On Linux, `make rust-check` tests and builds the relay without starting a VPN. See the [setup guide](rust/README.md) for entry requirements and the [crate guide](rust/README.md#reuse-the-rust-crates) for embedding.
+
+### Could another VPN client support it?
+
+Yes, if its developers can control the packet path and integrate a compatible local OpenVPN client. For example, [Viscosity](https://www.sparklabs.com/viscosity/) is an OpenVPN client. We have not tested it or built a Viscosity integration. Importing an ordinary VPN profile alone cannot add this feature.
+
+| Requirement | Why it matters |
+| --- | --- |
+| Two simultaneous tunnels, with permission for sustained diagnostic traffic | The exit must be reachable through the entry. A single permitted connection is insufficient. |
+| A compatible OpenVPN TCP exit | The adapter depends on authenticated MTU load replies and predictable record overhead. A UDP-only or WireGuard-only service cannot supply this exit. |
+| A local client that reports authenticated replies | The [client patch](rust/codec/README.md) exposes receipts normally consumed by OpenVPN. Both servers can remain unchanged. |
+| Control of routing, DNS and failure handling | The host must keep the exit inside the entry, block unsupported traffic including IPv6 and prevent bypass during setup or failure. |
+
+The [compatibility checks](rust/README.md#what-was-checked) used specific versions and paths. Gateway policies, negotiated framing and the startup latency check can still prevent admission. The Rust libraries are MIT licensed. Redistributing the modified OpenVPN client carries [separate license obligations](rust/codec/README.md#license).
+
+[How this differs from earlier client-only designs](research/responsive/comparison.md#what-is-distinctive-about-the-stock-exit)
+
+### Userspace adapter and capacity
+
+The [reference implementation appendix](paper/breakwater.pdf#page=12) describes the earlier clock. Its capacity limits and tests below remain relevant to the CLI.
+
+| Check | Result | Limit of the result |
+| --- | --- | --- |
+| [Fixed-rate packing](rust/core/examples/capacity.csv) | A single slot fits 841 IP bytes. Continuous 1,280-byte datagrams carry at most about 175 kbit/s of UDP payload in this model. | No link loss or codec stalls |
+| [Buffered delivery](rust/transport/src/tests.rs) | The decoder saw the third queued record two periods earlier on the short-path setting. | Best case with three full records already present |
+| [Queued replies](rust/core/src/queued_tests.rs) | The userspace policy delivered all 44 application records and stayed connected for three periods at 56, 84 and 140 ms round trips. | Synthetic, lossless stream with fixed read and write grants |
+| [Delayed TCP](rust/transport/src/mobile_tests.rs) | Four application exchanges completed at each tested round trip up to 334 ms. At 300 ms they also resumed after a 450 ms return pause. | Two simulated TCP endpoints. The larger receive window may change burst patterns. |
+| [Sustained downloads](rust/transport/src/sustained_tests.rs) | All 61 small queries completed in each 182.4 s simulation. With one TCP download, the slowest took 760 ms at 35 ms RTT and 1,178 ms at 320 ms RTT. | Synthetic lossless FIFO, virtual clock, no device or privacy inference |
+| [Long sessions](rust/core/src/controller_tests.rs) | 19,000 accounting periods, one admission on the reference path | Virtual clock, no device uptime claim |
+| [Upload pressure](rust/relay/src/relay.rs) | Pause input at 48 queued IP packets and resume when space opens. | The OS can still drop excess traffic |
+
+Under sustained load the userspace adapter can send one-way padding and [limit the advertised receive window on eligible TCP flows](rust/README.md#sharing-a-stream-under-load).
 
 ## Seven follow-up investigations
 
@@ -141,25 +200,24 @@ The two label columns use separately trained centroid classifiers. Uniform guess
 
 ## Reproduce the analysis
 
-Use Python 3.10 or later. The replay uses the standard library and runs offline. From the repository root, run
+From the repository root, use Python 3.12 or newer. The archive replays need no network access, VPN account or packet capture.
 
 ```sh
-make verify
-make model
+make verify              # Unit tests, integrity checks and historical replays
+make model               # Small read-ahead example
+make responsive-replay   # Measured data, forests, statistics and tables
 ```
 
-Without Make, use
+The [reproduction guide](research/responsive/README.md#reproduce-the-analysis) describes the additional dependencies. The Rust experiments use cached dependencies. Neural training runs on CPU and takes longer. These checks are independent of one another.
 
 ```sh
-python3 -m unittest discover -s tests
-python3 -m analysis.replay --check
-python3 -m analysis.research --check
-python3 -m analysis.read_ahead
+make responsive-model                     # Virtual network and controls
+make responsive-proof                     # Integer assertions with Z3
+make responsive-temporal PYTHON=python3   # Optional PyTorch observers
+make responsive-paper                     # Typeset the checked LaTeX supplement
 ```
 
-The verifier checks the ten original data files and four follow-up datasets against their SHA-256 manifests, reconstructs the scheduled workloads and recomputes the classifiers, matched tests, bootstrap screens and figures. It compares all generated outputs byte for byte with the saved versions. The model prints a synthetic three-tick example of early delivery and delayed feedback.
-
-To regenerate the outputs after editing the analysis, run `make replay`. To compile the paper, run `make paper` with pdfLaTeX, Latin Modern, TikZ, booktabs, fancyhdr, microtype, hyperref and bookmark installed. Use `make ipsec-paper` for the IPsec supplement. Both PDFs are included for readers without TeX. Different TeX releases can produce different PDF bytes.
+Use `make replay` to regenerate the original analysis. Use `make paper` and `make ipsec-paper` for the two historical papers. All three PDFs are included. Different TeX releases can produce different PDF bytes.
 
 ## Explore the experiments
 
@@ -176,6 +234,8 @@ To regenerate the outputs after editing the analysis, run `make replay`. To comp
 
 ## Citation and licensing
 
-For the software, cite *Breakwater — Client-side traffic shaping for OpenVPN and IKEv2/IPsec*, pwnsdx, 2026 ([CITATION.cff](CITATION.cff)). Include the commit used. The [original paper](paper/breakwater.tex) and [IPsec supplement](paper/ipsec.tex) describe separate experiments.
+For the main results, cite *Breakwater — Faster fixed-rate service on a stock VPN exit*, pwnsdx (2026). [Download the PDF](paper/responsive.pdf) or [copy the BibTeX entries for the three papers](paper/breakwater.bib).
 
-The [Rust relay and its tests](rust/LICENSE) and the [analysis and build files](LICENSE) use the MIT license. The separate [OpenVPN client patch](rust/codec/README.md#license) uses GPLv2 with OpenVPN’s linking exceptions. The [paper, documentation, measurements and results](LICENSE-DATA.md) are available under CC BY 4.0. Third-party projects retain their own licenses. This independent study has no affiliation with Mullvad, OpenVPN or strongSwan.
+For the software, cite *Breakwater — Client-side traffic shaping for OpenVPN and IKEv2/IPsec*, pwnsdx, 2026 ([CITATION.cff](CITATION.cff)). Include the commit used. The [responsive paper](paper/responsive.tex), [original paper](paper/breakwater.tex) and [IPsec supplement](paper/ipsec.tex) describe separate experiments.
+
+The [Rust relay, adapter and tests](rust/LICENSE) and the [analysis and build files](LICENSE) use the MIT license. The separate [OpenVPN client patch](rust/codec/README.md#license) uses GPLv2 with OpenVPN’s linking exceptions. The [paper, documentation, measurements and results](LICENSE-DATA.md) are available under CC BY 4.0. Third-party projects retain their own licenses. This independent study has no affiliation with Mullvad, OpenVPN or strongSwan.

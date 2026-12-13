@@ -1,0 +1,140 @@
+{
+  "verify-echo": {
+    "sha256": "feff729683b3e14f507db07fe211208a7e4a7723ff465c6fce18a01dd658769c",
+    "train": 45,
+    "test": 45,
+    "windows": 1080,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 1080,
+      "percent": 100.0
+    },
+    "responsive": {
+      "correct": 368,
+      "percent": 34.07
+    },
+    "paired": {
+      "sessions": 45,
+      "delta_pp": -65.93,
+      "percentile_95_pp": [
+        -69.17,
+        -62.59
+      ]
+    }
+  },
+  "verify-busy": {
+    "sha256": "e2730b3ba10f5a083e2f492ac26b3184c3c77977a69fbce419452c3aa0e4bc58",
+    "train": 60,
+    "test": 58,
+    "windows": 1392,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 988,
+      "percent": 70.98
+    },
+    "responsive": {
+      "correct": 500,
+      "percent": 35.92
+    },
+    "paired": {
+      "sessions": 58,
+      "delta_pp": -35.06,
+      "percentile_95_pp": [
+        -38.72,
+        -31.39
+      ]
+    }
+  },
+  "verify-ike": {
+    "sha256": "4398f8895084d64298a4085b4476d4519408d600b4a533e52d0a7a8482f903a8",
+    "train": 60,
+    "test": 58,
+    "windows": 1392,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 966,
+      "percent": 69.4
+    },
+    "responsive": {
+      "correct": 466,
+      "percent": 33.48
+    },
+    "paired": {
+      "sessions": 58,
+      "delta_pp": -35.92,
+      "percentile_95_pp": [
+        -39.66,
+        -32.26
+      ]
+    }
+  },
+  "verify-tls": {
+    "sha256": "29cf620af92837ffa40559b56cc36da7a9506b187d8bee6844ffb2037feb3ac1",
+    "train": 60,
+    "test": 57,
+    "windows": 342,
+    "chance_percent": 16.67,
+    "reference": {
+      "correct": 340,
+      "percent": 99.42
+    },
+    "responsive": {
+      "correct": 75,
+      "percent": 21.93
+    },
+    "paired": {
+      "sessions": 57,
+      "delta_pp": -77.49,
+      "percentile_95_pp": [
+        -82.46,
+        -71.93
+      ]
+    }
+  },
+  "verify-http": {
+    "sha256": "97f9a462ef197a95d78982b64dbf3d29fea5bdaf418a4668d50a85e2946d25c2",
+    "train": 44,
+    "test": 45,
+    "windows": 270,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 270,
+      "percent": 100.0
+    },
+    "responsive": {
+      "correct": 103,
+      "percent": 38.15
+    },
+    "paired": {
+      "sessions": 45,
+      "delta_pp": -61.85,
+      "percentile_95_pp": [
+        -67.04,
+        -57.04
+      ]
+    }
+  },
+  "utilization": {
+    "sha256": "b5fdd89c96447f1d829b349a549b495292f5cbdbf5f6ab45979d7811ed8fdf83",
+    "train": 60,
+    "test": 60,
+    "windows": 1440,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 1396,
+      "percent": 96.94
+    },
+    "responsive": {
+      "correct": 881,
+      "percent": 61.18
+    },
+    "paired": {
+      "sessions": 60,
+      "delta_pp": -35.76,
+      "percentile_95_pp": [
+        -38.33,
+        -33.12
+      ]
+    }
+  }
+}

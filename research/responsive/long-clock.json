@@ -1,0 +1,119 @@
+{
+  "sha256": "b5c0ecf6ce9f889e1048e8846cc505ffb0a13d556987c4a9834e9e96515c65c8",
+  "development": {
+    "attempts": 126,
+    "admitted": 110,
+    "full_train": 86,
+    "brake_changed": 5,
+    "six_probes": {
+      "period_counts_ms": {
+        "10": 5,
+        "12": 15,
+        "14": 15,
+        "16": 19,
+        "19": 20,
+        "22": 6,
+        "26": 13,
+        "32": 13,
+        "38": 4
+      },
+      "mean_share_of_capped_ceiling_percent": 92.16,
+      "below_75_percent_of_ceiling": 14,
+      "over_110_percent_of_cap": 6,
+      "over_150_percent_of_cap": 0,
+      "over_150_without_full_train": 0
+    },
+    "train": {
+      "period_counts_ms": {
+        "10": 5,
+        "12": 14,
+        "14": 22,
+        "16": 19,
+        "19": 20,
+        "22": 3,
+        "26": 14,
+        "32": 13
+      },
+      "mean_share_of_capped_ceiling_percent": 95.95,
+      "below_75_percent_of_ceiling": 0,
+      "over_110_percent_of_cap": 3,
+      "over_150_percent_of_cap": 0,
+      "over_150_without_full_train": 0
+    },
+    "brake": {
+      "period_counts_ms": {
+        "10": 5,
+        "12": 13,
+        "14": 23,
+        "16": 18,
+        "19": 20,
+        "22": 2,
+        "26": 15,
+        "32": 14
+      },
+      "mean_share_of_capped_ceiling_percent": 95.5,
+      "below_75_percent_of_ceiling": 0,
+      "over_110_percent_of_cap": 0,
+      "over_150_percent_of_cap": 0,
+      "over_150_without_full_train": 0
+    }
+  },
+  "holdout": {
+    "attempts": 252,
+    "admitted": 216,
+    "full_train": 167,
+    "brake_changed": 7,
+    "six_probes": {
+      "period_counts_ms": {
+        "10": 8,
+        "12": 23,
+        "14": 40,
+        "16": 42,
+        "19": 24,
+        "22": 16,
+        "26": 30,
+        "32": 30,
+        "38": 3
+      },
+      "mean_share_of_capped_ceiling_percent": 91.35,
+      "below_75_percent_of_ceiling": 28,
+      "over_110_percent_of_cap": 10,
+      "over_150_percent_of_cap": 0,
+      "over_150_without_full_train": 0
+    },
+    "train": {
+      "period_counts_ms": {
+        "10": 10,
+        "12": 27,
+        "14": 46,
+        "16": 40,
+        "19": 37,
+        "22": 7,
+        "26": 23,
+        "32": 26
+      },
+      "mean_share_of_capped_ceiling_percent": 96.26,
+      "below_75_percent_of_ceiling": 0,
+      "over_110_percent_of_cap": 7,
+      "over_150_percent_of_cap": 0,
+      "over_150_without_full_train": 0
+    },
+    "brake": {
+      "period_counts_ms": {
+        "10": 10,
+        "12": 25,
+        "14": 47,
+        "16": 38,
+        "19": 39,
+        "22": 7,
+        "26": 24,
+        "32": 26
+      },
+      "mean_share_of_capped_ceiling_percent": 96.09,
+      "below_75_percent_of_ceiling": 0,
+      "over_110_percent_of_cap": 1,
+      "over_150_percent_of_cap": 0,
+      "over_150_without_full_train": 0
+    }
+  }
+}

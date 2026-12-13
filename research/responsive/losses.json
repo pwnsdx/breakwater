@@ -1,0 +1,5566 @@
+{
+  "advance": {
+    "adjacent": {
+      "completion": {
+        "both": 31,
+        "first": 2,
+        "neither": 3,
+        "second": 12
+      },
+      "flight": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 319,
+        "full_loss_schedule": 47,
+        "outcomes": {
+          "complete": 33,
+          "timeout": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 1349
+      },
+      "growth": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 307,
+        "full_loss_schedule": 46,
+        "outcomes": {
+          "complete": 43,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 1759
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1274.5,
+          "other_down": 977,
+          "p50_ms": 173.8,
+          "p95_ms": 591.8
+        },
+        "growth": {
+          "max_ms": 918.7,
+          "other_down": 892,
+          "p50_ms": 160.0,
+          "p95_ms": 329.0
+        }
+      }
+    },
+    "all": {
+      "completion": {
+        "both": 31,
+        "first": 2,
+        "neither": 3,
+        "second": 12
+      },
+      "flight": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 319,
+        "full_loss_schedule": 47,
+        "outcomes": {
+          "complete": 33,
+          "timeout": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 1349
+      },
+      "growth": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 307,
+        "full_loss_schedule": 46,
+        "outcomes": {
+          "complete": 43,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 1759
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1274.5,
+          "other_down": 977,
+          "p50_ms": 173.8,
+          "p95_ms": 591.8
+        },
+        "growth": {
+          "max_ms": 918.7,
+          "other_down": 892,
+          "p50_ms": 160.0,
+          "p95_ms": 329.0
+        }
+      }
+    },
+    "methods": [
+      "flight",
+      "growth"
+    ],
+    "short_up": {
+      "completion": {
+        "both": 16,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 16,
+        "attempts": 16,
+        "erased": 48,
+        "full_loss_schedule": 16,
+        "outcomes": {
+          "complete": 16
+        },
+        "repairs_by_gap": {},
+        "verified": 656
+      },
+      "growth": {
+        "admitted": 16,
+        "attempts": 16,
+        "erased": 48,
+        "full_loss_schedule": 16,
+        "outcomes": {
+          "complete": 16
+        },
+        "repairs_by_gap": {},
+        "verified": 656
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1075.7,
+          "other_down": 434,
+          "p50_ms": 203.75,
+          "p95_ms": 481.25
+        },
+        "growth": {
+          "max_ms": 673.7,
+          "other_down": 411,
+          "p50_ms": 183.55,
+          "p95_ms": 315.15
+        }
+      }
+    },
+    "up_12": {
+      "completion": {
+        "both": 1,
+        "first": 1,
+        "neither": 2,
+        "second": 4
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 95,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 82
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 83,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 5,
+          "timeout": 3
+        },
+        "repairs_by_gap": {},
+        "verified": 201
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1274.5,
+          "other_down": 55,
+          "p50_ms": 151.6,
+          "p95_ms": 1158.4
+        },
+        "growth": {
+          "max_ms": 438.7,
+          "other_down": 48,
+          "p50_ms": 149.4,
+          "p95_ms": 329.0
+        }
+      }
+    },
+    "up_2": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 686.5,
+          "other_down": 191,
+          "p50_ms": 203.25,
+          "p95_ms": 390.95
+        },
+        "growth": {
+          "max_ms": 514.5,
+          "other_down": 195,
+          "p50_ms": 177.45,
+          "p95_ms": 277.45
+        }
+      }
+    },
+    "up_4": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1075.7,
+          "other_down": 243,
+          "p50_ms": 203.75,
+          "p95_ms": 616.6
+        },
+        "growth": {
+          "max_ms": 673.7,
+          "other_down": 216,
+          "p50_ms": 183.55,
+          "p95_ms": 349.9
+        }
+      }
+    },
+    "up_6": {
+      "completion": {
+        "both": 6,
+        "first": 0,
+        "neither": 0,
+        "second": 2
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 246
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1056.9,
+          "other_down": 199,
+          "p50_ms": 156.65,
+          "p95_ms": 610.5
+        },
+        "growth": {
+          "max_ms": 581.0,
+          "other_down": 168,
+          "p50_ms": 167.6,
+          "p95_ms": 354.2
+        }
+      }
+    },
+    "up_7": {
+      "completion": {
+        "both": 6,
+        "first": 0,
+        "neither": 0,
+        "second": 2
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 246
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1217.2,
+          "other_down": 207,
+          "p50_ms": 154.8,
+          "p95_ms": 637.3
+        },
+        "growth": {
+          "max_ms": 918.7,
+          "other_down": 195,
+          "p50_ms": 153.25,
+          "p95_ms": 328.65
+        }
+      }
+    },
+    "up_9": {
+      "completion": {
+        "both": 2,
+        "first": 1,
+        "neither": 1,
+        "second": 4
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 72,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 119
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 72,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 246
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1130.8,
+          "other_down": 82,
+          "p50_ms": 180.95,
+          "p95_ms": 929.85
+        },
+        "growth": {
+          "max_ms": 494.9,
+          "other_down": 70,
+          "p50_ms": 160.8,
+          "p95_ms": 330.85
+        }
+      }
+    }
+  },
+  "ceiling": {
+    "adjacent": {
+      "completion": {
+        "all": 29,
+        "incomplete": 19
+      },
+      "flight": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 308,
+        "full_loss_schedule": 46,
+        "outcomes": {
+          "complete": 31,
+          "timeout": 17
+        },
+        "repairs_by_gap": {},
+        "verified": 1314
+      },
+      "growth": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 306,
+        "full_loss_schedule": 44,
+        "outcomes": {
+          "complete": 42,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 1785
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1301.8,
+          "other_down": 666,
+          "p50_ms": 159.0,
+          "p95_ms": 341.7
+        },
+        "growth": {
+          "max_ms": 931.2,
+          "other_down": 625,
+          "p50_ms": 152.4,
+          "p95_ms": 277.8
+        },
+        "stretch": {
+          "max_ms": 1310.2,
+          "other_down": 691,
+          "p50_ms": 153.0,
+          "p95_ms": 351.6
+        },
+        "widen": {
+          "max_ms": 1039.7,
+          "other_down": 643,
+          "p50_ms": 154.3,
+          "p95_ms": 248.0
+        }
+      },
+      "stretch": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 312,
+        "full_loss_schedule": 48,
+        "outcomes": {
+          "complete": 35,
+          "timeout": 13
+        },
+        "repairs_by_gap": {},
+        "verified": 1491
+      },
+      "widen": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 312,
+        "full_loss_schedule": 48,
+        "outcomes": {
+          "complete": 48
+        },
+        "repairs_by_gap": {},
+        "verified": 2040
+      }
+    },
+    "all": {
+      "completion": {
+        "all": 29,
+        "incomplete": 19
+      },
+      "flight": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 308,
+        "full_loss_schedule": 46,
+        "outcomes": {
+          "complete": 31,
+          "timeout": 17
+        },
+        "repairs_by_gap": {},
+        "verified": 1314
+      },
+      "growth": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 306,
+        "full_loss_schedule": 44,
+        "outcomes": {
+          "complete": 42,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 1785
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1301.8,
+          "other_down": 666,
+          "p50_ms": 159.0,
+          "p95_ms": 341.7
+        },
+        "growth": {
+          "max_ms": 931.2,
+          "other_down": 625,
+          "p50_ms": 152.4,
+          "p95_ms": 277.8
+        },
+        "stretch": {
+          "max_ms": 1310.2,
+          "other_down": 691,
+          "p50_ms": 153.0,
+          "p95_ms": 351.6
+        },
+        "widen": {
+          "max_ms": 1039.7,
+          "other_down": 643,
+          "p50_ms": 154.3,
+          "p95_ms": 248.0
+        }
+      },
+      "stretch": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 312,
+        "full_loss_schedule": 48,
+        "outcomes": {
+          "complete": 35,
+          "timeout": 13
+        },
+        "repairs_by_gap": {},
+        "verified": 1491
+      },
+      "widen": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 312,
+        "full_loss_schedule": 48,
+        "outcomes": {
+          "complete": 48
+        },
+        "repairs_by_gap": {},
+        "verified": 2040
+      }
+    },
+    "methods": [
+      "flight",
+      "growth",
+      "stretch",
+      "widen"
+    ],
+    "short_up": {
+      "completion": {
+        "all": 8,
+        "incomplete": 0
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 855.1,
+          "other_down": 202,
+          "p50_ms": 181.85,
+          "p95_ms": 457.45
+        },
+        "growth": {
+          "max_ms": 642.1,
+          "other_down": 201,
+          "p50_ms": 179.4,
+          "p95_ms": 320.95
+        },
+        "stretch": {
+          "max_ms": 864.6,
+          "other_down": 211,
+          "p50_ms": 179.9,
+          "p95_ms": 446.05
+        },
+        "widen": {
+          "max_ms": 499.1,
+          "other_down": 204,
+          "p50_ms": 179.25,
+          "p95_ms": 270.15
+        }
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    },
+    "up_0": {
+      "completion": {
+        "all": 8,
+        "incomplete": 0
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 316.3,
+          "other_down": 8,
+          "p50_ms": 181.05,
+          "p95_ms": 197.6
+        },
+        "growth": {
+          "max_ms": 384.6,
+          "other_down": 7,
+          "p50_ms": 177.5,
+          "p95_ms": 187.55
+        },
+        "stretch": {
+          "max_ms": 344.1,
+          "other_down": 6,
+          "p50_ms": 177.0,
+          "p95_ms": 188.0
+        },
+        "widen": {
+          "max_ms": 452.8,
+          "other_down": 10,
+          "p50_ms": 175.6,
+          "p95_ms": 188.1
+        }
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    },
+    "up_10": {
+      "completion": {
+        "all": 2,
+        "incomplete": 6
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 80,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 85
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 78,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 255
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1038.4,
+          "other_down": 92,
+          "p50_ms": 141.4,
+          "p95_ms": 887.95
+        },
+        "growth": {
+          "max_ms": 754.1,
+          "other_down": 78,
+          "p50_ms": 152.5,
+          "p95_ms": 566.3
+        },
+        "stretch": {
+          "max_ms": 1075.6,
+          "other_down": 88,
+          "p50_ms": 148.7,
+          "p95_ms": 929.2
+        },
+        "widen": {
+          "max_ms": 667.5,
+          "other_down": 83,
+          "p50_ms": 145.45,
+          "p95_ms": 497.3
+        }
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 80,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 4,
+          "timeout": 4
+        },
+        "repairs_by_gap": {},
+        "verified": 170
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 80,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    },
+    "up_12": {
+      "completion": {
+        "all": 0,
+        "incomplete": 8
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 92,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 1,
+          "timeout": 7
+        },
+        "repairs_by_gap": {},
+        "verified": 39
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 92,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 4,
+          "timeout": 4
+        },
+        "repairs_by_gap": {},
+        "verified": 170
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 96,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 4,
+          "timeout": 4
+        },
+        "repairs_by_gap": {},
+        "verified": 170
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 96,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    },
+    "up_3": {
+      "completion": {
+        "all": 8,
+        "incomplete": 0
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 855.1,
+          "other_down": 202,
+          "p50_ms": 181.85,
+          "p95_ms": 457.45
+        },
+        "growth": {
+          "max_ms": 642.1,
+          "other_down": 201,
+          "p50_ms": 179.4,
+          "p95_ms": 320.95
+        },
+        "stretch": {
+          "max_ms": 864.6,
+          "other_down": 211,
+          "p50_ms": 179.9,
+          "p95_ms": 446.05
+        },
+        "widen": {
+          "max_ms": 499.1,
+          "other_down": 204,
+          "p50_ms": 179.25,
+          "p95_ms": 270.15
+        }
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    },
+    "up_6": {
+      "completion": {
+        "all": 6,
+        "incomplete": 2
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 255
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1068.2,
+          "other_down": 189,
+          "p50_ms": 161.45,
+          "p95_ms": 654.7
+        },
+        "growth": {
+          "max_ms": 931.2,
+          "other_down": 176,
+          "p50_ms": 144.4,
+          "p95_ms": 272.1
+        },
+        "stretch": {
+          "max_ms": 1054.4,
+          "other_down": 196,
+          "p50_ms": 156.2,
+          "p95_ms": 647.0
+        },
+        "widen": {
+          "max_ms": 924.2,
+          "other_down": 178,
+          "p50_ms": 157.05,
+          "p95_ms": 284.05
+        }
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 255
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    },
+    "up_8": {
+      "completion": {
+        "all": 5,
+        "incomplete": 3
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 64,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 255
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 64,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1301.8,
+          "other_down": 175,
+          "p50_ms": 147.2,
+          "p95_ms": 672.9
+        },
+        "growth": {
+          "max_ms": 923.7,
+          "other_down": 163,
+          "p50_ms": 144.6,
+          "p95_ms": 303.8
+        },
+        "stretch": {
+          "max_ms": 1310.2,
+          "other_down": 190,
+          "p50_ms": 142.1,
+          "p95_ms": 721.6
+        },
+        "widen": {
+          "max_ms": 1039.7,
+          "other_down": 168,
+          "p50_ms": 154.3,
+          "p95_ms": 281.8
+        }
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 64,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 5,
+          "timeout": 3
+        },
+        "repairs_by_gap": {},
+        "verified": 216
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 64,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    },
+    "zero_one": {
+      "completion": {
+        "all": 8,
+        "incomplete": 0
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "growth": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 316.3,
+          "other_down": 8,
+          "p50_ms": 181.05,
+          "p95_ms": 197.6
+        },
+        "growth": {
+          "max_ms": 384.6,
+          "other_down": 7,
+          "p50_ms": 177.5,
+          "p95_ms": 187.55
+        },
+        "stretch": {
+          "max_ms": 344.1,
+          "other_down": 6,
+          "p50_ms": 177.0,
+          "p95_ms": 188.0
+        },
+        "widen": {
+          "max_ms": 452.8,
+          "other_down": 10,
+          "p50_ms": 175.6,
+          "p95_ms": 188.1
+        }
+      },
+      "stretch": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      },
+      "widen": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 340
+      }
+    }
+  },
+  "confirm": {
+    "adjacent": {
+      "completion": {
+        "both": 104,
+        "first": 0,
+        "neither": 6,
+        "second": 50
+      },
+      "flight": {
+        "admitted": 159,
+        "attempts": 160,
+        "erased": 555,
+        "full_loss_schedule": 159,
+        "outcomes": {
+          "complete": 154,
+          "latency": 1,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 5082
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 994.1,
+          "other_down": 416,
+          "p50_ms": 170.1,
+          "p95_ms": 220.5
+        },
+        "single": {
+          "max_ms": 612.7,
+          "other_down": 424,
+          "p50_ms": 162.8,
+          "p95_ms": 202.35
+        }
+      },
+      "single": {
+        "admitted": 159,
+        "attempts": 160,
+        "erased": 558,
+        "full_loss_schedule": 159,
+        "outcomes": {
+          "complete": 104,
+          "latency": 1,
+          "timeout": 55
+        },
+        "repairs_by_gap": {},
+        "verified": 3404
+      }
+    },
+    "all": {
+      "completion": {
+        "both": 104,
+        "first": 0,
+        "neither": 6,
+        "second": 50
+      },
+      "flight": {
+        "admitted": 159,
+        "attempts": 160,
+        "erased": 555,
+        "full_loss_schedule": 159,
+        "outcomes": {
+          "complete": 154,
+          "latency": 1,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 5082
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 994.1,
+          "other_down": 416,
+          "p50_ms": 170.1,
+          "p95_ms": 220.5
+        },
+        "single": {
+          "max_ms": 612.7,
+          "other_down": 424,
+          "p50_ms": 162.8,
+          "p95_ms": 202.35
+        }
+      },
+      "single": {
+        "admitted": 159,
+        "attempts": 160,
+        "erased": 558,
+        "full_loss_schedule": 159,
+        "outcomes": {
+          "complete": 104,
+          "latency": 1,
+          "timeout": 55
+        },
+        "repairs_by_gap": {},
+        "verified": 3404
+      }
+    },
+    "down_0": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 0,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 329.6,
+          "other_down": 7,
+          "p50_ms": 186.7,
+          "p95_ms": 208.45
+        },
+        "single": {
+          "max_ms": 315.6,
+          "other_down": 9,
+          "p50_ms": 181.05,
+          "p95_ms": 202.7
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 0,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "down_1": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 10,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 516.3,
+          "other_down": 9,
+          "p50_ms": 170.95,
+          "p95_ms": 197.0
+        },
+        "single": {
+          "max_ms": 511.8,
+          "other_down": 14,
+          "p50_ms": 170.3,
+          "p95_ms": 198.5
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 10,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "down_2": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 20,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 540.9,
+          "other_down": 12,
+          "p50_ms": 164.2,
+          "p95_ms": 189.65
+        },
+        "single": {
+          "max_ms": 540.1,
+          "other_down": 20,
+          "p50_ms": 163.05,
+          "p95_ms": 186.95
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 20,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "down_3": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 30,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 567.1,
+          "other_down": 16,
+          "p50_ms": 177.0,
+          "p95_ms": 204.9
+        },
+        "single": {
+          "max_ms": 566.6,
+          "other_down": 16,
+          "p50_ms": 168.15,
+          "p95_ms": 191.65
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 30,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "down_4": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 40,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 560.4,
+          "other_down": 14,
+          "p50_ms": 165.8,
+          "p95_ms": 213.75
+        },
+        "single": {
+          "max_ms": 569.4,
+          "other_down": 19,
+          "p50_ms": 157.5,
+          "p95_ms": 202.85
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 40,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "down_5": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 50,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 994.1,
+          "other_down": 27,
+          "p50_ms": 174.9,
+          "p95_ms": 229.8
+        },
+        "single": {
+          "max_ms": 612.7,
+          "other_down": 24,
+          "p50_ms": 156.8,
+          "p95_ms": 201.5
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 50,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "down_6": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 60,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 589.0,
+          "other_down": 21,
+          "p50_ms": 177.2,
+          "p95_ms": 227.75
+        },
+        "single": {
+          "max_ms": 587.9,
+          "other_down": 12,
+          "p50_ms": 159.1,
+          "p95_ms": 214.1
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 60,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "down_7": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 70,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 616.1,
+          "other_down": 32,
+          "p50_ms": 171.5,
+          "p95_ms": 240.0
+        },
+        "single": {
+          "max_ms": 599.8,
+          "other_down": 26,
+          "p50_ms": 171.3,
+          "p95_ms": 217.6
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 70,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "methods": [
+      "single",
+      "flight"
+    ],
+    "short_up": {
+      "completion": {
+        "both": 4,
+        "first": 0,
+        "neither": 2,
+        "second": 34
+      },
+      "flight": {
+        "admitted": 39,
+        "attempts": 40,
+        "erased": 135,
+        "full_loss_schedule": 39,
+        "outcomes": {
+          "complete": 38,
+          "latency": 1,
+          "timeout": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 1254
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 517.2,
+          "other_down": 87,
+          "p50_ms": 137.85,
+          "p95_ms": 248.55
+        },
+        "single": {
+          "max_ms": 544.1,
+          "other_down": 80,
+          "p50_ms": 140.05,
+          "p95_ms": 263.45
+        }
+      },
+      "single": {
+        "admitted": 39,
+        "attempts": 40,
+        "erased": 138,
+        "full_loss_schedule": 39,
+        "outcomes": {
+          "complete": 4,
+          "latency": 1,
+          "timeout": 35
+        },
+        "repairs_by_gap": {},
+        "verified": 104
+      }
+    },
+    "up_0": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 0,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 337.6,
+          "other_down": 21,
+          "p50_ms": 171.3,
+          "p95_ms": 197.15
+        },
+        "single": {
+          "max_ms": 347.9,
+          "other_down": 21,
+          "p50_ms": 172.3,
+          "p95_ms": 199.05
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 0,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "up_1": {
+      "completion": {
+        "both": 10,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 10,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 514.1,
+          "other_down": 170,
+          "p50_ms": 170.55,
+          "p95_ms": 212.15
+        },
+        "single": {
+          "max_ms": 520.3,
+          "other_down": 183,
+          "p50_ms": 164.85,
+          "p95_ms": 204.95
+        }
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 10,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      }
+    },
+    "up_2": {
+      "completion": {
+        "both": 4,
+        "first": 0,
+        "neither": 0,
+        "second": 6
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 20,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 517.2,
+          "other_down": 87,
+          "p50_ms": 137.85,
+          "p95_ms": 248.55
+        },
+        "single": {
+          "max_ms": 544.1,
+          "other_down": 80,
+          "p50_ms": 140.05,
+          "p95_ms": 263.45
+        }
+      },
+      "single": {
+        "admitted": 9,
+        "attempts": 10,
+        "erased": 18,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 4,
+          "latency": 1,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 104
+      }
+    },
+    "up_3": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 0,
+        "second": 10
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 30,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 30,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "timeout": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_4": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 0,
+        "second": 10
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 40,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 330
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 40,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "timeout": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_5": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 2,
+        "second": 8
+      },
+      "flight": {
+        "admitted": 9,
+        "attempts": 10,
+        "erased": 45,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 8,
+          "latency": 1,
+          "timeout": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 264
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 50,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "timeout": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_6": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 2,
+        "second": 8
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 60,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 8,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 264
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 60,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "timeout": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_7": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 2,
+        "second": 8
+      },
+      "flight": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 70,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "complete": 8,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 264
+      },
+      "single": {
+        "admitted": 10,
+        "attempts": 10,
+        "erased": 70,
+        "full_loss_schedule": 10,
+        "outcomes": {
+          "timeout": 10
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "zero_one": {
+      "completion": {
+        "both": 40,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 40,
+        "attempts": 40,
+        "erased": 20,
+        "full_loss_schedule": 40,
+        "outcomes": {
+          "complete": 40
+        },
+        "repairs_by_gap": {},
+        "verified": 1320
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 516.3,
+          "other_down": 207,
+          "p50_ms": 170.65,
+          "p95_ms": 199.85
+        },
+        "single": {
+          "max_ms": 520.3,
+          "other_down": 227,
+          "p50_ms": 170.0,
+          "p95_ms": 198.5
+        }
+      },
+      "single": {
+        "admitted": 40,
+        "attempts": 40,
+        "erased": 20,
+        "full_loss_schedule": 40,
+        "outcomes": {
+          "complete": 40
+        },
+        "repairs_by_gap": {},
+        "verified": 1320
+      }
+    }
+  },
+  "final": {
+    "adjacent": {
+      "completion": {
+        "both": 65,
+        "first": 0,
+        "neither": 1,
+        "second": 30
+      },
+      "map": {
+        "admitted": 95,
+        "attempts": 96,
+        "erased": 412,
+        "full_loss_schedule": 95,
+        "outcomes": {
+          "complete": 95,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 3617
+      },
+      "paired": {
+        "map": {
+          "max_ms": 954.5,
+          "other_down": 407,
+          "p50_ms": 185.8,
+          "p95_ms": 227.2
+        },
+        "single": {
+          "max_ms": 1139.4,
+          "other_down": 409,
+          "p50_ms": 197.5,
+          "p95_ms": 245.1
+        }
+      },
+      "single": {
+        "admitted": 95,
+        "attempts": 96,
+        "erased": 414,
+        "full_loss_schedule": 94,
+        "outcomes": {
+          "channel": 1,
+          "complete": 65,
+          "latency": 1,
+          "timeout": 29
+        },
+        "repairs_by_gap": {},
+        "verified": 2505
+      }
+    },
+    "all": {
+      "completion": {
+        "both": 101,
+        "first": 1,
+        "neither": 2,
+        "second": 56
+      },
+      "map": {
+        "admitted": 157,
+        "attempts": 160,
+        "erased": 597,
+        "full_loss_schedule": 157,
+        "outcomes": {
+          "complete": 157,
+          "latency": 3
+        },
+        "repairs_by_gap": {},
+        "verified": 5959
+      },
+      "paired": {
+        "map": {
+          "max_ms": 1172.4,
+          "other_down": 706,
+          "p50_ms": 185.8,
+          "p95_ms": 237.1
+        },
+        "single": {
+          "max_ms": 1512.7,
+          "other_down": 711,
+          "p50_ms": 191.6,
+          "p95_ms": 249.6
+        }
+      },
+      "single": {
+        "admitted": 159,
+        "attempts": 160,
+        "erased": 606,
+        "full_loss_schedule": 158,
+        "outcomes": {
+          "channel": 1,
+          "complete": 102,
+          "latency": 1,
+          "timeout": 56
+        },
+        "repairs_by_gap": {},
+        "verified": 3946
+      }
+    },
+    "down_0": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 480.1,
+          "other_down": 15,
+          "p50_ms": 170.15,
+          "p95_ms": 190.0
+        },
+        "single": {
+          "max_ms": 387.1,
+          "other_down": 19,
+          "p50_ms": 164.45,
+          "p95_ms": 179.75
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_1": {
+      "completion": {
+        "both": 6,
+        "first": 0,
+        "neither": 0,
+        "second": 2
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 8,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 715.4,
+          "other_down": 34,
+          "p50_ms": 156.8,
+          "p95_ms": 243.05
+        },
+        "single": {
+          "max_ms": 1139.4,
+          "other_down": 49,
+          "p50_ms": 148.65,
+          "p95_ms": 202.2
+        }
+      },
+      "single": {
+        "admitted": 7,
+        "attempts": 8,
+        "erased": 7,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "channel": 1,
+          "complete": 6,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 242
+      }
+    },
+    "down_12": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 96,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 747.6,
+          "other_down": 34,
+          "p50_ms": 190.0,
+          "p95_ms": 384.15
+        },
+        "single": {
+          "max_ms": 752.8,
+          "other_down": 41,
+          "p50_ms": 162.7,
+          "p95_ms": 485.6
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 96,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_2": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 540.7,
+          "other_down": 8,
+          "p50_ms": 163.1,
+          "p95_ms": 205.5
+        },
+        "single": {
+          "max_ms": 545.0,
+          "other_down": 16,
+          "p50_ms": 165.1,
+          "p95_ms": 196.85
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_2_step_2": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 549.9,
+          "other_down": 22,
+          "p50_ms": 197.95,
+          "p95_ms": 233.7
+        },
+        "single": {
+          "max_ms": 549.6,
+          "other_down": 26,
+          "p50_ms": 173.1,
+          "p95_ms": 241.7
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_3_step_2": {
+      "completion": {
+        "both": 7,
+        "first": 1,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 7,
+        "attempts": 8,
+        "erased": 21,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "complete": 7,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 259
+      },
+      "paired": {
+        "map": {
+          "max_ms": 561.5,
+          "other_down": 38,
+          "p50_ms": 168.1,
+          "p95_ms": 311.4
+        },
+        "single": {
+          "max_ms": 554.4,
+          "other_down": 54,
+          "p50_ms": 140.1,
+          "p95_ms": 217.2
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_3_step_3": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 541.9,
+          "other_down": 24,
+          "p50_ms": 171.9,
+          "p95_ms": 235.25
+        },
+        "single": {
+          "max_ms": 540.3,
+          "other_down": 33,
+          "p50_ms": 183.1,
+          "p95_ms": 216.3
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_4": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 954.5,
+          "other_down": 9,
+          "p50_ms": 199.15,
+          "p95_ms": 297.1
+        },
+        "single": {
+          "max_ms": 592.1,
+          "other_down": 29,
+          "p50_ms": 182.4,
+          "p95_ms": 272.55
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_4_step_2": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 580.9,
+          "other_down": 40,
+          "p50_ms": 199.05,
+          "p95_ms": 329.65
+        },
+        "single": {
+          "max_ms": 579.0,
+          "other_down": 27,
+          "p50_ms": 194.05,
+          "p95_ms": 327.8
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "down_7": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 598.4,
+          "other_down": 39,
+          "p50_ms": 197.15,
+          "p95_ms": 307.4
+        },
+        "single": {
+          "max_ms": 607.9,
+          "other_down": 20,
+          "p50_ms": 215.8,
+          "p95_ms": 330.1
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "methods": [
+      "single",
+      "map"
+    ],
+    "short_up": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 2,
+        "second": 38
+      },
+      "map": {
+        "admitted": 46,
+        "attempts": 48,
+        "erased": 136,
+        "full_loss_schedule": 46,
+        "outcomes": {
+          "complete": 46,
+          "latency": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 1748
+      },
+      "paired": {
+        "map": {
+          "max_ms": 1172.4,
+          "other_down": 241,
+          "p50_ms": 146.8,
+          "p95_ms": 228.0
+        },
+        "single": {
+          "max_ms": 1512.7,
+          "other_down": 230,
+          "p50_ms": 141.1,
+          "p95_ms": 270.2
+        }
+      },
+      "single": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 144,
+        "full_loss_schedule": 48,
+        "outcomes": {
+          "complete": 8,
+          "timeout": 40
+        },
+        "repairs_by_gap": {},
+        "verified": 360
+      }
+    },
+    "spaced": {
+      "completion": {
+        "both": 36,
+        "first": 1,
+        "neither": 1,
+        "second": 26
+      },
+      "map": {
+        "admitted": 62,
+        "attempts": 64,
+        "erased": 185,
+        "full_loss_schedule": 62,
+        "outcomes": {
+          "complete": 62,
+          "latency": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 2342
+      },
+      "paired": {
+        "map": {
+          "max_ms": 1172.4,
+          "other_down": 299,
+          "p50_ms": 182.1,
+          "p95_ms": 246.5
+        },
+        "single": {
+          "max_ms": 1512.7,
+          "other_down": 302,
+          "p50_ms": 157.15,
+          "p95_ms": 255.05
+        }
+      },
+      "single": {
+        "admitted": 64,
+        "attempts": 64,
+        "erased": 192,
+        "full_loss_schedule": 64,
+        "outcomes": {
+          "complete": 37,
+          "timeout": 27
+        },
+        "repairs_by_gap": {},
+        "verified": 1441
+      }
+    },
+    "up_0": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 361.5,
+          "other_down": 23,
+          "p50_ms": 191.6,
+          "p95_ms": 236.0
+        },
+        "single": {
+          "max_ms": 432.9,
+          "other_down": 12,
+          "p50_ms": 202.25,
+          "p95_ms": 217.4
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 0,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "up_1": {
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 8,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 504.6,
+          "other_down": 179,
+          "p50_ms": 174.45,
+          "p95_ms": 213.2
+        },
+        "single": {
+          "max_ms": 795.9,
+          "other_down": 155,
+          "p50_ms": 198.1,
+          "p95_ms": 234.65
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 8,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      }
+    },
+    "up_12": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 0,
+        "second": 8
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 96,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 95,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_2": {
+      "completion": {
+        "both": 3,
+        "first": 0,
+        "neither": 0,
+        "second": 5
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 379.2,
+          "other_down": 66,
+          "p50_ms": 154.6,
+          "p95_ms": 219.3
+        },
+        "single": {
+          "max_ms": 467.4,
+          "other_down": 68,
+          "p50_ms": 134.7,
+          "p95_ms": 180.1
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 135
+      }
+    },
+    "up_2_step_2": {
+      "completion": {
+        "both": 1,
+        "first": 0,
+        "neither": 0,
+        "second": 7
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 276.5,
+          "other_down": 20,
+          "p50_ms": 139.0,
+          "p95_ms": 199.7
+        },
+        "single": {
+          "max_ms": 281.8,
+          "other_down": 24,
+          "p50_ms": 129.4,
+          "p95_ms": 198.8
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 16,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 1,
+          "timeout": 7
+        },
+        "repairs_by_gap": {},
+        "verified": 45
+      }
+    },
+    "up_3_step_2": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 0,
+        "second": 8
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_3_step_3": {
+      "completion": {
+        "both": 3,
+        "first": 0,
+        "neither": 0,
+        "second": 5
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "paired": {
+        "map": {
+          "max_ms": 591.9,
+          "other_down": 108,
+          "p50_ms": 136.0,
+          "p95_ms": 236.7
+        },
+        "single": {
+          "max_ms": 784.0,
+          "other_down": 95,
+          "p50_ms": 147.5,
+          "p95_ms": 341.6
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 135
+      }
+    },
+    "up_4": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 1,
+        "second": 7
+      },
+      "map": {
+        "admitted": 7,
+        "attempts": 8,
+        "erased": 28,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "complete": 7,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 273
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_4_step_2": {
+      "completion": {
+        "both": 1,
+        "first": 0,
+        "neither": 1,
+        "second": 6
+      },
+      "map": {
+        "admitted": 7,
+        "attempts": 8,
+        "erased": 28,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "complete": 7,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 259
+      },
+      "paired": {
+        "map": {
+          "max_ms": 1172.4,
+          "other_down": 47,
+          "p50_ms": 343.6,
+          "p95_ms": 1015.5
+        },
+        "single": {
+          "max_ms": 1512.7,
+          "other_down": 43,
+          "p50_ms": 365.0,
+          "p95_ms": 1415.7
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 1,
+          "timeout": 7
+        },
+        "repairs_by_gap": {},
+        "verified": 45
+      }
+    },
+    "up_7": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 0,
+        "second": 8
+      },
+      "map": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 304
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "zero_one": {
+      "completion": {
+        "both": 30,
+        "first": 0,
+        "neither": 0,
+        "second": 2
+      },
+      "map": {
+        "admitted": 32,
+        "attempts": 32,
+        "erased": 16,
+        "full_loss_schedule": 32,
+        "outcomes": {
+          "complete": 32
+        },
+        "repairs_by_gap": {},
+        "verified": 1216
+      },
+      "paired": {
+        "map": {
+          "max_ms": 715.4,
+          "other_down": 251,
+          "p50_ms": 174.95,
+          "p95_ms": 213.85
+        },
+        "single": {
+          "max_ms": 1139.4,
+          "other_down": 235,
+          "p50_ms": 197.55,
+          "p95_ms": 207.65
+        }
+      },
+      "single": {
+        "admitted": 31,
+        "attempts": 32,
+        "erased": 15,
+        "full_loss_schedule": 31,
+        "outcomes": {
+          "channel": 1,
+          "complete": 30,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 1154
+      }
+    }
+  },
+  "instrumented": {
+    "adjacent": {
+      "aligned": {
+        "admitted": 71,
+        "attempts": 72,
+        "erased": 175,
+        "full_loss_schedule": 70,
+        "outcomes": {
+          "complete": 70,
+          "latency": 1,
+          "timeout": 1
+        },
+        "repairs_by_gap": {
+          "1": 35,
+          "2": 26,
+          "3": 17,
+          "4": 8
+        },
+        "verified": 2520
+      },
+      "completion": {
+        "both": 45,
+        "first": 0,
+        "neither": 2,
+        "second": 25
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 574.5,
+          "other_down": 388,
+          "p50_ms": 163.0,
+          "p95_ms": 249.7
+        },
+        "single": {
+          "max_ms": 664.9,
+          "other_down": 378,
+          "p50_ms": 165.7,
+          "p95_ms": 242.0
+        }
+      },
+      "single": {
+        "admitted": 69,
+        "attempts": 72,
+        "erased": 170,
+        "full_loss_schedule": 68,
+        "outcomes": {
+          "complete": 45,
+          "latency": 3,
+          "timeout": 24
+        },
+        "repairs_by_gap": {
+          "1": 11
+        },
+        "verified": 1620
+      }
+    },
+    "all": {
+      "aligned": {
+        "admitted": 71,
+        "attempts": 72,
+        "erased": 175,
+        "full_loss_schedule": 70,
+        "outcomes": {
+          "complete": 70,
+          "latency": 1,
+          "timeout": 1
+        },
+        "repairs_by_gap": {
+          "1": 35,
+          "2": 26,
+          "3": 17,
+          "4": 8
+        },
+        "verified": 2520
+      },
+      "completion": {
+        "both": 45,
+        "first": 0,
+        "neither": 2,
+        "second": 25
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 574.5,
+          "other_down": 388,
+          "p50_ms": 163.0,
+          "p95_ms": 249.7
+        },
+        "single": {
+          "max_ms": 664.9,
+          "other_down": 378,
+          "p50_ms": 165.7,
+          "p95_ms": 242.0
+        }
+      },
+      "single": {
+        "admitted": 69,
+        "attempts": 72,
+        "erased": 170,
+        "full_loss_schedule": 68,
+        "outcomes": {
+          "complete": 45,
+          "latency": 3,
+          "timeout": 24
+        },
+        "repairs_by_gap": {
+          "1": 11
+        },
+        "verified": 1620
+      }
+    },
+    "down_1": {
+      "aligned": {
+        "admitted": 8,
+        "attempts": 9,
+        "erased": 8,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 288
+      },
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 1,
+        "second": 0
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 483.8,
+          "other_down": 16,
+          "p50_ms": 145.0,
+          "p95_ms": 175.55
+        },
+        "single": {
+          "max_ms": 511.7,
+          "other_down": 36,
+          "p50_ms": 163.6,
+          "p95_ms": 220.5
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 9,
+        "erased": 8,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 288
+      }
+    },
+    "down_2": {
+      "aligned": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 18,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      },
+      "completion": {
+        "both": 9,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 574.5,
+          "other_down": 32,
+          "p50_ms": 165.1,
+          "p95_ms": 214.4
+        },
+        "single": {
+          "max_ms": 458.7,
+          "other_down": 29,
+          "p50_ms": 161.8,
+          "p95_ms": 197.3
+        }
+      },
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 18,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      }
+    },
+    "down_3": {
+      "aligned": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 27,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      },
+      "completion": {
+        "both": 8,
+        "first": 0,
+        "neither": 0,
+        "second": 1
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 522.9,
+          "other_down": 79,
+          "p50_ms": 155.85,
+          "p95_ms": 279.25
+        },
+        "single": {
+          "max_ms": 664.9,
+          "other_down": 65,
+          "p50_ms": 161.5,
+          "p95_ms": 235.1
+        }
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 9,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 288
+      }
+    },
+    "down_4": {
+      "aligned": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 36,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      },
+      "completion": {
+        "both": 9,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 496.4,
+          "other_down": 21,
+          "p50_ms": 179.1,
+          "p95_ms": 276.2
+        },
+        "single": {
+          "max_ms": 523.6,
+          "other_down": 26,
+          "p50_ms": 170.5,
+          "p95_ms": 283.4
+        }
+      },
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 36,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      }
+    },
+    "methods": [
+      "single",
+      "aligned"
+    ],
+    "short_up": {
+      "aligned": {
+        "admitted": 27,
+        "attempts": 27,
+        "erased": 77,
+        "full_loss_schedule": 26,
+        "outcomes": {
+          "complete": 26,
+          "timeout": 1
+        },
+        "repairs_by_gap": {
+          "1": 26,
+          "2": 26,
+          "3": 17,
+          "4": 8
+        },
+        "verified": 936
+      },
+      "completion": {
+        "both": 2,
+        "first": 0,
+        "neither": 1,
+        "second": 24
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 339.2,
+          "other_down": 56,
+          "p50_ms": 132.95,
+          "p95_ms": 226.55
+        },
+        "single": {
+          "max_ms": 349.7,
+          "other_down": 44,
+          "p50_ms": 127.3,
+          "p95_ms": 218.45
+        }
+      },
+      "single": {
+        "admitted": 26,
+        "attempts": 27,
+        "erased": 75,
+        "full_loss_schedule": 25,
+        "outcomes": {
+          "complete": 2,
+          "latency": 1,
+          "timeout": 24
+        },
+        "repairs_by_gap": {
+          "1": 2
+        },
+        "verified": 72
+      }
+    },
+    "up_1": {
+      "aligned": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 9,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {
+          "1": 9
+        },
+        "verified": 324
+      },
+      "completion": {
+        "both": 9,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 469.4,
+          "other_down": 184,
+          "p50_ms": 155.8,
+          "p95_ms": 277.7
+        },
+        "single": {
+          "max_ms": 482.0,
+          "other_down": 178,
+          "p50_ms": 166.3,
+          "p95_ms": 254.6
+        }
+      },
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 9,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {
+          "1": 9
+        },
+        "verified": 324
+      }
+    },
+    "up_2": {
+      "aligned": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 18,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {
+          "1": 9,
+          "2": 9
+        },
+        "verified": 324
+      },
+      "completion": {
+        "both": 2,
+        "first": 0,
+        "neither": 0,
+        "second": 7
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 339.2,
+          "other_down": 56,
+          "p50_ms": 132.95,
+          "p95_ms": 226.55
+        },
+        "single": {
+          "max_ms": 349.7,
+          "other_down": 44,
+          "p50_ms": 127.3,
+          "p95_ms": 218.45
+        }
+      },
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 18,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 7
+        },
+        "repairs_by_gap": {
+          "1": 2
+        },
+        "verified": 72
+      }
+    },
+    "up_3": {
+      "aligned": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 27,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {
+          "1": 9,
+          "2": 9,
+          "3": 9
+        },
+        "verified": 324
+      },
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 0,
+        "second": 9
+      },
+      "single": {
+        "admitted": 8,
+        "attempts": 9,
+        "erased": 24,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "latency": 1,
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_4": {
+      "aligned": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8,
+          "timeout": 1
+        },
+        "repairs_by_gap": {
+          "1": 8,
+          "2": 8,
+          "3": 8,
+          "4": 8
+        },
+        "verified": 288
+      },
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 1,
+        "second": 8
+      },
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 33,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "timeout": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "zero_one": {
+      "aligned": {
+        "admitted": 17,
+        "attempts": 18,
+        "erased": 17,
+        "full_loss_schedule": 17,
+        "outcomes": {
+          "complete": 17,
+          "latency": 1
+        },
+        "repairs_by_gap": {
+          "1": 9
+        },
+        "verified": 612
+      },
+      "completion": {
+        "both": 17,
+        "first": 0,
+        "neither": 1,
+        "second": 0
+      },
+      "paired": {
+        "aligned": {
+          "max_ms": 483.8,
+          "other_down": 200,
+          "p50_ms": 146.1,
+          "p95_ms": 216.7
+        },
+        "single": {
+          "max_ms": 511.7,
+          "other_down": 214,
+          "p50_ms": 166.3,
+          "p95_ms": 250.7
+        }
+      },
+      "single": {
+        "admitted": 17,
+        "attempts": 18,
+        "erased": 17,
+        "full_loss_schedule": 17,
+        "outcomes": {
+          "complete": 17,
+          "latency": 1
+        },
+        "repairs_by_gap": {
+          "1": 9
+        },
+        "verified": 612
+      }
+    }
+  },
+  "long": {
+    "adjacent": {
+      "completion": {
+        "both": 9,
+        "first": 1,
+        "neither": 15,
+        "second": 23
+      },
+      "flight": {
+        "admitted": 47,
+        "attempts": 48,
+        "erased": 339,
+        "full_loss_schedule": 46,
+        "outcomes": {
+          "complete": 32,
+          "latency": 1,
+          "timeout": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 1290
+      },
+      "four": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 335,
+        "full_loss_schedule": 44,
+        "outcomes": {
+          "complete": 10,
+          "timeout": 38
+        },
+        "repairs_by_gap": {},
+        "verified": 432
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1077.4,
+          "other_down": 251,
+          "p50_ms": 151.9,
+          "p95_ms": 489.4
+        },
+        "four": {
+          "max_ms": 1040.4,
+          "other_down": 274,
+          "p50_ms": 154.3,
+          "p95_ms": 520.5
+        }
+      }
+    },
+    "all": {
+      "completion": {
+        "both": 9,
+        "first": 1,
+        "neither": 15,
+        "second": 23
+      },
+      "flight": {
+        "admitted": 47,
+        "attempts": 48,
+        "erased": 339,
+        "full_loss_schedule": 46,
+        "outcomes": {
+          "complete": 32,
+          "latency": 1,
+          "timeout": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 1290
+      },
+      "four": {
+        "admitted": 48,
+        "attempts": 48,
+        "erased": 335,
+        "full_loss_schedule": 44,
+        "outcomes": {
+          "complete": 10,
+          "timeout": 38
+        },
+        "repairs_by_gap": {},
+        "verified": 432
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1077.4,
+          "other_down": 251,
+          "p50_ms": 151.9,
+          "p95_ms": 489.4
+        },
+        "four": {
+          "max_ms": 1040.4,
+          "other_down": 274,
+          "p50_ms": 154.3,
+          "p95_ms": 520.5
+        }
+      }
+    },
+    "methods": [
+      "four",
+      "flight"
+    ],
+    "short_up": {
+      "completion": {
+        "both": 9,
+        "first": 1,
+        "neither": 0,
+        "second": 6
+      },
+      "flight": {
+        "admitted": 15,
+        "attempts": 16,
+        "erased": 68,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 604
+      },
+      "four": {
+        "admitted": 16,
+        "attempts": 16,
+        "erased": 72,
+        "full_loss_schedule": 16,
+        "outcomes": {
+          "complete": 10,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 432
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1077.4,
+          "other_down": 251,
+          "p50_ms": 151.9,
+          "p95_ms": 489.4
+        },
+        "four": {
+          "max_ms": 1040.4,
+          "other_down": 274,
+          "p50_ms": 154.3,
+          "p95_ms": 520.5
+        }
+      }
+    },
+    "up_12": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 5,
+        "second": 3
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 96,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 5
+        },
+        "repairs_by_gap": {},
+        "verified": 112
+      },
+      "four": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 88,
+        "full_loss_schedule": 5,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_4": {
+      "completion": {
+        "both": 7,
+        "first": 1,
+        "neither": 0,
+        "second": 0
+      },
+      "flight": {
+        "admitted": 7,
+        "attempts": 8,
+        "erased": 28,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "complete": 7,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 276
+      },
+      "four": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 32,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 1077.4,
+          "other_down": 187,
+          "p50_ms": 138.1,
+          "p95_ms": 405.9
+        },
+        "four": {
+          "max_ms": 1040.4,
+          "other_down": 210,
+          "p50_ms": 154.3,
+          "p95_ms": 438.4
+        }
+      }
+    },
+    "up_5": {
+      "completion": {
+        "both": 2,
+        "first": 0,
+        "neither": 0,
+        "second": 6
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 40,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 328
+      },
+      "four": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 40,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 104
+      },
+      "paired": {
+        "flight": {
+          "max_ms": 882.2,
+          "other_down": 64,
+          "p50_ms": 178.1,
+          "p95_ms": 649.05
+        },
+        "four": {
+          "max_ms": 882.5,
+          "other_down": 64,
+          "p50_ms": 184.05,
+          "p95_ms": 669.1
+        }
+      }
+    },
+    "up_6": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 2,
+        "second": 6
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 246
+      },
+      "four": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 48,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_7": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 2,
+        "second": 6
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "complete": 6,
+          "timeout": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 246
+      },
+      "four": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 56,
+        "full_loss_schedule": 8,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_9": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 6,
+        "second": 2
+      },
+      "flight": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 71,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 82
+      },
+      "four": {
+        "admitted": 8,
+        "attempts": 8,
+        "erased": 71,
+        "full_loss_schedule": 7,
+        "outcomes": {
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    }
+  },
+  "masked": {
+    "all": {
+      "compact": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 30
+        },
+        "repairs_by_gap": {},
+        "verified": 1125
+      },
+      "completion": {
+        "both": 29,
+        "first": 1,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 82,
+        "full_loss_schedule": 29,
+        "outcomes": {
+          "complete": 29,
+          "timeout": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 1091
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 889.3,
+          "other_down": 833,
+          "p50_ms": 156.6,
+          "p95_ms": 331.3
+        },
+        "map": {
+          "max_ms": 982.6,
+          "other_down": 889,
+          "p50_ms": 149.1,
+          "p95_ms": 307.8
+        }
+      }
+    },
+    "methods": [
+      "compact",
+      "map"
+    ],
+    "short_up": {
+      "compact": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 30
+        },
+        "repairs_by_gap": {},
+        "verified": 1125
+      },
+      "completion": {
+        "both": 29,
+        "first": 1,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 82,
+        "full_loss_schedule": 29,
+        "outcomes": {
+          "complete": 29,
+          "timeout": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 1091
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 889.3,
+          "other_down": 833,
+          "p50_ms": 156.6,
+          "p95_ms": 331.3
+        },
+        "map": {
+          "max_ms": 982.6,
+          "other_down": 889,
+          "p50_ms": 149.1,
+          "p95_ms": 307.8
+        }
+      }
+    },
+    "spaced": {
+      "compact": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 30
+        },
+        "repairs_by_gap": {},
+        "verified": 1125
+      },
+      "completion": {
+        "both": 29,
+        "first": 1,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 82,
+        "full_loss_schedule": 29,
+        "outcomes": {
+          "complete": 29,
+          "timeout": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 1091
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 889.3,
+          "other_down": 833,
+          "p50_ms": 156.6,
+          "p95_ms": 331.3
+        },
+        "map": {
+          "max_ms": 982.6,
+          "other_down": 889,
+          "p50_ms": 149.1,
+          "p95_ms": 307.8
+        }
+      }
+    },
+    "up_2_step_2": {
+      "compact": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 12,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "completion": {
+        "both": 5,
+        "first": 1,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 10,
+        "full_loss_schedule": 5,
+        "outcomes": {
+          "complete": 5,
+          "timeout": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 191
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 610.1,
+          "other_down": 129,
+          "p50_ms": 144.6,
+          "p95_ms": 243.7
+        },
+        "map": {
+          "max_ms": 562.4,
+          "other_down": 135,
+          "p50_ms": 153.9,
+          "p95_ms": 242.6
+        }
+      }
+    },
+    "up_2_step_3": {
+      "compact": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 12,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "completion": {
+        "both": 6,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 12,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 564.0,
+          "other_down": 151,
+          "p50_ms": 157.95,
+          "p95_ms": 292.05
+        },
+        "map": {
+          "max_ms": 567.4,
+          "other_down": 166,
+          "p50_ms": 154.3,
+          "p95_ms": 265.15
+        }
+      }
+    },
+    "up_3_step_2": {
+      "compact": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "completion": {
+        "both": 6,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 708.8,
+          "other_down": 152,
+          "p50_ms": 155.8,
+          "p95_ms": 326.1
+        },
+        "map": {
+          "max_ms": 726.7,
+          "other_down": 185,
+          "p50_ms": 150.2,
+          "p95_ms": 365.75
+        }
+      }
+    },
+    "up_3_step_3": {
+      "compact": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "completion": {
+        "both": 6,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 651.6,
+          "other_down": 211,
+          "p50_ms": 163.05,
+          "p95_ms": 283.8
+        },
+        "map": {
+          "max_ms": 634.3,
+          "other_down": 194,
+          "p50_ms": 146.3,
+          "p95_ms": 283.45
+        }
+      }
+    },
+    "up_4_step_2": {
+      "compact": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 24,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "completion": {
+        "both": 6,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "map": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 24,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 225
+      },
+      "paired": {
+        "compact": {
+          "max_ms": 889.3,
+          "other_down": 190,
+          "p50_ms": 169.5,
+          "p95_ms": 370.75
+        },
+        "map": {
+          "max_ms": 982.6,
+          "other_down": 209,
+          "p50_ms": 155.25,
+          "p95_ms": 369.05
+        }
+      }
+    }
+  },
+  "pilot": {
+    "adjacent": {
+      "single": {
+        "admitted": 72,
+        "attempts": 72,
+        "erased": 180,
+        "full_loss_schedule": 72,
+        "outcomes": {
+          "complete": 49,
+          "timeout": 23
+        },
+        "repairs_by_gap": {},
+        "verified": 1764
+      }
+    },
+    "all": {
+      "single": {
+        "admitted": 72,
+        "attempts": 72,
+        "erased": 180,
+        "full_loss_schedule": 72,
+        "outcomes": {
+          "complete": 49,
+          "timeout": 23
+        },
+        "repairs_by_gap": {},
+        "verified": 1764
+      }
+    },
+    "down_1": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 9,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      }
+    },
+    "down_2": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 18,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      }
+    },
+    "down_3": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 27,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      }
+    },
+    "down_4": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 36,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      }
+    },
+    "methods": [
+      "single"
+    ],
+    "short_up": {
+      "single": {
+        "admitted": 27,
+        "attempts": 27,
+        "erased": 81,
+        "full_loss_schedule": 27,
+        "outcomes": {
+          "complete": 4,
+          "timeout": 23
+        },
+        "repairs_by_gap": {},
+        "verified": 144
+      }
+    },
+    "up_1": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 9,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 324
+      }
+    },
+    "up_2": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 18,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 108
+      }
+    },
+    "up_3": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 27,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "complete": 1,
+          "timeout": 8
+        },
+        "repairs_by_gap": {},
+        "verified": 36
+      }
+    },
+    "up_4": {
+      "single": {
+        "admitted": 9,
+        "attempts": 9,
+        "erased": 36,
+        "full_loss_schedule": 9,
+        "outcomes": {
+          "timeout": 9
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "zero_one": {
+      "single": {
+        "admitted": 18,
+        "attempts": 18,
+        "erased": 18,
+        "full_loss_schedule": 18,
+        "outcomes": {
+          "complete": 18
+        },
+        "repairs_by_gap": {},
+        "verified": 648
+      }
+    }
+  },
+  "separate": {
+    "all": {
+      "completion": {
+        "both": 7,
+        "first": 2,
+        "neither": 19,
+        "second": 2
+      },
+      "paired": {
+        "single": {
+          "max_ms": 958.2,
+          "other_down": 210,
+          "p50_ms": 144.6,
+          "p95_ms": 355.4
+        },
+        "widen": {
+          "max_ms": 997.9,
+          "other_down": 195,
+          "p50_ms": 143.6,
+          "p95_ms": 342.2
+        }
+      },
+      "single": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 9,
+          "timeout": 21
+        },
+        "repairs_by_gap": {},
+        "verified": 306
+      },
+      "widen": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 9,
+          "timeout": 21
+        },
+        "repairs_by_gap": {},
+        "verified": 306
+      }
+    },
+    "methods": [
+      "single",
+      "widen"
+    ],
+    "short_up": {
+      "completion": {
+        "both": 7,
+        "first": 2,
+        "neither": 19,
+        "second": 2
+      },
+      "paired": {
+        "single": {
+          "max_ms": 958.2,
+          "other_down": 210,
+          "p50_ms": 144.6,
+          "p95_ms": 355.4
+        },
+        "widen": {
+          "max_ms": 997.9,
+          "other_down": 195,
+          "p50_ms": 143.6,
+          "p95_ms": 342.2
+        }
+      },
+      "single": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 9,
+          "timeout": 21
+        },
+        "repairs_by_gap": {},
+        "verified": 306
+      },
+      "widen": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 9,
+          "timeout": 21
+        },
+        "repairs_by_gap": {},
+        "verified": 306
+      }
+    },
+    "spaced": {
+      "completion": {
+        "both": 7,
+        "first": 2,
+        "neither": 19,
+        "second": 2
+      },
+      "paired": {
+        "single": {
+          "max_ms": 958.2,
+          "other_down": 210,
+          "p50_ms": 144.6,
+          "p95_ms": 355.4
+        },
+        "widen": {
+          "max_ms": 997.9,
+          "other_down": 195,
+          "p50_ms": 143.6,
+          "p95_ms": 342.2
+        }
+      },
+      "single": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 9,
+          "timeout": 21
+        },
+        "repairs_by_gap": {},
+        "verified": 306
+      },
+      "widen": {
+        "admitted": 30,
+        "attempts": 30,
+        "erased": 84,
+        "full_loss_schedule": 30,
+        "outcomes": {
+          "complete": 9,
+          "timeout": 21
+        },
+        "repairs_by_gap": {},
+        "verified": 306
+      }
+    },
+    "up_2_step_2": {
+      "completion": {
+        "both": 2,
+        "first": 1,
+        "neither": 3,
+        "second": 0
+      },
+      "paired": {
+        "single": {
+          "max_ms": 707.2,
+          "other_down": 55,
+          "p50_ms": 194.5,
+          "p95_ms": 486.3
+        },
+        "widen": {
+          "max_ms": 704.7,
+          "other_down": 49,
+          "p50_ms": 196.7,
+          "p95_ms": 488.35
+        }
+      },
+      "single": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 12,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 3
+        },
+        "repairs_by_gap": {},
+        "verified": 102
+      },
+      "widen": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 12,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 4
+        },
+        "repairs_by_gap": {},
+        "verified": 68
+      }
+    },
+    "up_2_step_3": {
+      "completion": {
+        "both": 2,
+        "first": 1,
+        "neither": 3,
+        "second": 0
+      },
+      "paired": {
+        "single": {
+          "max_ms": 361.1,
+          "other_down": 48,
+          "p50_ms": 130.55,
+          "p95_ms": 253.4
+        },
+        "widen": {
+          "max_ms": 361.8,
+          "other_down": 47,
+          "p50_ms": 114.85,
+          "p95_ms": 219.75
+        }
+      },
+      "single": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 12,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 3
+        },
+        "repairs_by_gap": {},
+        "verified": 102
+      },
+      "widen": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 12,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 4
+        },
+        "repairs_by_gap": {},
+        "verified": 68
+      }
+    },
+    "up_3_step_2": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 4,
+        "second": 2
+      },
+      "single": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      },
+      "widen": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 2,
+          "timeout": 4
+        },
+        "repairs_by_gap": {},
+        "verified": 68
+      }
+    },
+    "up_3_step_3": {
+      "completion": {
+        "both": 3,
+        "first": 0,
+        "neither": 3,
+        "second": 0
+      },
+      "paired": {
+        "single": {
+          "max_ms": 958.2,
+          "other_down": 107,
+          "p50_ms": 144.6,
+          "p95_ms": 446.3
+        },
+        "widen": {
+          "max_ms": 997.9,
+          "other_down": 99,
+          "p50_ms": 141.4,
+          "p95_ms": 461.4
+        }
+      },
+      "single": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 3
+        },
+        "repairs_by_gap": {},
+        "verified": 102
+      },
+      "widen": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 18,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 3
+        },
+        "repairs_by_gap": {},
+        "verified": 102
+      }
+    },
+    "up_4_step_2": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 6,
+        "second": 0
+      },
+      "single": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 24,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      },
+      "widen": {
+        "admitted": 6,
+        "attempts": 6,
+        "erased": 24,
+        "full_loss_schedule": 6,
+        "outcomes": {
+          "timeout": 6
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    }
+  },
+  "sha256": "6ff8630f93a9f1f3cef97d68d2c6566327ced087259be742cf551d441d7af719",
+  "short": {
+    "adjacent": {
+      "completion": {
+        "both": 121,
+        "first": 2,
+        "neither": 12,
+        "second": 45
+      },
+      "four": {
+        "admitted": 178,
+        "attempts": 180,
+        "erased": 443,
+        "full_loss_schedule": 178,
+        "outcomes": {
+          "complete": 166,
+          "latency": 2,
+          "timeout": 12
+        },
+        "repairs_by_gap": {},
+        "verified": 6685
+      },
+      "paired": {
+        "four": {
+          "max_ms": 704.1,
+          "other_down": 869,
+          "p50_ms": 187.3,
+          "p95_ms": 275.8
+        },
+        "single": {
+          "max_ms": 752.5,
+          "other_down": 913,
+          "p50_ms": 189.8,
+          "p95_ms": 275.2
+        }
+      },
+      "single": {
+        "admitted": 176,
+        "attempts": 180,
+        "erased": 433,
+        "full_loss_schedule": 176,
+        "outcomes": {
+          "complete": 123,
+          "latency": 4,
+          "timeout": 53
+        },
+        "repairs_by_gap": {},
+        "verified": 4866
+      }
+    },
+    "all": {
+      "completion": {
+        "both": 121,
+        "first": 2,
+        "neither": 12,
+        "second": 45
+      },
+      "four": {
+        "admitted": 178,
+        "attempts": 180,
+        "erased": 443,
+        "full_loss_schedule": 178,
+        "outcomes": {
+          "complete": 166,
+          "latency": 2,
+          "timeout": 12
+        },
+        "repairs_by_gap": {},
+        "verified": 6685
+      },
+      "paired": {
+        "four": {
+          "max_ms": 704.1,
+          "other_down": 869,
+          "p50_ms": 187.3,
+          "p95_ms": 275.8
+        },
+        "single": {
+          "max_ms": 752.5,
+          "other_down": 913,
+          "p50_ms": 189.8,
+          "p95_ms": 275.2
+        }
+      },
+      "single": {
+        "admitted": 176,
+        "attempts": 180,
+        "erased": 433,
+        "full_loss_schedule": 176,
+        "outcomes": {
+          "complete": 123,
+          "latency": 4,
+          "timeout": 53
+        },
+        "repairs_by_gap": {},
+        "verified": 4866
+      }
+    },
+    "down_0": {
+      "completion": {
+        "both": 15,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 0,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 610.8,
+          "other_down": 37,
+          "p50_ms": 185.6,
+          "p95_ms": 215.1
+        },
+        "single": {
+          "max_ms": 678.9,
+          "other_down": 58,
+          "p50_ms": 185.5,
+          "p95_ms": 225.0
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 0,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      }
+    },
+    "down_1": {
+      "completion": {
+        "both": 15,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 15,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 573.2,
+          "other_down": 89,
+          "p50_ms": 183.4,
+          "p95_ms": 338.0
+        },
+        "single": {
+          "max_ms": 572.2,
+          "other_down": 90,
+          "p50_ms": 189.8,
+          "p95_ms": 303.5
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 15,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      }
+    },
+    "down_2": {
+      "completion": {
+        "both": 15,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 30,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 704.1,
+          "other_down": 80,
+          "p50_ms": 193.0,
+          "p95_ms": 269.4
+        },
+        "single": {
+          "max_ms": 621.8,
+          "other_down": 45,
+          "p50_ms": 211.3,
+          "p95_ms": 332.8
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 30,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      }
+    },
+    "down_3": {
+      "completion": {
+        "both": 14,
+        "first": 1,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 14,
+        "attempts": 15,
+        "erased": 42,
+        "full_loss_schedule": 14,
+        "outcomes": {
+          "complete": 14,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 539
+      },
+      "paired": {
+        "four": {
+          "max_ms": 615.0,
+          "other_down": 69,
+          "p50_ms": 180.05,
+          "p95_ms": 247.7
+        },
+        "single": {
+          "max_ms": 596.1,
+          "other_down": 88,
+          "p50_ms": 181.5,
+          "p95_ms": 286.45
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 45,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      }
+    },
+    "down_4": {
+      "completion": {
+        "both": 15,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 60,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 627.5,
+          "other_down": 65,
+          "p50_ms": 184.1,
+          "p95_ms": 279.7
+        },
+        "single": {
+          "max_ms": 752.5,
+          "other_down": 47,
+          "p50_ms": 182.7,
+          "p95_ms": 342.5
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 60,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      }
+    },
+    "down_5": {
+      "completion": {
+        "both": 13,
+        "first": 0,
+        "neither": 0,
+        "second": 2
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 75,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 585.5,
+          "other_down": 61,
+          "p50_ms": 196.6,
+          "p95_ms": 288.1
+        },
+        "single": {
+          "max_ms": 611.9,
+          "other_down": 44,
+          "p50_ms": 189.3,
+          "p95_ms": 293.5
+        }
+      },
+      "single": {
+        "admitted": 13,
+        "attempts": 15,
+        "erased": 65,
+        "full_loss_schedule": 13,
+        "outcomes": {
+          "complete": 13,
+          "latency": 2
+        },
+        "repairs_by_gap": {},
+        "verified": 478
+      }
+    },
+    "methods": [
+      "single",
+      "four"
+    ],
+    "short_up": {
+      "completion": {
+        "both": 4,
+        "first": 0,
+        "neither": 1,
+        "second": 40
+      },
+      "four": {
+        "admitted": 44,
+        "attempts": 45,
+        "erased": 131,
+        "full_loss_schedule": 44,
+        "outcomes": {
+          "complete": 44,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 1763
+      },
+      "paired": {
+        "four": {
+          "max_ms": 555.9,
+          "other_down": 103,
+          "p50_ms": 188.5,
+          "p95_ms": 362.3
+        },
+        "single": {
+          "max_ms": 592.1,
+          "other_down": 106,
+          "p50_ms": 185.0,
+          "p95_ms": 405.2
+        }
+      },
+      "single": {
+        "admitted": 43,
+        "attempts": 45,
+        "erased": 128,
+        "full_loss_schedule": 43,
+        "outcomes": {
+          "complete": 4,
+          "latency": 2,
+          "timeout": 39
+        },
+        "repairs_by_gap": {},
+        "verified": 166
+      }
+    },
+    "up_0": {
+      "completion": {
+        "both": 15,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 0,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 643.5,
+          "other_down": 54,
+          "p50_ms": 191.5,
+          "p95_ms": 246.1
+        },
+        "single": {
+          "max_ms": 584.4,
+          "other_down": 90,
+          "p50_ms": 202.3,
+          "p95_ms": 262.3
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 0,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      }
+    },
+    "up_1": {
+      "completion": {
+        "both": 15,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 15,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 537.6,
+          "other_down": 311,
+          "p50_ms": 202.2,
+          "p95_ms": 291.4
+        },
+        "single": {
+          "max_ms": 514.1,
+          "other_down": 345,
+          "p50_ms": 202.9,
+          "p95_ms": 295.5
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 15,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      }
+    },
+    "up_2": {
+      "completion": {
+        "both": 4,
+        "first": 0,
+        "neither": 0,
+        "second": 11
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 30,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "paired": {
+        "four": {
+          "max_ms": 555.9,
+          "other_down": 103,
+          "p50_ms": 188.5,
+          "p95_ms": 362.3
+        },
+        "single": {
+          "max_ms": 592.1,
+          "other_down": 106,
+          "p50_ms": 185.0,
+          "p95_ms": 405.2
+        }
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 30,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 4,
+          "timeout": 11
+        },
+        "repairs_by_gap": {},
+        "verified": 166
+      }
+    },
+    "up_3": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 0,
+        "second": 15
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 45,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 15
+        },
+        "repairs_by_gap": {},
+        "verified": 600
+      },
+      "single": {
+        "admitted": 14,
+        "attempts": 15,
+        "erased": 42,
+        "full_loss_schedule": 14,
+        "outcomes": {
+          "latency": 1,
+          "timeout": 14
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_4": {
+      "completion": {
+        "both": 0,
+        "first": 0,
+        "neither": 1,
+        "second": 14
+      },
+      "four": {
+        "admitted": 14,
+        "attempts": 15,
+        "erased": 56,
+        "full_loss_schedule": 14,
+        "outcomes": {
+          "complete": 14,
+          "latency": 1
+        },
+        "repairs_by_gap": {},
+        "verified": 563
+      },
+      "single": {
+        "admitted": 14,
+        "attempts": 15,
+        "erased": 56,
+        "full_loss_schedule": 14,
+        "outcomes": {
+          "latency": 1,
+          "timeout": 14
+        },
+        "repairs_by_gap": {},
+        "verified": 0
+      }
+    },
+    "up_5": {
+      "completion": {
+        "both": 0,
+        "first": 1,
+        "neither": 11,
+        "second": 3
+      },
+      "four": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 75,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 3,
+          "timeout": 12
+        },
+        "repairs_by_gap": {},
+        "verified": 183
+      },
+      "single": {
+        "admitted": 15,
+        "attempts": 15,
+        "erased": 75,
+        "full_loss_schedule": 15,
+        "outcomes": {
+          "complete": 1,
+          "timeout": 14
+        },
+        "repairs_by_gap": {},
+        "verified": 22
+      }
+    },
+    "zero_one": {
+      "completion": {
+        "both": 60,
+        "first": 0,
+        "neither": 0,
+        "second": 0
+      },
+      "four": {
+        "admitted": 60,
+        "attempts": 60,
+        "erased": 30,
+        "full_loss_schedule": 60,
+        "outcomes": {
+          "complete": 60
+        },
+        "repairs_by_gap": {},
+        "verified": 2400
+      },
+      "paired": {
+        "four": {
+          "max_ms": 643.5,
+          "other_down": 491,
+          "p50_ms": 187.8,
+          "p95_ms": 248.95
+        },
+        "single": {
+          "max_ms": 678.9,
+          "other_down": 583,
+          "p50_ms": 200.95,
+          "p95_ms": 263.15
+        }
+      },
+      "single": {
+        "admitted": 60,
+        "attempts": 60,
+        "erased": 30,
+        "full_loss_schedule": 60,
+        "outcomes": {
+          "complete": 60
+        },
+        "repairs_by_gap": {},
+        "verified": 2400
+      }
+    }
+  }
+}

@@ -15,6 +15,10 @@ The original collection environment checked received payloads and endpoints. The
 5. [replay.py](analysis/replay.py) and [figures.py](analysis/figures.py) generate the JSON, CSV, SVG, and LaTeX table and plot data. JSON floating point values are rounded to ten decimal places at export. The PDF contains authored prose and a worked example in addition to generated material.
 6. [read_ahead.py](analysis/read_ahead.py) models a single ordered stream with a fixed arrival sequence. The model omits the network, cryptography and application responses. It demonstrates the distinction between delivery to a decoder, actual reads and the return of feedback.
 
+## Responsive schedule and recovery
+
+The [new paper](paper/responsive.pdf) uses additional corpora. Its main encrypted observer and transfer trials compare two Breakwater schedules. The [public DAITA controls](#public-reference-configurations) belong to the earlier five-arm study. The [comparison notes](research/responsive/comparison.md) explain the scope of each comparison. The [replay guide](research/responsive/README.md) lists adapter revisions, input schemas and checks. The [host register](research/responsive/integration.md) retains failures and separates the five interrupted collections from the completed experiments.
+
 ## The five-arm study
 
 Each block has a session per arm. The training sample has 48 windows per arm. The test sample has 96. Two windows of each class appear in each block. The primary metric counts correct three-way centroid predictions. Class order breaks ties. The sensitivity checks include a three-neighbor vote, an even-versus-burst fit and a balanced idle-versus-active fit. The latter duplicates idle training samples before fitting and averages the two class recalls at evaluation.

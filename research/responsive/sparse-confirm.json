@@ -1,0 +1,446 @@
+{
+  "sha256": "2d3c26ee11e7800fd2ae9477c600af174748ce7e4bb59199cbc1f8492efff689",
+  "period_stage": "probe",
+  "methods": {
+    "current": {
+      "outcomes": {
+        "complete": 72
+      },
+      "all": {
+        "pairs": 72,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          103,
+          103
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0,
+          "slowest": 1.0,
+          "service": 1.0,
+          "bulk": 1.0,
+          "volume": 1.0,
+          "ping_p95": 1.0
+        }
+      },
+      "same_probe_period": {
+        "pairs": 72,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          103,
+          103
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0,
+          "slowest": 1.0,
+          "service": 1.0,
+          "bulk": 1.0,
+          "volume": 1.0,
+          "ping_p95": 1.0
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 24,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            48,
+            48
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        },
+        "down": {
+          "pairs": 36,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            44,
+            44
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        },
+        "duplex": {
+          "pairs": 12,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        }
+      },
+      "paired_percentile_95": {
+        "foreground": [
+          1.0,
+          1.0
+        ],
+        "service": [
+          1.0,
+          1.0
+        ],
+        "bulk": [
+          1.0,
+          1.0
+        ],
+        "volume": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "spr14x36x8x0x0": {
+      "outcomes": {
+        "complete": 72
+      },
+      "all": {
+        "pairs": 72,
+        "faster_interactive": 61,
+        "faster_both": 22,
+        "other_returns": [
+          103,
+          97
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8588,
+          "slowest": 0.8528,
+          "service": 0.9158,
+          "bulk": 1.0386,
+          "volume": 1.031,
+          "ping_p95": 1.0002
+        }
+      },
+      "same_probe_period": {
+        "pairs": 60,
+        "faster_interactive": 52,
+        "faster_both": 18,
+        "other_returns": [
+          84,
+          83
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8588,
+          "slowest": 0.85,
+          "service": 0.9043,
+          "bulk": 1.0386,
+          "volume": 1.043,
+          "ping_p95": 0.997
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 24,
+          "faster_interactive": 14,
+          "faster_both": 13,
+          "other_returns": [
+            48,
+            33
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9949,
+            "slowest": 1.0023,
+            "service": 0.9964,
+            "bulk": 0.996,
+            "volume": 0.9987,
+            "ping_p95": 1.0161
+          }
+        },
+        "down": {
+          "pairs": 36,
+          "faster_interactive": 35,
+          "faster_both": 9,
+          "other_returns": [
+            44,
+            51
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8041,
+            "slowest": 0.8244,
+            "service": 0.8931,
+            "bulk": 1.0452,
+            "volume": 1.0478,
+            "ping_p95": 0.997
+          }
+        },
+        "duplex": {
+          "pairs": 12,
+          "faster_interactive": 12,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            13
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.7918,
+            "slowest": 0.7563,
+            "service": 0.8468,
+            "bulk": 1.1937,
+            "volume": 1.2016,
+            "ping_p95": 0.9936
+          }
+        }
+      },
+      "paired_percentile_95": {
+        "foreground": [
+          0.8413,
+          0.8769
+        ],
+        "service": [
+          0.8927,
+          0.9374
+        ],
+        "bulk": [
+          1.0198,
+          1.0543
+        ],
+        "volume": [
+          1.0191,
+          1.0551
+        ]
+      }
+    },
+    "spr16x32x0x0x0": {
+      "outcomes": {
+        "complete": 72
+      },
+      "all": {
+        "pairs": 72,
+        "faster_interactive": 56,
+        "faster_both": 17,
+        "other_returns": [
+          103,
+          90
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8499,
+          "slowest": 0.8532,
+          "service": 0.91,
+          "bulk": 1.0381,
+          "volume": 1.0394,
+          "ping_p95": 1.0028
+        }
+      },
+      "same_probe_period": {
+        "pairs": 57,
+        "faster_interactive": 45,
+        "faster_both": 10,
+        "other_returns": [
+          86,
+          74
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8293,
+          "slowest": 0.8432,
+          "service": 0.9077,
+          "bulk": 1.0412,
+          "volume": 1.0382,
+          "ping_p95": 1.0021
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 24,
+          "faster_interactive": 10,
+          "faster_both": 8,
+          "other_returns": [
+            48,
+            28
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0108,
+            "slowest": 1.0102,
+            "service": 1.0019,
+            "bulk": 0.9959,
+            "volume": 1.0004,
+            "ping_p95": 1.0068
+          }
+        },
+        "down": {
+          "pairs": 36,
+          "faster_interactive": 34,
+          "faster_both": 8,
+          "other_returns": [
+            44,
+            46
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8073,
+            "slowest": 0.8073,
+            "service": 0.8906,
+            "bulk": 1.0429,
+            "volume": 1.0431,
+            "ping_p95": 1.003
+          }
+        },
+        "duplex": {
+          "pairs": 12,
+          "faster_interactive": 12,
+          "faster_both": 1,
+          "other_returns": [
+            11,
+            16
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.7228,
+            "slowest": 0.7168,
+            "service": 0.8346,
+            "bulk": 1.2032,
+            "volume": 1.2185,
+            "ping_p95": 0.9528
+          }
+        }
+      },
+      "paired_percentile_95": {
+        "foreground": [
+          0.8212,
+          0.8912
+        ],
+        "service": [
+          0.8896,
+          0.9339
+        ],
+        "bulk": [
+          1.0181,
+          1.0479
+        ],
+        "volume": [
+          1.0242,
+          1.0487
+        ]
+      }
+    },
+    "spr16x32x8x0x1": {
+      "outcomes": {
+        "complete": 72
+      },
+      "all": {
+        "pairs": 72,
+        "faster_interactive": 61,
+        "faster_both": 22,
+        "other_returns": [
+          103,
+          95
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8678,
+          "slowest": 0.8639,
+          "service": 0.9329,
+          "bulk": 1.0241,
+          "volume": 1.0238,
+          "ping_p95": 0.9879
+        }
+      },
+      "same_probe_period": {
+        "pairs": 60,
+        "faster_interactive": 50,
+        "faster_both": 16,
+        "other_returns": [
+          82,
+          82
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8767,
+          "slowest": 0.8697,
+          "service": 0.9378,
+          "bulk": 1.0258,
+          "volume": 1.0207,
+          "ping_p95": 0.9925
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 24,
+          "faster_interactive": 16,
+          "faster_both": 12,
+          "other_returns": [
+            48,
+            37
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9804,
+            "slowest": 0.9783,
+            "service": 0.9897,
+            "bulk": 0.9929,
+            "volume": 1.0028,
+            "ping_p95": 0.9776
+          }
+        },
+        "down": {
+          "pairs": 36,
+          "faster_interactive": 33,
+          "faster_both": 8,
+          "other_returns": [
+            44,
+            46
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8559,
+            "slowest": 0.846,
+            "service": 0.9264,
+            "bulk": 1.0301,
+            "volume": 1.026,
+            "ping_p95": 1.0046
+          }
+        },
+        "duplex": {
+          "pairs": 12,
+          "faster_interactive": 12,
+          "faster_both": 2,
+          "other_returns": [
+            11,
+            12
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.6934,
+            "slowest": 0.6854,
+            "service": 0.8037,
+            "bulk": 1.136,
+            "volume": 1.2326,
+            "ping_p95": 0.9528
+          }
+        }
+      },
+      "paired_percentile_95": {
+        "foreground": [
+          0.8294,
+          0.9122
+        ],
+        "service": [
+          0.911,
+          0.9528
+        ],
+        "bulk": [
+          1.0109,
+          1.0303
+        ],
+        "volume": [
+          1.0147,
+          1.0394
+        ]
+      }
+    }
+  }
+}

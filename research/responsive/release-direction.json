@@ -1,0 +1,490 @@
+{
+  "sha256": "ad3f2da16fed69edad3a3c8147a2983837f0dbe1a952f11ad5d4b16f4c3b8c27",
+  "attempts_per_arm": 180,
+  "paired_training": 90,
+  "paired_holdout": 89,
+  "reference": {
+    "completed": 179,
+    "failed_sessions": {
+      "26179": "channel"
+    },
+    "failure_counts": {
+      "channel": 1
+    },
+    "failure_stages": {
+      "admitted": 1
+    },
+    "test": {
+      "sessions": 89,
+      "page_loads": 534,
+      "late": 181,
+      "spill": 242,
+      "median_ms": {
+        "get": 6723.9,
+        "get_split": 6633.3,
+        "get_sequence": 7807.7,
+        "post": 6224.9,
+        "post_split": 6133.9,
+        "post_sequence": 7677.8
+      },
+      "median_sum_ms": 41696.8,
+      "outer_MB_per_hour": 193.16,
+      "period_counts_ms": {
+        "38": 89
+      }
+    },
+    "observers": {
+      "forest": {
+        "labels": [
+          "get",
+          "get_split",
+          "get_sequence",
+          "post",
+          "post_split",
+          "post_sequence"
+        ],
+        "confusion": [
+          [
+            62,
+            25,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            30,
+            55,
+            4,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            87,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            83,
+            4,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            82,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            2,
+            86
+          ]
+        ],
+        "balanced_percent": 85.21
+      },
+      "rank_forest": {
+        "labels": [
+          "get",
+          "get_split",
+          "get_sequence",
+          "post",
+          "post_split",
+          "post_sequence"
+        ],
+        "confusion": [
+          [
+            64,
+            23,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            42,
+            44,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            1,
+            86,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            79,
+            7,
+            3
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            83,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            86
+          ]
+        ],
+        "balanced_percent": 82.77
+      },
+      "direction": {
+        "labels": [
+          "get",
+          "post"
+        ],
+        "confusion": [
+          [
+            267,
+            0
+          ],
+          [
+            0,
+            267
+          ]
+        ],
+        "balanced_percent": 100.0
+      },
+      "layout": {
+        "labels": [
+          "single",
+          "split",
+          "sequence"
+        ],
+        "confusion": [
+          [
+            137,
+            34,
+            7
+          ],
+          [
+            35,
+            140,
+            3
+          ],
+          [
+            1,
+            2,
+            175
+          ]
+        ],
+        "balanced_percent": 84.64
+      }
+    },
+    "all_completed": {
+      "training": 90,
+      "test": {
+        "sessions": 89,
+        "page_loads": 534,
+        "late": 181,
+        "spill": 242,
+        "median_ms": {
+          "get": 6723.9,
+          "get_split": 6633.3,
+          "get_sequence": 7807.7,
+          "post": 6224.9,
+          "post_split": 6133.9,
+          "post_sequence": 7677.8
+        },
+        "median_sum_ms": 41696.8,
+        "outer_MB_per_hour": 193.16,
+        "period_counts_ms": {
+          "38": 89
+        }
+      },
+      "balanced_percent": {
+        "forest": 85.21,
+        "rank_forest": 82.77,
+        "direction": 100.0,
+        "layout": 84.64
+      }
+    }
+  },
+  "responsive": {
+    "completed": 180,
+    "failed_sessions": {},
+    "failure_counts": {},
+    "failure_stages": {},
+    "test": {
+      "sessions": 89,
+      "page_loads": 534,
+      "late": 0,
+      "spill": 0,
+      "median_ms": {
+        "get": 1802.9,
+        "get_split": 1528.2,
+        "get_sequence": 1976.0,
+        "post": 1396.6,
+        "post_split": 1307.4,
+        "post_sequence": 2054.9
+      },
+      "median_sum_ms": 9866.8,
+      "outer_MB_per_hour": 1053.47,
+      "period_counts_ms": {
+        "6": 41,
+        "8": 15,
+        "10": 28,
+        "12": 5
+      }
+    },
+    "observers": {
+      "forest": {
+        "labels": [
+          "get",
+          "get_split",
+          "get_sequence",
+          "post",
+          "post_split",
+          "post_sequence"
+        ],
+        "confusion": [
+          [
+            17,
+            18,
+            17,
+            11,
+            10,
+            16
+          ],
+          [
+            10,
+            24,
+            16,
+            12,
+            10,
+            17
+          ],
+          [
+            10,
+            27,
+            10,
+            17,
+            7,
+            18
+          ],
+          [
+            14,
+            18,
+            19,
+            9,
+            14,
+            15
+          ],
+          [
+            18,
+            18,
+            12,
+            11,
+            10,
+            20
+          ],
+          [
+            6,
+            29,
+            16,
+            8,
+            15,
+            15
+          ]
+        ],
+        "balanced_percent": 15.92
+      },
+      "rank_forest": {
+        "labels": [
+          "get",
+          "get_split",
+          "get_sequence",
+          "post",
+          "post_split",
+          "post_sequence"
+        ],
+        "confusion": [
+          [
+            13,
+            18,
+            14,
+            12,
+            12,
+            20
+          ],
+          [
+            15,
+            17,
+            17,
+            17,
+            9,
+            14
+          ],
+          [
+            13,
+            21,
+            10,
+            18,
+            12,
+            15
+          ],
+          [
+            12,
+            15,
+            19,
+            17,
+            17,
+            9
+          ],
+          [
+            14,
+            21,
+            11,
+            14,
+            9,
+            20
+          ],
+          [
+            18,
+            17,
+            10,
+            17,
+            14,
+            13
+          ]
+        ],
+        "balanced_percent": 14.79
+      },
+      "direction": {
+        "labels": [
+          "get",
+          "post"
+        ],
+        "confusion": [
+          [
+            141,
+            126
+          ],
+          [
+            134,
+            133
+          ]
+        ],
+        "balanced_percent": 51.31
+      },
+      "layout": {
+        "labels": [
+          "single",
+          "split",
+          "sequence"
+        ],
+        "confusion": [
+          [
+            48,
+            61,
+            69
+          ],
+          [
+            52,
+            63,
+            63
+          ],
+          [
+            47,
+            75,
+            56
+          ]
+        ],
+        "balanced_percent": 31.27
+      }
+    },
+    "all_completed": {
+      "training": 90,
+      "test": {
+        "sessions": 90,
+        "page_loads": 540,
+        "late": 0,
+        "spill": 0,
+        "median_ms": {
+          "get": 1805.45,
+          "get_split": 1548.35,
+          "get_sequence": 1986.05,
+          "post": 1399.35,
+          "post_split": 1311.8,
+          "post_sequence": 2060.4
+        },
+        "median_sum_ms": 9907.15,
+        "outer_MB_per_hour": 1052.88,
+        "period_counts_ms": {
+          "6": 41,
+          "8": 16,
+          "10": 28,
+          "12": 5
+        }
+      },
+      "balanced_percent": {
+        "forest": 15.93,
+        "rank_forest": 14.81,
+        "direction": 51.3,
+        "layout": 31.11
+      }
+    }
+  },
+  "paired": {
+    "forest": {
+      "sessions": 89,
+      "delta_pp": -69.29,
+      "percentile_95_pp": [
+        -73.03,
+        -65.36
+      ]
+    },
+    "rank_forest": {
+      "sessions": 89,
+      "delta_pp": -67.98,
+      "percentile_95_pp": [
+        -72.28,
+        -63.48
+      ]
+    },
+    "direction": {
+      "sessions": 89,
+      "delta_pp": -48.69,
+      "percentile_95_pp": [
+        -52.62,
+        -44.76
+      ]
+    },
+    "layout": {
+      "sessions": 89,
+      "delta_pp": -53.37,
+      "percentile_95_pp": [
+        -58.05,
+        -48.5
+      ]
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "outer-final": {
+    "sha256": "19e44eebb82595025d29223f0f07decd7f8443515bd9cc8a8abf65121a307d27",
+    "train": 60,
+    "test": 60,
+    "windows": 1440,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 1440,
+      "percent": 100.0
+    },
+    "responsive": {
+      "correct": 491,
+      "percent": 34.1
+    },
+    "paired": {
+      "sessions": 60,
+      "delta_pp": -65.9,
+      "percentile_95_pp": [
+        -67.99,
+        -63.82
+      ]
+    }
+  },
+  "busy-final": {
+    "sha256": "76936b45b637bcc2d9fbdff5866a98dfb9f79babe60b232c76a7f4f99abb2895",
+    "train": 56,
+    "test": 48,
+    "windows": 1152,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 791,
+      "percent": 68.66
+    },
+    "responsive": {
+      "correct": 412,
+      "percent": 35.76
+    },
+    "paired": {
+      "sessions": 48,
+      "delta_pp": -32.9,
+      "percentile_95_pp": [
+        -36.81,
+        -29.08
+      ]
+    }
+  },
+  "ike-final": {
+    "sha256": "52ca9fd276fc53c4ec0cc2317fcafd5ad911df856a6ea096eacd669ded8be673",
+    "train": 47,
+    "test": 53,
+    "windows": 1272,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 860,
+      "percent": 67.61
+    },
+    "responsive": {
+      "correct": 432,
+      "percent": 33.96
+    },
+    "paired": {
+      "sessions": 53,
+      "delta_pp": -33.65,
+      "percentile_95_pp": [
+        -37.34,
+        -29.95
+      ]
+    }
+  },
+  "http": {
+    "sha256": "69c333b72d9b906129b9bfd732e165a60303a469b44d6fcaebd2ad6b8f2f7cb8",
+    "train": 39,
+    "test": 34,
+    "windows": 204,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 204,
+      "percent": 100.0
+    },
+    "responsive": {
+      "correct": 64,
+      "percent": 31.37
+    },
+    "paired": {
+      "sessions": 34,
+      "delta_pp": -68.63,
+      "percentile_95_pp": [
+        -74.02,
+        -63.24
+      ]
+    }
+  },
+  "tls": {
+    "sha256": "495bb43913a771001bf59e85a950cf68914ddb5e74f938345b6e61551992730e",
+    "train": 50,
+    "test": 56,
+    "windows": 336,
+    "chance_percent": 16.67,
+    "reference": {
+      "correct": 332,
+      "percent": 98.81
+    },
+    "responsive": {
+      "correct": 69,
+      "percent": 20.54
+    },
+    "paired": {
+      "sessions": 56,
+      "delta_pp": -78.27,
+      "percentile_95_pp": [
+        -83.04,
+        -73.51
+      ]
+    }
+  }
+}

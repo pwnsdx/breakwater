@@ -1,0 +1,350 @@
+{
+  "release-echo": {
+    "sha256": "ce9999b7733827353718837c9069b560204adc020d5a326821bb34a4afcf149c",
+    "train": 60,
+    "test": 59,
+    "classes": 3,
+    "reference": {
+      "percent": {
+        "ordinary": 99.86,
+        "known_block": 100,
+        "idle_active": 100.0
+      },
+      "individual_percent": [
+        99.86,
+        99.79,
+        99.86
+      ],
+      "shuffled_percent": 37.08
+    },
+    "responsive": {
+      "percent": {
+        "ordinary": 30.86,
+        "known_block": 32.34,
+        "idle_active": 50.53
+      },
+      "individual_percent": [
+        33.55,
+        31.92,
+        32.49
+      ],
+      "shuffled_percent": 34.32
+    },
+    "paired": {
+      "ordinary": {
+        "sessions": 59,
+        "delta_pp": -69.0,
+        "percentile_95_pp": [
+          -71.26,
+          -66.88
+        ]
+      },
+      "known_block": {
+        "sessions": 59,
+        "delta_pp": -67.66,
+        "percentile_95_pp": [
+          -69.92,
+          -65.25
+        ]
+      },
+      "idle_active": {
+        "sessions": 59,
+        "delta_pp": -49.47,
+        "percentile_95_pp": [
+          -52.54,
+          -46.5
+        ]
+      }
+    }
+  },
+  "release-busy": {
+    "sha256": "fbbca4f499373dab0b6433030adf8600fd9f022fa0532bcc172adc2d2829f371",
+    "train": 83,
+    "test": 58,
+    "classes": 3,
+    "reference": {
+      "percent": {
+        "ordinary": 69.32,
+        "known_block": 71.34,
+        "idle_active": 99.41
+      },
+      "individual_percent": [
+        67.24,
+        68.68,
+        70.11
+      ],
+      "shuffled_percent": 34.2
+    },
+    "responsive": {
+      "percent": {
+        "ordinary": 33.05,
+        "known_block": 32.4,
+        "idle_active": 50.65
+      },
+      "individual_percent": [
+        34.77,
+        32.04,
+        31.54
+      ],
+      "shuffled_percent": 32.69
+    },
+    "paired": {
+      "ordinary": {
+        "sessions": 58,
+        "delta_pp": -36.28,
+        "percentile_95_pp": [
+          -39.94,
+          -32.47
+        ]
+      },
+      "known_block": {
+        "sessions": 58,
+        "delta_pp": -38.94,
+        "percentile_95_pp": [
+          -42.67,
+          -35.42
+        ]
+      },
+      "idle_active": {
+        "sessions": 58,
+        "delta_pp": -48.76,
+        "percentile_95_pp": [
+          -51.72,
+          -45.74
+        ]
+      }
+    }
+  },
+  "release-ike": {
+    "sha256": "aed5a10dd4b7ccd2d67231387c623d3a5e6ab590e05d3676b1efbcbd4ac0e291",
+    "train": 88,
+    "test": 90,
+    "classes": 3,
+    "reference": {
+      "percent": {
+        "ordinary": 69.91,
+        "known_block": 71.48,
+        "idle_active": 99.93
+      },
+      "individual_percent": [
+        70.0,
+        69.68,
+        68.94
+      ],
+      "shuffled_percent": 36.48
+    },
+    "responsive": {
+      "percent": {
+        "ordinary": 34.4,
+        "known_block": 34.49,
+        "idle_active": 50.38
+      },
+      "individual_percent": [
+        33.75,
+        34.49,
+        33.43
+      ],
+      "shuffled_percent": 35.09
+    },
+    "paired": {
+      "ordinary": {
+        "sessions": 90,
+        "delta_pp": -35.51,
+        "percentile_95_pp": [
+          -38.1,
+          -32.87
+        ]
+      },
+      "known_block": {
+        "sessions": 90,
+        "delta_pp": -36.99,
+        "percentile_95_pp": [
+          -39.91,
+          -34.17
+        ]
+      },
+      "idle_active": {
+        "sessions": 90,
+        "delta_pp": -49.55,
+        "percentile_95_pp": [
+          -51.35,
+          -47.74
+        ]
+      }
+    }
+  },
+  "release-tls": {
+    "sha256": "f3d2780de5a21691ab82115f1991a8ae942e1f8390fa08ba327a8f60d4cd5dfc",
+    "train": 90,
+    "test": 83,
+    "classes": 6,
+    "reference": {
+      "percent": {
+        "ordinary": 99.0,
+        "known_block": 99.6,
+        "equal_body": 98.19
+      },
+      "individual_percent": [
+        97.79,
+        99.0,
+        99.0
+      ],
+      "shuffled_percent": 18.47
+    },
+    "responsive": {
+      "percent": {
+        "ordinary": 18.07,
+        "known_block": 18.07,
+        "equal_body": 51.81
+      },
+      "individual_percent": [
+        16.67,
+        16.27,
+        16.47
+      ],
+      "shuffled_percent": 16.06
+    },
+    "paired": {
+      "ordinary": {
+        "sessions": 83,
+        "delta_pp": -80.92,
+        "percentile_95_pp": [
+          -84.14,
+          -77.71
+        ]
+      },
+      "known_block": {
+        "sessions": 83,
+        "delta_pp": -81.53,
+        "percentile_95_pp": [
+          -84.74,
+          -77.91
+        ]
+      },
+      "equal_body": {
+        "sessions": 83,
+        "delta_pp": -46.39,
+        "percentile_95_pp": [
+          -54.22,
+          -38.55
+        ]
+      }
+    }
+  },
+  "release-http": {
+    "sha256": "d75ae6e239f1162b9905a4cf202b0cbbe3ef2ab9cc5681fcf53b466dc52b0ba9",
+    "train": 60,
+    "test": 60,
+    "classes": 3,
+    "reference": {
+      "percent": {
+        "ordinary": 100,
+        "known_block": 100,
+        "idle_active": 100.0
+      },
+      "individual_percent": [
+        100.0,
+        100.0,
+        100.0
+      ],
+      "shuffled_percent": 31.67
+    },
+    "responsive": {
+      "percent": {
+        "ordinary": 34.44,
+        "known_block": 36.67,
+        "idle_active": 49.38
+      },
+      "individual_percent": [
+        36.67,
+        34.72,
+        32.22
+      ],
+      "shuffled_percent": 33.33
+    },
+    "paired": {
+      "ordinary": {
+        "sessions": 60,
+        "delta_pp": -65.56,
+        "percentile_95_pp": [
+          -70.0,
+          -61.11
+        ]
+      },
+      "known_block": {
+        "sessions": 60,
+        "delta_pp": -63.33,
+        "percentile_95_pp": [
+          -68.33,
+          -58.06
+        ]
+      },
+      "idle_active": {
+        "sessions": 60,
+        "delta_pp": -50.62,
+        "percentile_95_pp": [
+          -56.25,
+          -45.21
+        ]
+      }
+    }
+  },
+  "release-load": {
+    "sha256": "13c379a620fa1e52712906337169e6c55a9ea82ee186310b9c6ddf8402ee7a48",
+    "train": 61,
+    "test": 75,
+    "classes": 3,
+    "reference": {
+      "percent": {
+        "ordinary": 97.44,
+        "known_block": 99.44,
+        "idle_active": 99.96
+      },
+      "individual_percent": [
+        97.5,
+        97.67,
+        97.33
+      ],
+      "shuffled_percent": 33.0
+    },
+    "responsive": {
+      "percent": {
+        "ordinary": 35.5,
+        "known_block": 36.39,
+        "idle_active": 53.25
+      },
+      "individual_percent": [
+        34.44,
+        34.61,
+        36.33
+      ],
+      "shuffled_percent": 33.56
+    },
+    "paired": {
+      "ordinary": {
+        "sessions": 75,
+        "delta_pp": -61.94,
+        "percentile_95_pp": [
+          -64.44,
+          -59.44
+        ]
+      },
+      "known_block": {
+        "sessions": 75,
+        "delta_pp": -63.06,
+        "percentile_95_pp": [
+          -65.78,
+          -60.28
+        ]
+      },
+      "idle_active": {
+        "sessions": 75,
+        "delta_pp": -46.71,
+        "percentile_95_pp": [
+          -49.46,
+          -44.0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "release-echo": {
+    "sha256": "ce9999b7733827353718837c9069b560204adc020d5a326821bb34a4afcf149c",
+    "train": 60,
+    "test": 59,
+    "windows": 1416,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 1416,
+      "percent": 100.0
+    },
+    "responsive": {
+      "correct": 480,
+      "percent": 33.9
+    },
+    "paired": {
+      "sessions": 59,
+      "delta_pp": -66.1,
+      "percentile_95_pp": [
+        -69.07,
+        -63.14
+      ]
+    }
+  },
+  "release-busy": {
+    "sha256": "fbbca4f499373dab0b6433030adf8600fd9f022fa0532bcc172adc2d2829f371",
+    "train": 83,
+    "test": 58,
+    "windows": 1392,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 957,
+      "percent": 68.75
+    },
+    "responsive": {
+      "correct": 503,
+      "percent": 36.14
+    },
+    "paired": {
+      "sessions": 58,
+      "delta_pp": -32.61,
+      "percentile_95_pp": [
+        -36.71,
+        -28.23
+      ]
+    }
+  },
+  "release-ike": {
+    "sha256": "aed5a10dd4b7ccd2d67231387c623d3a5e6ab590e05d3676b1efbcbd4ac0e291",
+    "train": 88,
+    "test": 90,
+    "windows": 2160,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 1474,
+      "percent": 68.24
+    },
+    "responsive": {
+      "correct": 721,
+      "percent": 33.38
+    },
+    "paired": {
+      "sessions": 90,
+      "delta_pp": -34.86,
+      "percentile_95_pp": [
+        -37.31,
+        -32.36
+      ]
+    }
+  },
+  "release-tls": {
+    "sha256": "f3d2780de5a21691ab82115f1991a8ae942e1f8390fa08ba327a8f60d4cd5dfc",
+    "train": 90,
+    "test": 83,
+    "windows": 498,
+    "chance_percent": 16.67,
+    "reference": {
+      "correct": 496,
+      "percent": 99.6
+    },
+    "responsive": {
+      "correct": 83,
+      "percent": 16.67
+    },
+    "paired": {
+      "sessions": 83,
+      "delta_pp": -82.93,
+      "percentile_95_pp": [
+        -86.55,
+        -79.52
+      ]
+    }
+  },
+  "release-http": {
+    "sha256": "d75ae6e239f1162b9905a4cf202b0cbbe3ef2ab9cc5681fcf53b466dc52b0ba9",
+    "train": 60,
+    "test": 60,
+    "windows": 360,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 360,
+      "percent": 100.0
+    },
+    "responsive": {
+      "correct": 128,
+      "percent": 35.56
+    },
+    "paired": {
+      "sessions": 60,
+      "delta_pp": -64.44,
+      "percentile_95_pp": [
+        -69.72,
+        -58.89
+      ]
+    }
+  },
+  "release-load": {
+    "sha256": "13c379a620fa1e52712906337169e6c55a9ea82ee186310b9c6ddf8402ee7a48",
+    "train": 61,
+    "test": 75,
+    "windows": 1800,
+    "chance_percent": 33.33,
+    "reference": {
+      "correct": 1709,
+      "percent": 94.94
+    },
+    "responsive": {
+      "correct": 738,
+      "percent": 41.0
+    },
+    "paired": {
+      "sessions": 75,
+      "delta_pp": -53.94,
+      "percentile_95_pp": [
+        -56.94,
+        -50.89
+      ]
+    }
+  }
+}

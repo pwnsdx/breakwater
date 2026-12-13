@@ -421,10 +421,13 @@ outside this release.
 The [Economy controller](core/src/controller.rs), [scheduler](core/src/schedule.rs),
 [stream framing](core/src/slots.rs) and [receive logic](transport/src/ingress.rs) implement
 the relay. The [arrival preview](transport/src/arrival.rs) is an opt-in research
-feature. The published [OpenVPN](../paper/breakwater.pdf) and
+feature. The original [OpenVPN](../paper/breakwater.pdf) and
 [IKEv2](../research/ipsec.md) measurements predate this standalone build.
-They do not establish protection for arbitrary workloads. Timing, packet
-sizes and the cover schedule can remain identifiable.
+The [responsive study](../paper/responsive.pdf) evaluates the userspace
+adapter on both entry protocols. Its [revision history and test results](../research/responsive/README.md)
+separate transfer speed, timing inference and loss recovery. Both
+[one-hour embedded trials](../research/responsive/integration.md) timed out.
+Timing, packet sizes and the cover schedule can remain identifiable.
 
 ## Licensing
 

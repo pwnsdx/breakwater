@@ -1,0 +1,72 @@
+{
+  "sha256": "fe980a8da32ea881c24bff840de6a1c43726ed9eb803159c45227fff27af841d",
+  "train": 56,
+  "test": 60,
+  "windows": 360,
+  "reference": {
+    "task": 81.67,
+    "joint_task": 83.89,
+    "joint_direction": 100,
+    "joint_layout": 83.89,
+    "direction": 100,
+    "layout": 81.11
+  },
+  "responsive": {
+    "task": 24.44,
+    "joint_task": 27.5,
+    "joint_direction": 60.0,
+    "joint_layout": 40.28,
+    "direction": 59.44,
+    "layout": 35.0
+  },
+  "paired": {
+    "task": {
+      "sessions": 60,
+      "delta_pp": -57.22,
+      "percentile_95_pp": [
+        -63.33,
+        -51.11
+      ]
+    },
+    "joint_task": {
+      "sessions": 60,
+      "delta_pp": -56.39,
+      "percentile_95_pp": [
+        -62.22,
+        -50.28
+      ]
+    },
+    "joint_direction": {
+      "sessions": 60,
+      "delta_pp": -40.0,
+      "percentile_95_pp": [
+        -45.56,
+        -34.44
+      ]
+    },
+    "joint_layout": {
+      "sessions": 60,
+      "delta_pp": -43.61,
+      "percentile_95_pp": [
+        -49.44,
+        -37.5
+      ]
+    },
+    "direction": {
+      "sessions": 60,
+      "delta_pp": -40.56,
+      "percentile_95_pp": [
+        -45.28,
+        -36.11
+      ]
+    },
+    "layout": {
+      "sessions": 60,
+      "delta_pp": -46.11,
+      "percentile_95_pp": [
+        -50.56,
+        -41.94
+      ]
+    }
+  }
+}

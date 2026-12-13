@@ -1,0 +1,128 @@
+{
+  "sha256": "676fc99abbc70ba2d8df21ec1800222ba3dcae9b9e3e586f03e0f357c1d2a8ac",
+  "attempts": 12,
+  "map": {
+    "outcomes": {
+      "complete": 7,
+      "other": 5
+    },
+    "completed": 7,
+    "source_full": 5,
+    "loop_over_100ms": 4,
+    "max_loop_us": 293824,
+    "common": 7,
+    "equal_period": 7,
+    "candidate_only": 0,
+    "control_only": 0,
+    "median_matched_p95_ratio": 1.0,
+    "median_complete_p95_ms": 536.7,
+    "measured": 12,
+    "median_counters": {
+      "blocked_with_input": 0.0,
+      "brake_ticks": 0.0,
+      "clock_ms": 8.0,
+      "due_no_socket_room": 0.0,
+      "due_stream_short": 16.5,
+      "late_percent": 66.8215,
+      "max_buffered": 18.0,
+      "max_gap_ms": 84.5,
+      "max_service_age": 78.5,
+      "mean_gap_ms": 10.6829,
+      "sends": 3976.5
+    },
+    "median_gap_ratio": 1.0
+  },
+  "one": {
+    "outcomes": {
+      "complete": 8,
+      "other": 4
+    },
+    "completed": 8,
+    "source_full": 4,
+    "loop_over_100ms": 3,
+    "max_loop_us": 167990,
+    "common": 6,
+    "equal_period": 2,
+    "candidate_only": 2,
+    "control_only": 1,
+    "median_matched_p95_ratio": 0.9951,
+    "median_complete_p95_ms": 821.55,
+    "measured": 12,
+    "median_counters": {
+      "blocked_with_input": 35.0,
+      "brake_ticks": 35.5,
+      "clock_ms": 8.0,
+      "due_no_socket_room": 0.0,
+      "due_stream_short": 33.0,
+      "late_percent": 64.2525,
+      "max_buffered": 36.0,
+      "max_gap_ms": 72.0,
+      "max_service_age": 89.5,
+      "mean_gap_ms": 9.2,
+      "sends": 4011.0
+    },
+    "median_gap_ratio": 1.0013
+  },
+  "two": {
+    "outcomes": {
+      "complete": 9,
+      "other": 3
+    },
+    "completed": 9,
+    "source_full": 3,
+    "loop_over_100ms": 2,
+    "max_loop_us": 227982,
+    "common": 5,
+    "equal_period": 2,
+    "candidate_only": 4,
+    "control_only": 2,
+    "median_matched_p95_ratio": 0.9926,
+    "median_complete_p95_ms": 789.9,
+    "measured": 12,
+    "median_counters": {
+      "blocked_with_input": 12.5,
+      "brake_ticks": 12.5,
+      "clock_ms": 7.0,
+      "due_no_socket_room": 0.0,
+      "due_stream_short": 10.5,
+      "late_percent": 63.7765,
+      "max_buffered": 20.5,
+      "max_gap_ms": 101.0,
+      "max_service_age": 83.0,
+      "mean_gap_ms": 8.9543,
+      "sends": 3966.5
+    },
+    "median_gap_ratio": 0.9987
+  },
+  "four": {
+    "outcomes": {
+      "complete": 7,
+      "other": 5
+    },
+    "completed": 7,
+    "source_full": 5,
+    "loop_over_100ms": 6,
+    "max_loop_us": 238198,
+    "common": 5,
+    "equal_period": 3,
+    "candidate_only": 2,
+    "control_only": 2,
+    "median_matched_p95_ratio": 0.996,
+    "median_complete_p95_ms": 866.6,
+    "measured": 12,
+    "median_counters": {
+      "blocked_with_input": 91.5,
+      "brake_ticks": 93.5,
+      "clock_ms": 8.0,
+      "due_no_socket_room": 0.0,
+      "due_stream_short": 30.0,
+      "late_percent": 65.2075,
+      "max_buffered": 48.0,
+      "max_gap_ms": 92.0,
+      "max_service_age": 93.0,
+      "mean_gap_ms": 10.3146,
+      "sends": 3962.5
+    },
+    "median_gap_ratio": 1.0016
+  }
+}

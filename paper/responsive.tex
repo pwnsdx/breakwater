@@ -1,0 +1,2019 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=24pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,fancyhdr,tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref,bookmark}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\definecolor{ink}{HTML}{102B3C}
+\definecolor{sea}{HTML}{006F68}
+\definecolor{rust}{HTML}{AB492D}
+\definecolor{slate}{HTML}{445F70}
+\definecolor{fog}{HTML}{ECF5F4}
+\definecolor{line}{HTML}{C8D9DF}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,
+ pdftitle={Breakwater -- Faster fixed-rate service on a stock VPN exit},
+ pdfauthor={pwnsdx},pdfsubject={Traffic shaping, latency and access-link metadata}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{ink}BREAKWATER\hspace{9pt}\textcolor{sea}{/}\hspace{9pt}\textcolor{slate}{Responsive clock}}
+\fancyhead[R]{\sffamily\small\color{slate}13 December 2026}
+\fancyfoot[L]{\sffamily\small\href{https://github.com/pwnsdx/breakwater}{github.com/pwnsdx/breakwater}}
+\fancyfoot[R]{\sffamily\small\color{slate}Research supplement\qquad\textcolor{ink}{\textbf{\thepage}}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .7pt\hfill}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1.2em}
+\renewcommand{\arraystretch}{1.16}
+\linespread{1.055}\raggedbottom
+\newcommand{\sectionpage}[3]{\clearpage\pdfbookmark[0]{#2}{s#1}%
+ {\small\sffamily\bfseries\color{sea}#1\hspace{8pt}/\hspace{8pt}#3\par}\vspace{3pt}
+ {\fontsize{23}{26}\selectfont\sffamily\bfseries #2\par}\vspace{3pt}}
+\newcommand{\topic}[1]{\par\vspace{6pt}{\sffamily\large\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par{\small\sffamily\color{slate}#1\par}}
+\newcommand{\callout}[1]{\par\vspace{4pt}\begingroup\setlength{\fboxsep}{10pt}%
+ \colorbox{fog}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\sffamily\color{ink}#1}}\par\endgroup}
+\newcommand{\tblstart}[1]{\par\vspace{2pt}\begingroup\small\sffamily
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\newcommand{\tblend}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\repo}[2]{\href{https://github.com/pwnsdx/breakwater/blob/main/#1}{#2}}
+\newcommand{\study}[2]{\repo{research/responsive/#1}{#2}}
+\newcommand{\rfc}[1]{\href{https://www.rfc-editor.org/rfc/rfc#1}{RFC~#1}}
+\newcommand{\metric}[3]{\begin{minipage}[t]{.316\linewidth}
+ {\sffamily\bfseries\color{#1}\fontsize{22}{26}\selectfont #2\par}
+ \vspace{2pt}{\sffamily\small\color{slate}#3\par}\end{minipage}}
+\newcommand{\footstudy}[2]{\vfill\note{\study{#1}{Evidence and replay}\enspace/\enspace #2}}
+\newcommand{\compacttbl}[1]{\par\vspace{2pt}\begingroup\footnotesize\sffamily
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}
+\input{responsive-tables}
+\begin{document}
+\color{ink}
+\pdfbookmark[0]{Breakwater and the cost of a faster clock}{title}
+{\sffamily\bfseries\color{sea}\small RESEARCH SUPPLEMENT\hspace{8pt}/\hspace{8pt}TRANSPORT AND PRIVACY\par}
+\vspace{8pt}
+{\sffamily\bfseries\fontsize{34}{38}\selectfont
+ Breakwater\par}
+{\sffamily\bfseries\fontsize{24}{28}\selectfont
+ Faster fixed-rate service\\on a stock VPN exit\par}
+\vspace{4pt}
+\note{pwnsdx \enspace/\enspace 13 December 2026 \enspace/\enspace Main trials
+ \href{https://github.com/pwnsdx/breakwater/commit/e9f174c56a4c1f03ff79ba29aa0057978f627b45}{\texttt{e9f174c}} \enspace/\enspace Recovery
+\href{https://github.com/pwnsdx/breakwater/commit/6291fae7f11752961f6eae91b6f0a6db283541fe}{\texttt{6291fae}}}
+\vspace{6pt}
+\hrule height .55pt
+\vspace{12pt}
+\metric{sea}{$\bwspeedGain\times$}{Median paired speedup\\for combined GET and POST}\hfill
+\metric{ink}{\bwbusyMedianNew\,ms}{Median session p50\\for busy echo traffic}\hfill
+\metric{rust}{\bwbusyIdleNew}{MB per hour at idle\\in the busy-window study}
+\vspace{10pt}
+\hrule height .55pt
+\topic{Abstract}
+A client can write at a fixed pace, but a stock VPN server chooses when to
+send data back. Making both directions regular while delivering interactive
+traffic is the central problem. We send application records and padding
+through a TCP exit carried by a separate entry tunnel. Before accepting
+traffic, the client chooses a clock using authenticated probes and the
+spacing of replies it already needs. It then admits one write and at most
+one receive grant per slot. The decoder can deliver a verified message
+ahead of that grant while keeping the corresponding TCP space occupied.
+
+In an isolated testbed, \bwspeedPairs{} of \bwspeedAttempts{} paired transfer
+trials completed on both clocks. The new clock finished first in \bwspeedWins{}.
+The stratified 95\% interval for the median paired ratio was
+$\bwspeedLow$--$\bwspeedHigh$. The comparison includes a higher data budget.
+Matched-rate controls separate the benefit of the scheduling changes
+from the benefit of buying more capacity.
+
+\topic{What an observer still sees}
+On a fixed busy workload, a forest identifying three activity patterns
+scored \bwbusyForestOld\% on the reference and \bwbusyForestNew\% on
+the new implementation. Classification depends on load, duration and
+which inference the observer attempts. Aggregate scores cannot certify
+an individual connection. Both one-hour tests of the later sender on
+embedded engines ended in a timeout.
+\callout{\textbf{The price is continuous.} Both directions consume data
+while the user is idle. On a fast path the nominal two-way stream alone
+uses 1.38 decimal GB per hour. Headers, acknowledgments and retransmissions
+can take the total above 1.5 GB per hour.}
+\vfill
+\note{Client-only changes \enspace/\enspace Unmodified OpenVPN TCP exit
+ \enspace/\enspace OpenVPN or IKEv2/IPsec entry\\
+ Synthetic experiments on isolated hosts. No measurement of a commercial DAITA deployment.}
+
+\clearpage\pdfbookmark[0]{Study guide}{guide}
+{\small\sffamily\bfseries\color{sea}STUDY GUIDE\par}
+{\fontsize{23}{26}\selectfont\sffamily\bfseries How to read the evidence\par}
+\vspace{4pt}
+The experimental unit changes across the paper. An activity window,
+a tunnel session, an application transfer and a matched pair answer
+different questions. Each numbered section gives its own population.
+Select a range below to go to its first page.
+
+\newcommand{\guideentry}[4]{\par\vspace{5pt}\noindent
+\begin{minipage}[t]{.14\linewidth}\sffamily\bfseries\hyperlink{s#1.0}{#1--#2}\end{minipage}%
+\begin{minipage}[t]{.855\linewidth}{\sffamily\bfseries\hyperlink{s#1.0}{#3}}\\[-1pt]
+{\small #4}\end{minipage}\par}
+\guideentry{01}{08}{How the client controls an unmodified exit}
+{Threat model, idle cost, startup calibration, delivery before credit,
+accounting, flow control and loss recovery.}
+\guideentry{09}{12}{Speed, rate and exact traces}
+{Verified transfers, matched budgets, a virtual clock and the load at
+which the sender can no longer serve every message.}
+\guideentry{13}{17}{Visibility on an encrypted access link}
+{Held-out sessions, synthetic HTTP and HTTPS tasks, IPsec, neural
+observers, confidence intervals and whole-session classification.}
+\guideentry{18}{20}{When transfers fail}
+{Pressure, stalls, changes of key and the limits of short tests.}
+\guideentry{21}{27}{Design alternatives}
+{Asymmetry, constrained links, capacity, integer checks, interactive
+traffic and the experiments that did not justify a change.}
+\guideentry{28}{32}{Recovering losses and managing queues}
+{Selective acknowledgments, encrypted losses, larger windows,
+application demand and the timing of the encoder.}
+\guideentry{33}{37}{Evidence outside successful pairs}
+{Selection effects, two embedded entry engines, page transfers, failed
+hour-long runs and the register of interrupted collections.}
+\guideentry{38}{42}{DAITA, interpretation and replication}
+{Two public lab configurations, the deployed design, related work,
+scope of the claims and commands for reproducing the results.}
+
+\vfill
+\callout{\textbf{Revision key.}
+\href{https://github.com/pwnsdx/breakwater/commit/e9f174c56a4c1f03ff79ba29aa0057978f627b45}{\texttt{e9f174c}}
+supplied the principal encrypted transfer and observer experiments.
+\href{https://github.com/pwnsdx/breakwater/commit/6291fae7f11752961f6eae91b6f0a6db283541fe}{\texttt{6291fae}}
+added selective recovery across multiple losses. The comparison with
+public DAITA configurations predates both. See the
+\study{README.md}{experiment index} for earlier revisions.}
+
+\sectionpage{01}{What the client can control}{SYSTEM AND THREAT MODEL}
+The target is a passive observer on the access link. It sees outer IP
+packet directions, sizes, timestamps and connection lifetime. It may
+know the protocol, obtain labeled examples, train separately for each
+policy and align its observations with our test windows. It cannot
+decrypt either tunnel. We ask how well it can infer activity or distinguish
+a small set of workloads from this view.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+ endpt/.style={draw=line,rounded corners=3pt,fill=fog,minimum height=1.15cm,minimum width=2.85cm,align=center},
+ path/.style={-{Stealth[length=2.1mm]},thick,draw=sea}]
+\node[endpt] (d) at (0,0) {\textbf{Device}\\Rust adapter};
+\node[endpt] (a) at (4.15,0) {\textbf{Entry}\\UDP or ESP};
+\node[endpt] (x) at (8.3,0) {\textbf{Exit}\\OpenVPN TCP};
+\node[endpt] (o) at (12.45,0) {\textbf{Origin}\\test workload};
+\draw[path] (d.east) -- (a.west);
+\draw[path] (a.east) -- (x.west);
+\draw[path] (x.east) -- (o.west);
+\draw[rust,thick] (2.075,-.48) -- (2.075,.68);
+\node[above,align=center,text=rust] at (2.075,.71) {Observed here};
+\draw[sea,thick] (0,-.8) -- (0,-1) -- (8.3,-1) -- (8.3,-.8);
+\node[below,text=sea] at (4.15,-1) {One encrypted TCP byte stream};
+\end{tikzpicture}
+\end{center}
+\topic{A second connection supplies return traffic}
+The client has two ordinary VPN sessions. The entry may carry OpenVPN
+over UDP or IPsec negotiated with IKEv2. Inside it, the exit is a separate
+OpenVPN TCP server. The client packs IP records together with encrypted
+padding into fixed-size writes. For cover it uses the stock OpenVPN
+options consistency check (OCC) mechanism, which can request a response
+of a specified size. One-way padding consumes space without requesting
+more return traffic. The exit sends real replies and cover in a shared
+first-in, first-out stream.
+
+\topic{Which observations are outside the experiment?}
+A service or exit can see traffic after the inner tunnel terminates.
+The entry knows the next hop. The study does not address cooperating
+observers, malicious endpoints, censorship, active interference or
+recognition that Breakwater itself is running. It excludes the startup
+and shutdown phases from steady-window classification. Their durations
+and connection errors can reveal information too.
+
+\topic{Server compatibility has conditions}
+The test exit supports the required OCC behavior, uncompressed fixed
+AEAD record overhead and a suitable TCP path. Probes check sizes and
+timing before admission. A host enforcing protection must keep routes
+closed on failure. Falling back to a plain connection would change the
+experiment and the privacy boundary.
+\footstudy{README.md}{Isolated host methods and \repo{rust/README.md}{adapter contract}.}
+
+\sectionpage{02}{How much idle traffic is necessary?}{CAPACITY AND LIMITS}
+Consider a deadline $L$ and a fresh, unpredictable response of $u$ bytes.
+Assume it cannot be prefetched or compressed and must traverse the
+observed link within the measurement interval. Write $Y$ for the
+observed bytes toward the client during that interval. Let $P_1$ and
+$P_0$ be the distributions of the observer's view with and without the
+transfer, conditioned on the same connection context.
+
+\topic{A lower bound for a volume test}
+Suppose the transfer succeeds by its deadline with probability at least
+$1-\epsilon$ and the total variation distance between these distributions
+is at most $\delta$. For the event $E=\{Y\ge u\}$,
+\[
+ P_1(E)\ge 1-\epsilon,\qquad
+ P_0(E)\ge P_1(E)-\delta,\qquad
+ \mathbb{E}_0[Y]\ge u\,(1-\epsilon-\delta)_+ .
+\]
+The first inequality uses conservation of information under our explicit
+assumption that a successful transfer requires at least $u$ link bytes.
+The second follows from the definition of total variation. The third
+uses the nonnegative volume on $E$. Repeating the argument for disjoint
+deadlines gives a sum of expectations without requiring independent
+observations. The analogous upload bound requires its own success and
+privacy assumptions.
+
+\callout{\textbf{Example.} Hiding a fresh 128 KiB response within one second
+with $\epsilon=0.01$ and $\delta=0.05$ in every such interval would require
+about 986 kbit/s of expected idle download traffic. A matching upload
+requirement brings the combined floor to about 887 MB per hour. This
+example specifies a hypothetical guarantee. It assigns none to Breakwater.}
+
+\topic{The cost of a fixed clock}
+For a slot of $Q$ stream bytes and a period $T$ in milliseconds, each
+direction has a nominal ceiling of $8Q/T$ kbit/s. If both directions
+carry full slots continuously, their stream budget is $7.2Q/T$ decimal
+MB per hour. At $Q=912$ and $T=38$ this is 172.8 MB/h. At $Q=1{,}152$
+and $T=6$ it is 1,382.4 MB/h. These are stream figures. Outer packet
+overhead, losses, partial replies and gaps affect measured traffic.
+
+\topic{Is this constant bitrate?}
+An analogy is Opus with fixed frame duration, constant bitrate and
+continuous transmission. \rfc{7587}, Sections 3.1.2--3.1.3, separates
+codec rate from silence suppression. Here the fixed budget applies to
+stream slots, including idle periods. Neither mechanism fixes the
+times and lengths of every packet on the access link.
+
+\topic{What a test score can establish}
+A successful classifier demonstrates distinguishable behavior on its
+sample. A finite set of classifiers near chance supplies no upper bound
+on $\delta$. These measurements support empirical statements about the
+declared tests only.
+\footstudy{budget.py}{Rate-matched measurements on an earlier implementation appear in Section 10.}
+
+\sectionpage{03}{Choose the clock before admitting data}{CALIBRATION}
+With the faster policy the client provisions a receive window of $24Q$
+before the TCP handshake. A period $T$ will serve both directions for the
+life of the connection. No application request changes $T$.
+\topic{A crossed probe design}
+Six authenticated replies must agree on framing. We exclude the first
+two round trips from the delay estimate because the handshake can affect
+them. The final four, $a,b,c,d$, cross encrypted request length and
+target reply length, in bytes, in this order
+\[
+ (128,1089),\quad (128,128),\quad (1152,1089),\quad (1152,128).
+\]
+With $[x]_+=\max(0,x)$, the estimated marginal costs in milliseconds are
+\[
+ U=\left\lceil\frac{[c-a]_++[d-b]_+}{2}\right\rceil,\quad
+ D=\left\lceil\frac{[a-b]_++[c-d]_+}{2}\right\rceil .
+\]
+Pairing cancels a shared propagation delay. The
+initial floor is $\lceil 1.25\max(U,D)\rceil$. Let $H$ and $J$ be the
+maximum and range of the four times. Set the encoder lead to
+$e=8+\min(6,\lceil J/8\rceil)$. Require $H+J+e\le342$ ms.
+
+\topic{Reserve room for transport feedback}
+The client tries $6,8,10,12,14,16,19,22,26,32$ ms in increasing order.
+It selects the first period above or equal to the floor with
+$H+J+e(T)\le21T$. Here $e(T)=T$ for $T\le10$ ms, so the encoder can
+prepare immediately after the previous write. For longer periods
+$e(T)=\min(e,T-1)$. The fallback is 38 ms. The three remaining slots
+provide room for window updates and timing variation. No observed
+round trip guarantees future service.
+
+\topic{Reuse the initial traffic}
+The first 27 writes build return capacity. Four further writes allow
+read grants before admission. At a clean boundary the first ten writes
+double as a spacing measurement at 6 ms. The rest of startup uses the
+initial period clipped to 14--26 ms. The controller measures actual
+departures and contiguous arrivals before its first read. A sample is
+eligible only after the decoder verifies the corresponding full-size
+receipts. No additional probe goes onto the network for this step.
+\footstudy{clock.py}{See also the \repo{rust/core/src/cadence.rs}{clock policy}
+and \repo{rust/transport/src/train.rs}{startup measurement}.}
+
+\sectionpage{04}{When spacing disagrees with a probe}{VALIDATION}
+A single reply can arrive in a compressed burst. For sampled departures
+$x_i$ and contiguous arrivals $y_i$, use each pair at least three
+positions apart to form
+\[
+ s_{ij}=\left\lceil
+     \frac{\max(x_j-x_i,\ y_j-y_i)}{j-i}
+ \right\rceil,\qquad j-i\ge3 .
+\]
+Taking the larger gap prevents an apparent arrival burst from erasing
+a slow departure. The upper median limits the effect of individual
+scheduling delays. The samples share endpoints, so their count gives
+no independence guarantee.
+
+\topic{A higher bar for a faster clock}
+Six to nine verified receipts may only slow the initial choice. With
+all ten, the spacing floor may also speed it up, subject to the same
+flight bound. The fastest 6 ms tier requires an initial 6 ms decision
+and at least 15 of 28 unrounded slopes at or below 7.5 ms. Otherwise
+the ten-receipt floor is at least 7 ms, which makes 8 ms the next
+eligible tier. Fewer than six or ambiguous samples leave the probe
+choice unchanged.
+
+\topic{Held-out calibration vectors}
+\tblstart{llrrrrr}
+Set & Rule & Admitted & Share (\%) & $<75\%$ & $>110\%$ & $>150\%$\\
+\midrule
+\rowsClock
+\tblend
+\note{Share is the mean of the selected rate capped by the synthetic link
+limit divided by the smaller of that limit and the fastest rate allowed
+by the flight bound. The first count is relative to that ceiling. The
+other two count raw rates above the link limit.}
+The short study spans 18--176 ms base round trips with caps of
+350--8,000 kbit/s. A separate set spans 164--292 ms with caps of
+350--3,500 kbit/s. Limits apply in one direction or both. The rate
+calculation charges 1,248 outer bytes per full packet. These tests
+replay startup choices. They do not measure payload throughput.
+
+\callout{\textbf{Residual risk.} If a path loses capacity after admission,
+a fixed clock can build queues. The controller can defer work and stop
+taking input. It cannot infer a new safe rate just from a growing
+application queue without making that queue affect its schedule.}
+\footstudy{pulse.py}{Short and long timing sets \enspace/\enspace
+\study{periods.py}{sensitivity to the allowed periods}.}
+
+\sectionpage{05}{Deliver now, release space later}{AUTHENTICATED RETURN DATA}
+A TCP receiver usually frees buffer space when the application reads.
+Immediately taking every available byte makes the advertised window
+respond to arrivals. Waiting behind a full queue adds latency to a
+small response. Breakwater separates delivery to the application from
+advancing the TCP read position.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\draw[fill=ink,draw=ink] (0,0) rectangle (2.5,.9);
+\draw[fill=sea,draw=sea] (2.5,0) rectangle (8.35,.9);
+\draw[fill=fog,draw=line] (8.35,0) rectangle (14.2,.9);
+\node[text=white] at (1.25,.45) {Read grant};
+\node[text=white] at (5.425,.45) {Forwarded prefix};
+\node at (11.275,.45) {Unexamined bytes};
+\draw[thick,rust] (2.5,-.4) -- (2.5,1.3);
+\node[above,text=rust] at (2.5,1.3) {TCP read position};
+\draw[sea,thick] (2.5,-.45)--(2.5,-.65)--(14.2,-.65)--(14.2,-.45);
+\node[below,text=sea] at (8.35,-.65) {Still occupies the receive window};
+\end{tikzpicture}
+\end{center}
+
+Each steady grant removes at most $Q$ bytes. A bounded look ahead
+passes complete framed records to the decoder without consuming more
+TCP space. Later reads skip any bytes already passed to the decoder.
+The adapter preserves an unsent local suffix across short writes and
+blocks a new delivery until the old suffix drains. Only authenticated
+application records can reach the device. A peek cannot acknowledge
+receipt of a pending cover request.
+
+\topic{A lower bound on buffered cover}
+Let $V$ count authenticated data-record lengths after calibration,
+$C$ all bytes removed from TCP since the start, $R$ the forwarded
+prefix still in the queue, and $A$ the total length of unsettled
+authenticated application records. At most $C$ of the $V$ bytes have
+left the queue. Subtracting all of $A$ conservatively includes records
+crossing the read position. Thus $K_1=[\min(R,[V-C]_+)-A]_+$ is a lower
+bound on buffered cover, including when control frames go unreported.
+
+\topic{A second bound survives key changes}
+Count authenticated full-slot cover in $V_Q$. In $C_Q$, debit a whole
+slot when the two-byte length prefix identifies any full-slot record.
+Cancel that debit only for a full application record after retirement.
+Charge one further byte $s$ for a split prefix. Then
+$K_2=\min(R,[V_Q-C_Q-s]_+)$ is also conservative. Controls with other
+lengths do not deplete it. The same bytes may support both bounds.
+Use $\max(K_1,K_2)$ once to extend only the next scheduled preview.
+\footstudy{interactive.py}{The \repo{rust/transport/src/ingress.rs}{implementation}
+also bounds record count and rejects inconsistent feedback.}
+
+\sectionpage{06}{Maintain two kinds of capacity}{RETURN CONTROL}
+Each cover response occupies bytes and one receipt position. With
+$Q=1{,}152$, let $P$ denote the total requested cover bytes outstanding,
+$n$ their count, $B$ the signed balance of settled credit, and $E$ the
+unsettled application bytes already reserved. The controller starts
+with $B=Q$. An empty list forces the next preparation to request $Q$.
+
+\topic{Forecast with a single-use reservation}
+Only $U=[\min(A,23Q)-E]_+$ authenticated IP bytes remain available to
+substitute for new cover. The forecast is $F=B+U$. A response normally
+targets $Q-F$ bytes, subject to the limits below. If $D$ bytes are
+displaced from a full response, use positive settled credit first and
+reserve $u=\min(U,[D-[B]_+]_+)$ additional bytes. When an application
+record of length $m$ retires, deduct $v=\min(E,m)$ from the reserved
+prefix. Only $m-v$ increases $B$. Each byte can offset cover at most
+once. The next preview is bounded by
+\[
+  \min\!\left(23Q,\ E+[14Q-B]_++\max(K_1,K_2)\right).
+\]
+Two slots of headroom remain under the $16Q$ imbalance limit for the
+current read and a crossing record.
+
+\topic{A bound on fragmentation}
+Stop asking for replies at $P\ge28Q$ or $n=32$. Keep four slots beyond
+the receive window available for interruptions. Each nonzero target
+$r$ must obey
+\[
+ \max(128,\ 28Q-P-(31-n)Q)\le r\le Q.
+\]
+This maintains $P+(32-n)Q\ge28Q$. An issue satisfies it by construction.
+Retiring a receipt removes at most $Q$ and frees one position. Padding
+without a reply preserves it. Even many short responses leave enough
+positions to rebuild the reserve.
+
+\topic{One slot of relief}
+After 72 complete quanta of authenticated service behind the current
+oldest receipt, allow $h=Q$ of temporary relief, otherwise $h=0$.
+When $F+h\ge Q$, substitute the entire reply. A fractional target
+always uses $F$ alone. The extra charge against $B$ is at most
+$\min(D-u,[B+h]_+)$. At $P\ge28Q$, set $h=0$ for this charge. The
+client may suppress excess demand without accumulating fresh debt.
+A timer or repeated peek cannot refill the allowance.
+\footstudy{frontier.py}{See the \repo{rust/core/src/controller.rs}{Rust controller}
+for the ordering of checks and the separate startup rule.}
+
+\sectionpage{07}{Keep the checks that stop a bad session}{FLOW CONTROL AND RECOVERY}
+A faster timer can exhaust a queue sooner and a delayed return can hold
+up every flow. We use explicit limits at three levels.
+
+\topic{Decouple scheduling from readiness}
+A full transmit buffer defers preparation by whole intervals. Once
+encoding starts, a missed boundary allows up to 300 ms for the missing
+bytes. A late wakeup never issues a burst of missed writes or extra
+grants. A slot remains indivisible at the scheduler, although the
+network can still segment it. At 32 receipts, counting suppressed requests
+while the reserve is full, input pauses if the last authenticated service
+is at least $3T$ old. After 84 quanta behind one pending request, input
+pauses regardless of recent progress. Already started records finish.
+
+\topic{Bound the age of an outstanding request}
+Let $b$ be the greater of the startup and steady intervals, $p$ the
+number of subsequent one-way slots capped at 240, and $s$ the count
+of complete quanta settled since issue capped at 360. While a request
+is draining, all of the following must hold
+\[
+  \text{silence}<900,\qquad
+  \text{age}<(120+p)b,\qquad
+  \text{age}<900+sb+w ,
+\]
+with times in milliseconds. Each whole quantum of authenticated service
+can contribute the observed excess over $b$ to $w$, capped at $38-b$.
+Subtract a full possible contribution for the first interval that might
+straddle issue and bound the result by $[s-1]_+(38-b)$. Neither local
+polling nor a preview extends the silence limit. Coverage responses
+must still match the requested lengths in order.
+
+\topic{Give small flows a chance}
+For ordinary IPv4 TCP the client tracks at most 128 handshakes, starts
+with a 4 KiB offer, and shares a soft 30 KiB budget in each direction
+across recent senders. Shares range from 4 to 24 KiB. It respects window
+scaling, smaller and closed offers, and credit already advertised.
+Unsupported packets stay untouched. A short packet of at most 256 bytes
+can go before another flow's bulk packet only when both can begin in
+the same slot. Encrypted application streams on a single connection
+remain indivisible to this policy.
+\footstudy{foreground.py}{The \repo{rust/transport/src/window.rs}{window tracker}
+and \repo{rust/transport/src/queue.rs}{queue} work on the client.}
+
+\sectionpage{08}{Recover from gaps without new grants}{TRANSPORT}
+The exit TCP connection carries every application flow. A single
+missing segment can delay an otherwise healthy connection past the
+900 ms silence limit. The standard retransmission timer in the tested
+userspace stack can wait a full second. Our policy addresses two
+different cases.
+
+\topic{A sender with specific evidence}
+In the release cohort, a busy exit could piggyback selective ACKs. The
+tested stack counts empty duplicate acknowledgments, so a busy stream
+can miss a useful loss signal. For the client's own exit connection,
+the adapter retains full ciphertext segments. This first rule permits
+one early repeat of the missing head only when a single contiguous
+selective acknowledgment starts one full segment beyond the cumulative
+acknowledgment and covers at least three later full segments.
+
+The tuple, checksums, sequence range and local flight must agree. An
+ordinary retransmission suppresses a duplicate repair. Ambiguous
+feedback stays with the TCP stack. The repeat adds no new stream
+bytes, advances no acknowledgment and earns no read allowance. This
+narrow rule uses the loss evidence in \rfc{6675}, Section 4, without
+claiming to implement its entire recovery procedure.
+
+\topic{A receiver facing reordering}
+If a future segment advances the reverse-direction acknowledgment,
+the tested smoltcp 0.14 receiver can discard a delayed earlier segment.
+The adapter holds up to six validated future segments for at most
+32 ms from the first gap. The deadline never slides. Once the receive
+position advances the adapter releases contiguous segments. When time
+or space runs out, ordinary TCP processing resumes.
+
+\tblstart{lrr}
+Held-out reordered paths & Without hold & With hold\\
+\midrule
+Complete trials out of 18 & 14 & 18\\
+Median session p95 on 14 common trials, ms & 961.0 & 190.3\\
+Same period on 10 common trials, ms & 674.4 & 146.8\\
+\tblend
+\note{An earlier sweep used four positions and shorter waits. The
+confirmation used six positions and 32 ms. These are engineering tests
+with a small sample. Reordering and retransmission can remain observable.}
+\footstudy{reorder.py}{See \repo{rust/transport/src/recovery.rs}{sender recovery}
+and \repo{rust/transport/src/resequence.rs}{receiver ordering}. Section 28 extends the sender rule.}
+
+\sectionpage{09}{Time to transfer verified bodies}{STOCK EXIT EXPERIMENT}
+Each session downloaded and uploaded 5, 20, 50, 100 and 200 KiB
+objects, or 375 KiB per direction. The client and origin verified
+the bodies. HTTP/1.1 uses one fresh TCP connection per method.
+HTTP/3 reuses a single QUIC connection. The serial case uses a
+1,200-byte QUIC limit and the parallel case uses 1,252 bytes.
+A separate echo flow samples delay during the transaction.
+
+\tblstart{lrrrrrr}
+Transport & RTT & Trials & Pairs & Ref. (s) & New (s) & Gain\\
+\midrule
+\rowsTransfers
+\tblend
+\note{Base RTT in ms, trials per clock, common completions, median times
+and median of paired time ratios. TCP denotes HTTP/1.1. The total counts
+each handshake once and excludes sleeps between methods and shutdown.}
+
+\topic{A typical transfer}
+\tblstart{lrr}
+Metric across common completions & Reference & Responsive\\
+\midrule
+GET plus POST, seconds & \bwtotalTimeOld & \bwtotalTimeNew\\
+GET payload, kbit/s & \bwgetRateOld & \bwgetRateNew\\
+POST payload, kbit/s & \bwpostRateOld & \bwpostRateNew\\
+Time for the 5 KiB GET after setup, ms & \bwfirstReplyOld & \bwfirstReplyNew\\
+Concurrent echo p95, ms & \bwconcurrentOld & \bwconcurrentNew\\
+Observed entry volume, decimal MB & \bwtransferMBOld & \bwtransferMBNew\\
+\tblend
+\note{Each cell is a median of session measurements. The per-method rate
+uses the harness timer, which includes TCP setup and excludes the shared
+QUIC handshake. Entry volume includes the pauses in the measurement
+interval. Shorter sessions contain fewer concurrent echo samples.}
+
+The reference completed \bwspeedDoneOld{} attempts and the new clock
+completed \bwspeedDoneNew{}. The median paired gain was
+$\bwspeedGain\times$ (95\% interval $\bwspeedLow$--$\bwspeedHigh$).
+We resampled complete pairs 5,000 times within each transport, delay
+and layout. Three to six repetitions per cell support a cautious
+comparison. These are synthetic transfers through a local path.
+\footstudy{pages.py}{\study{release-pages.csv}{Per-trial times and outcomes}
+\enspace/\enspace \study{release-pages.json}{summary}.}
+
+\sectionpage{10}{How much of the gain comes from rate?}{COUNTERFACTUAL}
+A faster connection can simply be spending more bytes. We tested the
+earlier verified-prefix implementation at four rates and compared each
+with the original 912-byte, 38 ms schedule. At 48 ms a 1,152-byte
+write has exactly the same nominal stream rate as the reference. At
+24 and 12 ms the upper limits double and quadruple. The uncapped row
+uses the normal calibrated schedule.
+
+\topic{One workload, five schedules}
+\compacttbl{lrrrrrrrrr}
+ & \multicolumn{3}{c}{Busy echo} & \multicolumn{3}{c}{HTTP} &
+ \multicolumn{3}{c}{HTTPS}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(l){8-10}
+Clock & Gain & Wire & Acc. & Gain & Wire & Acc. & Gain & Wire & Acc.\\
+\midrule
+\rowsBudgets
+\tblend
+\note{Gain is the median reference time divided by the corresponding
+trial time, computed as a ratio within each pair before taking the
+median. Wire reverses the numerator and denominator for observed bytes.
+Acc. is balanced accuracy in percent for the forest. Smaller scores
+are preferable, with chance at 33.3\% for activity and 16.7\% for HTTPS.}
+
+\topic{Interpretation}
+At equal stream rate the fixed-size envelope and the return accounting
+make the tested activity patterns harder to classify. They also increase
+the typical wait for a busy echo. HTTP gains only 7\% in the time ratio
+and HTTPS 3\%. The clear speed advantage comes with a higher rate.
+A 24 ms minimum period roughly doubles the speed of the busy echo and
+HTTP workloads at about 1.9 times the observed volume. That point is
+an experiment on a development build. The shipped adapter has no
+such user setting.
+
+\topic{What we held constant}
+Each workload used 60 scheduled sessions per arm, 900 attempts in all.
+A common split kept the first half for training. Only cases completing
+under all five schedules enter the primary comparison. The retained
+test sets contain 30 busy echo, 29 HTTP and 28 HTTPS cases. The time
+statistic is the session median response for echo and HTTP, and the sum
+of six visits for HTTPS. The archive reports other outcomes and separate
+fits using every completion for each arm.
+\footstudy{budget.py}{\study{budget.json}{All five arms} \enspace/\enspace
+Earlier revision \texttt{d067e50}. Timing floors change no live setting.}
+
+\sectionpage{11}{Separate timing from cryptography}{REPRODUCIBLE MODEL}
+A millisecond simulation connects two userspace TCP endpoints with
+the actual Rust scheduler and a framed record model. Each path adds
+10, 22, 47, 90 or 145 ms one way plus deterministic jitter. The model
+starts from controlled probe samples. It omits encryption cost, the
+live startup training step, host scheduling and variations in server
+implementation. It isolates scheduling effects under a repeatable
+network history.
+
+Six shuffled 1.8 s windows per session give two examples each of idle,
+even and burst traffic. Each active window has 24 UDP messages of
+144--620 payload bytes, alternating direction. The even and burst
+schedules reuse payload sizes. We train on 300 sessions and hold out
+300 more per clock, with 28,800 messages in each test arm.
+
+\compacttbl{lrrrrrr}
+Policy & MB/h & p50 & Up p95 & Down p95 & Three & Active\\
+\midrule
+\rowsSimulation
+\tblend
+\note{Message latency in ms, pooled across sessions. Traffic includes a
+projection of 64 additional bytes per TCP/IP packet. Three and Active
+show balanced forest accuracy in percent with chance at 33.3 and 50.
+Separate scratch builds remove one mechanism at a time.}
+
+\topic{Ablation results}
+Disabling delivery ahead of the grant roughly doubles median delay.
+Removing only the reservation forecast has a smaller effect in this
+light workload. The equal-rate control lengthens the period to 48 ms
+and gives up most of the latency gain. Its trace retains a very different
+relationship to the application schedule.
+
+\topic{Run the same link twice}
+A stricter experiment runs active traffic and an idle control with the
+same clock, path and jitter. Equality requires the entire ordered array
+of millisecond times, directions and lengths to match. A match can hold
+even when ACKs are present. It is a property of that model and input
+pair. A real network cannot generally be replayed with those same
+counterfactual delays.
+\footstudy{replay.py}{\study{controls.py}{Ablations} \enspace/\enspace
+\repo{rust/transport/src/study.rs}{TCP model} \enspace/\enspace
+\study{results.json}{full results}.}
+
+\sectionpage{12}{Where the identical traces end}{LOAD SWEEP}
+Each rate below has 100 active trials. Ten seeds for each of five
+paths run with one or four packets per burst, sharing 50 idle
+controls. Each active sender offers 512-byte payloads for 10.8 s.
+Rates are nominal payload kbit/s in \emph{each} direction before
+framing. A trial must deliver every message to count as complete.
+
+\tblstart{rrrrrrr}
+& \multicolumn{2}{c}{Reference} & \multicolumn{2}{c}{Responsive} &
+ \multicolumn{2}{c}{Equal rate}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Load & Done & Equal & Done & Equal & Done & Equal\\
+\midrule
+\rowsTwins
+\tblend
+\note{Equal counts complete traces identical to their corresponding idle
+control. Equal rate uses the new controller with a 48 ms period. The
+original and equal-rate stream ceilings are both 192 kbit/s.}
+
+\topic{Read the denominator first}
+All 600 responsive trials up to 300 kbit/s each way both finished and
+matched. At the three highest loads only 160 of 300 completed. In the
+model every completed responsive trace matched its own control. That
+is 760 equal traces out of 900 attempts. Calling this result perfect
+would discard 140 adverse outcomes and ignore the discretized observer.
+
+The application generator injects traffic without slowing when a
+queue fills. An overloaded run can fail because the modeled client
+cannot accept its input. Such a failure is evidence of a service limit.
+It does not tell us whether a real TCP application would disconnect,
+slow down, retry or stall under the same conditions.
+
+\callout{\textbf{Why use encrypted trials too?} A kernel TCP peer can
+send a short segment after a key change. Host scheduling can move an
+acknowledgment across a time bin. Both effects can alter an observer's
+view even when the application-facing clock is fixed.}
+\footstudy{twins.py}{\study{twins.json}{Trace equality by load and burst size}
+\enspace/\enspace \study{controls.json}{counterfactuals}.}
+
+\sectionpage{13}{Measure encrypted entry traffic}{ISOLATED LINUX EXPERIMENT}
+The release study pairs the reference and responsive schedules on seven
+independent sets of synthetic workloads. The comparison uses the public
+Rust adapter with a real OpenVPN codec and an unchanged OpenVPN 2.7.10
+TCP exit. We use temporary lab credentials, no public VPN accounts
+and no external application servers.
+
+\topic{Two ways to reach the exit}
+The main entry is OpenVPN over UDP with AES-128-GCM. A local forwarding
+process delays IPv4 datagrams in FIFO order. Samples are taken on the
+client side in each direction and include IPv4 and UDP framing.
+The three link strata have base round trips of 36, 90 and 176 ms.
+Each leg adds a uniform delay of up to 3, 5 or 6 ms respectively.
+
+The IPsec experiment uses a strongSwan 6.2.0 IKEv2 session and
+AES-256-GCM ESP over UDP on a local virtual link. Linux traffic control
+adds delay variation and can reorder packets. Both cases retain a
+second OpenVPN TCP connection for the exit. These experiments show
+that the adapter can work with either tested entry. They do not measure
+an IKEv2-only path or a change of protocol mid-session.
+
+\topic{Observation and separation}
+We retain relative times and signed IPv4 lengths. Positive lengths
+travel toward the client. A 1,152-byte full TCP payload on the tested
+UDP entry produces a 1,248-byte outer packet. A plain ACK with no
+options produces 96 bytes. The IPsec envelope adds another eight
+bytes. Classification never receives decrypted records, addresses,
+absolute capture times, assigned link labels or the selected clock.
+
+A session spans 43.2 s of measured traffic. Trial indices select the
+train and test halves before fitting. Every window of one session stays
+in the same half. Arms share a workload plan and a base path. Different
+executions still have different host delays. Models train independently
+for each policy. The primary comparison includes only common
+completions in both training and testing.
+
+\callout{\textbf{Keep every attempt visible.} Latency and classification
+conditional on delivery can hide selection effects. Each report gives
+failures, a common set and a second fit using all completions within each
+arm. A failed trial receives no invented latency.}
+\footstudy{live.py}{\study{stock.py}{Trace validation and split}
+\enspace/\enspace \study{README.md}{data and reproduction boundaries}.}
+
+\sectionpage{14}{Workloads, time and volume}{PAIRED RELEASE TRIALS}
+The fixed echo studies divide each session into 24 windows of 1.8 s.
+Every block of six contains two idle, two even and two burst windows
+in random order. Light windows send 12 variable-size requests. Busy
+windows send 66 echoes with 512 data bytes each. The IPsec study
+uses the same busy workload.
+
+\tblstart{lrrrrrrrr}
+& & \multicolumn{2}{c}{Done} & & \multicolumn{2}{c}{Time (ms)} &
+ \multicolumn{2}{c}{MB/h}\\
+\cmidrule(lr){3-4}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Study & Tries & Ref. & New & Test & Ref. & New & Ref. & New\\
+\midrule
+\rowsTrials
+\tblend
+\note{Tries counts sessions per arm. Test counts held-out common
+completions. Times are medians of session p50s for echo and HTTP,
+and medians of the sum of six task durations for the two HTTPS rows.
+Volume is the measured two-way entry rate extrapolated to one hour.}
+
+\topic{Queries and responses}
+HTTP uses three persistent connections. Three 20 KiB objects are
+requested at intervals of 2.1 s or 15 ms in each active 7.2 s window.
+The HTTPS workload starts each window with a 2 KiB index over a
+certificate-verified local TLS 1.3 connection, followed by one of
+six tasks. A memo, feed, gallery, bundle, form and ticker vary
+dependencies and concurrency. The gallery and bundle share a 60 KiB
+main body. The separate GET vs POST study moves 96 KiB in one request,
+three concurrent requests or three sequential requests per direction.
+
+\topic{The 60\% row has a different denominator}
+Take 60\% of the nominal stream capacity over a window and round to
+a multiple of six messages. Each uses 1,024 payload bytes plus 28
+IP and ICMP bytes and 26 framing bytes. The two arms therefore carry
+different amounts of useful data. This stress comparison matches
+relative load. Use the fixed rows for matched work.
+\footstudy{sites.py}{\study{live_http.py}{HTTP generator}
+\enspace/\enspace \study{live_tls.py}{TLS generators}
+\enspace/\enspace \study{release-busy.json}{busy results}.}
+
+\sectionpage{15}{What the observer can infer}{MULTICLASS TESTS}
+The target in each activity study is idle, even or burst. In the two
+encrypted application studies it is one of six tasks. Each column
+reports the percentage of correctly identified examples with equal
+class weight. An observer can exploit the known structure of this
+synthetic experiment.
+
+\compacttbl{lrrrrrrr}
+& & \multicolumn{2}{c}{Forest} & \multicolumn{2}{c}{Known block} &
+ \multicolumn{2}{c}{Temporal}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Study & Chance & Ref. & New & Ref. & New & Ref. & New\\
+\midrule
+\rowsRecognition
+\tblend
+
+\topic{Session-held-out forest}
+A 127-tree forest uses volume, counts, timing, interarrival gaps,
+directional statistics and partial-length events. Each observer sees
+a common time axis of 1.8 s. The HTTP and HTTPS trials rescale time
+uniformly from 7.2 s, preserving order and relative spacing. All windows
+of a session are unseen during training for a test prediction.
+
+\topic{An observer that knows the experiment}
+The block observer estimates the full-packet period and compares gaps
+and cross-direction timing. It ranks features within an unlabeled
+block. Given the exact multiplicity of each label, it chooses the
+assignment maximizing total votes over all six windows. This grants
+the observer substantial information that a real listener may lack.
+
+\topic{A learned time representation}
+The temporal observer uses 180 bins per window. It counts full,
+ACK-sized and other packets, normalized volume and timing phase
+per direction, then adds a copy centered on the session mean.
+Three one-dimensional convolution stages process these channels.
+We average three seeded fits of 24 epochs. A centered input requires
+access to the session. These scores assess a particular architecture
+on limited synthetic data. They cannot rule out a better observer.
+\footstudy{observe.py}{\study{blocks.py}{Known blocks}
+\enspace/\enspace \study{temporal.py}{temporal model}
+\enspace/\enspace \study{composition.py}{direction and layout}.}
+
+\sectionpage{16}{Look at the easier questions too}{UNCERTAINTY AND BINARY TESTS}
+A classifier that struggles to name a task may still distinguish
+activity from silence or uploads from downloads. We therefore pose
+simpler questions with 50\% balanced chance performance.
+
+\compacttbl{lrrrrrr}
+& & \multicolumn{2}{c}{Forest change (pp)} &
+ \multicolumn{2}{c}{Binary (\%)} & New\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Study & Test & Change & 95\% interval & Ref. & New & All (\%)\\
+\midrule
+\rowsUncertainty
+\tblend
+\note{Change is new minus reference balanced multiclass accuracy in
+percentage points. All is the multiclass score of a separate fit using
+every completed responsive session in its assigned half.}
+
+\topic{Binary labels}
+For the activity rows the forest learns idle versus active directly.
+It duplicates idle training examples to match the combined active
+classes. For HTTPS the classifier compares only the equal-body gallery
+and bundle. For GET vs POST it predicts the direction of the main body
+regardless of layout. The secondary labels have their own fitted
+models.
+
+\topic{Dependence and uncertainty}
+Each of 5,000 resamples draws whole test sessions with replacement
+within each link stratum. A draw retains both policies and every
+window of the selected session. The table gives percentile intervals
+for the score change. It holds the trained models fixed and does not
+include the uncertainty of choosing a model, tuning the implementation
+or deploying on an unseen network. The intervals are descriptive,
+without a multiple-testing adjustment.
+
+\callout{\textbf{A stress case.} At 60\% of each clock's nominal rate,
+the binary activity score changes from \bwactivityLoadOld\% to
+\bwactivityLoadNew\%. A full connection with one label gives the
+observer still more time to collect evidence. We test that setting
+separately on the next page.}
+\footstudy{verification.py}{\study{release-blocks.json}{Block results}
+\enspace/\enspace \study{release-temporal.json}{temporal results}
+\enspace/\enspace \study{release-direction.json}{direction results}.}
+
+\sectionpage{17}{A whole connection under observation}{PERSISTENT ACTIVITY}
+What if every window in a session has the same label? Two fresh
+experiments assign idle, even or burst demand for the entire 43.2 s.
+The fixed arm of this comparison offers 66 echo requests per active
+window. The other offers 60\% of the chosen rate. Each workload has
+216 planned pairs, split evenly for training and evaluation. Assignment
+balances the three labels and three paths within each half.
+
+\compacttbl{llrrrrrrr}
+& & & \multicolumn{2}{c}{Lengths} & \multicolumn{2}{c}{Vote} &
+ \multicolumn{2}{c}{Pooled}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Load & Task & Test & Ref. & New & Ref. & New & Ref. & New\\
+\midrule
+\rowsWhole
+\tblend
+\note{Balanced accuracy in percent by session. All three has 33.3\%
+chance. Active combines both kinds of activity against idle. Pattern
+discards idle to distinguish even from burst. Both binary tasks have
+50\% chance. Test counts common held-out sessions per task.}
+
+\topic{Three views of the same trace}
+Lengths uses counts, volume, distinct sizes and size categories by
+direction. Vote gives each of 24 window predictions one vote. Pooled
+takes each feature across the session and includes its minimum, maximum,
+median, sum, sum of squares and sum of absolute changes. The class
+order settles ties. Training upweights idle on the activity task.
+Testing weights classes equally. Resampling for uncertainty preserves
+both the link stratum and the original label.
+
+\topic{Service on the same held-out pairs}
+\compacttbl{llrrrrrrr}
+& & & \multicolumn{2}{c}{MB/h} & \multicolumn{2}{c}{p50, ms} &
+\multicolumn{2}{c}{p95, ms}\\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Load & Label & Test & Ref. & New & Ref. & New & Ref. & New\\
+\midrule
+\rowsWholeCost
+\tblend
+\note{Delay cells are medians of session quantiles. Idle has no echo
+latency. Volumes include all observed packet sizes in both directions.}
+\footstudy{longview.py}{\study{longview.json}{Confusion matrices,
+paired intervals, completion counts and failure stages}.}
+
+\sectionpage{18}{Consider the most difficult transfers}{QUEUE PRESSURE}
+We challenged the responsive implementation with concurrent flows,
+surges, controlled packet loss, constrained links, a rate drop after
+calibration and larger QUIC transfers. A separate echo flow measures
+delay while HTTP work occupies the tunnel. A low application transfer
+time can coexist with a long queue for an unrelated small request.
+
+\compacttbl{lrrrrrrr}
+Workload & Tries & Done & Req. & KiB & Drops & Tail & Worst\\
+\midrule
+\rowsPressure
+\tblend
+\note{Req. counts completed requests. KiB counts verified bodies. Drops
+are injected entry packet losses. Tail gives the median of each run's
+echo p95 in ms. Worst is the largest individual echo time in ms.}
+
+\topic{What remains slow}
+The 48 runs completed all 490 requests with 130 injected packet drops.
+They verified 41,520 KiB. Median session echo p95 was 431 ms. The
+worst individual echo took 1.39 seconds. Some runs have only a few
+probes, so a session p95 can be close to that session's maximum.
+The pressure study has one arm and cannot establish a relative gain.
+
+\topic{A candidate we decided to leave out}
+The flow-control study placed eight small requests on two persistent
+connections beside a 384 KiB upload, download or mixed transfer. One
+rule anticipated a response after a short outgoing payload. While a
+competing flow waited, it reduced the shared receive window. We asked
+for at least 15\% less median foreground delay and less than 5\% extra
+bulk time and entry volume on new cases.
+
+In the 36-case search the candidate improved foreground delay by 15.75\%.
+On 54 fresh pairs it improved 45 medians, but the overall median delay
+ratio was 0.879. The bulk duration and wire cost increased by 2.36\%
+and 2.18\%. The gain fell short of the prior target. The simpler
+sharing rule remains in the adapter.
+
+\footstudy{pressure.py}{\study{release-pressure.csv}{Stress cases}
+\enspace/\enspace \study{foreground-blind.json}{independent confirmation}.}
+
+\sectionpage{19}{A fast policy that failed a longer test}{KEY CHANGES}
+Control frames share the TCP byte stream. If the receiver spends a grant
+on control bytes, a controller that replaces a full slot of return traffic
+anyway can keep moving real responses deeper into the queue. An apparent
+fix was to stop requesting more cover as soon as 26 slots were outstanding.
+
+\topic{A 30-minute development test}
+\compacttbl{lrrrrr}
+Policy & Median & p95 & Worst & MB/h & Other\\
+\midrule
+\rowsDrift
+\tblend
+\note{Each row measures one echo run with 20 key refreshes. Delay in ms.
+Other is the count of unusual return lengths in a separate set of
+unimpaired transfers. A dash indicates a missing comparison. The
+baseline is the earlier verified-prefix policy \texttt{d067e50}.}
+
+\topic{Repeat real HTTPS tasks across key changes}
+Each policy ran nine sessions. Each session repeats a fixed ordering
+of six tasks in fifteen 43.2 s blocks while the exit attempts key
+renewal every 90 s. Here proof refers to the second lower bound on
+buffered cover in Section 05. The 28-slot version also accounts for
+suppressed requests and starts with one slot of credit.
+
+\compacttbl{lrrrrrr}
+Policy & Pairs & Time & Last/first & Packets & Other & Later\\
+\midrule
+\rowsRotation
+\tblend
+\note{Time is the median paired ratio of candidate to earlier duration
+for a six-task block, first summarized within each session. Last/first
+compares the final two blocks with the first two. Packets counts the
+incoming packets. Other excludes the 96 and 1,248 byte classes.
+Later counts such exceptions after the first two blocks.}
+
+The 26-slot policy looked faster, yet thousands of short packets became
+visible. Under the release policy all 810 tasks completed across
+72 exit handshakes including initial setup, without restarting.
+Counts alone cannot establish that the remaining exceptions are harmless.
+\footstudy{rotation.py}{\study{drift.json}{Echo trials}
+\enspace/\enspace \study{rotation.json}{Long HTTPS trials}.}
+
+\sectionpage{20}{Continuity has several failure modes}{LONG-RUN EVIDENCE}
+Short trials can miss a cumulative delay, an input pause or an
+incompatible key refresh. The continuity harness plans 680 verified
+exchanges per minute, alternates loads and records one marker every
+minute. It checks ordered responses, latency and the entry and exit
+control histories. Each cell below represents one run.
+
+\compacttbl{llrrrrrrr}
+Build & Trial & $T$ & Replies & Loss & p50 & p95 & Worst & Restarts\\
+\midrule
+\rowsContinuity
+\tblend
+\note{Period and times in ms. Loss counts injected packet drops.
+Earlier is \texttt{d067e50}. Key refresh lasts 6 minutes, Variable 15
+minutes, and the frequent key-refresh run 30 minutes. The 70-minute
+run spans the normal rekey interval on the test setup.}
+
+\topic{Separate silence from slow service}
+An application can receive bytes while a requested cover response
+is still queued. A session with actual settlement may continue draining
+within the age limits in Section 07. Conversely, a full socket,
+a duplicate byte or a visible traffic counter cannot by itself prove
+the continued delivery of authenticated records.
+
+\topic{An informative failure}
+One earlier lab policy requested a 45-second renewal interval. The
+stock server refused a premature renegotiation. We retain that trial
+in the archive and use 90 seconds for the accelerated renewal checks.
+A timing policy cannot make an incompatible server option work.
+
+\callout{\textbf{Limits on stability claims.} These runs cannot estimate
+a monthly disconnect rate. A real device can sleep, lose connectivity,
+move between access technologies or experience memory pressure. A
+synthetic interruption that keeps both endpoints alive does not
+exercise all of these conditions.}
+\footstudy{durability.py}{\study{durability.json}{Per-run outcomes and
+handshake counts} \enspace/\enspace \study{transitions.py}{capacity changes}.}
+
+\sectionpage{21}{Can smaller uploads pay for speed?}{DIRECTIONAL CAPACITY}
+A phone often has less upload capacity than download capacity. If the
+uplink sets the pace, smaller writes might sustain a faster download
+without spending as many bytes. We tried this on the release adapter
+while keeping 1,152-byte return grants.
+
+\topic{A deliberately favorable estimate}
+Two test builds write 576 or 768 bytes only after admission. The
+\textit{fixed} rule uses the original clock. The \textit{scaled} rule
+attributes all of the train spacing to uplink serialization. For a
+write of $U$ bytes, it scales the spacing floor by $(U+96)/1{,}248$,
+rounds up and retains the 6 ms minimum. The admission and round-trip
+checks stay in place. The estimate can be wrong if the downlink or the
+host is the bottleneck.
+
+There are eight paths, five with slower upload. Two concurrent HTTP
+connections each transfer 5, 50 and 100 KiB in sequence. Both follow
+the same direction. Two repetitions, two directions and five policies
+including the release give 160 attempts. A 160-byte echo runs every
+1.3 seconds alongside the transfers.
+
+\compacttbl{rllrrrrrr}
+$U$ & Clock & Task & Pairs & Wins & Speed & Bytes & p95 & Other\\
+\midrule
+\rowsDuplex
+\tblend
+\note{The five paths with slower upload give ten attempts per arm
+and direction. Each row uses successful pairs with the release.
+Speed is release time divided by candidate time. Bytes and echo p95
+are candidate divided by release. All ratios are paired medians.
+Other counts unusual packets in both directions for the candidate.
+Bounds account for unlisted lengths in a ten-bin frequency summary.}
+
+\topic{The cost depends on direction}
+Shorter writes helped a download that was limited by upstream
+capacity. A real device also has to upload. With the 576-byte
+scaled policy every matched upload took longer. Its application
+stream took more slots, with a large increase in echo delay. Choosing
+a policy based on the current transfer would itself reveal its direction.
+
+Two sessions timed out on a path with 350 kbit/s up and 2,400 kbit/s
+down, one on the release and one on the 768-byte fixed variant.
+A third attempt failed admission. All remain in the data. A follow-up
+with internal timing counters completed the original release case
+15 times and 24 further trials from 290 to 400 kbit/s. This leaves
+the original failures unexplained.
+\footstudy{duplex.py}{\study{duplex.csv}{All 160 attempts} \enspace/\enspace
+\study{experiments.md}{Other schedules and discarded changes}.}
+
+\sectionpage{22}{What happens on a thin uplink?}{ACCESS LINKS}
+Each of three workloads runs again with explicit queues on both legs.
+The cutoffs, session IDs, workload seeds and observer programs match the
+uncapped entry trials. The packet histories are new. These trials test a
+change of access network. They are dependent on the original design and
+do not count as additional independent repetitions.
+
+\topic{A different cost for every datagram}
+The 36, 90 and 176 ms paths allow respectively 550/950, 350/2,400 and
+900/2,800 kbit/s up/down. Serialization charges IPv4, UDP and the entire
+encrypted payload, including packets carrying only TCP acknowledgments.
+Packets wait behind the previous transmission in their direction. A
+selected clock can fall behind if the initial estimate was optimistic.
+
+\compacttbl{lrrrrrrrr}
+Test & RTT & $n$ & \multicolumn{2}{c}{Median ms} & \multicolumn{2}{c}{p95 ms} &
+\multicolumn{2}{c}{Forest \%}\\
+\midrule
+\rowsAccess
+\tblend
+\note{Reference on the left of each pair. The sample size $n$ counts
+common held-out sessions per path. Times are medians of session
+statistics. The forest distinguishes idle, steady and burst windows
+(chance 33.3\%). RTT is the base round trip before jitter and queuing.}
+
+\topic{Which sessions finish?}
+\compacttbl{lrrrrrrrrr}
+Test & Tries & \multicolumn{2}{c}{Done} & \multicolumn{2}{c}{MB/h} &
+\multicolumn{2}{c}{Active \%} & \multicolumn{2}{c}{TCN \%}\\
+\midrule
+\rowsAccessSummary
+\tblend
+\note{Attempts per arm and all completions include the training half.
+MB/h sums both directions during the measured windows. Active is the
+binary forest (chance 50\%). The temporal network uses the three labels.
+All three statistics use the common test split across paths.}
+
+\callout{\textbf{Practical limit.} A faster downstream link alone cannot
+guarantee a fast download. Each return grant depends on a working uplink.
+The empty-link probe estimates serialization under these fixed capacities.
+It cannot predict a busy mobile cell or a handover.}
+\footstudy{live_access.py}{\study{access.py}{Replaying the three comparisons}
+\enspace/\enspace \study{access-busy.json}{Per-path clock selections}.}
+
+\sectionpage{23}{What can a fixed period carry?}{STREAM CAPACITY}
+A clock fixes the size of a service opportunity. A single upload can
+span two opportunities even when all preceding data have cleared.
+This calculation separates the theoretical ceiling from the transfer
+measurements in Section 09.
+
+\topic{Position of an uploaded record}
+In a continuously full queue, the packer prepends the minimum
+$m=45$ control bytes to every preparation. Set $C=Q-m$. With identical
+records of $D$ bytes, record $i$ (numbered from zero) enters preparation
+$p_i=1+\lfloor iD/C\rfloor$. Each preceding preparation either fits
+another start or carries an unfinished record over. Including the
+prefix of $p_i$, the last byte lies at position
+\[
+ b_i=(i+1)D+mp_i,\qquad
+ s_i=\left\lceil b_i/Q\right\rceil .
+\]
+Positions and slots start at one. Thus $s_i$ is the first slot in which
+the entire record can leave. The executable checks this expression for
+every completion in 120,000 slots at each of seven packet sizes.
+
+\compacttbl{lrrrrr}
+Arm & $T$ ms & Stream & Entry MB/h & Upload & Download\\
+\midrule
+\rowsCapacity
+\tblend
+\note{R is Reference. A is the responsive adapter at each eligible period.
+Rates in kbit/s. Entry volume assumes one $Q+96$ byte IPv4 datagram
+each way per period. Separate ACKs, retransmissions and different
+envelopes change that projection.}
+
+\topic{How much is application data?}
+For a full IPv4 UDP packet, $D=1{,}280+26$ with 1,252 bytes of application
+payload. Upload uses the completed record count. Download is an optimistic
+long-run bound of $8Q(1{,}252/D)/T$. The fixed read grants limit sustained
+drain, even if a preview brings a particular response forward. Cover,
+startup, control records, flow control and missed deadlines all reduce
+the rate available to a real application.
+
+\footstudy{report.py}{\href{https://github.com/pwnsdx/breakwater/blob/main/rust/core/examples/capacity.rs}{Rust packer check}
+\enspace/\enspace \href{https://github.com/pwnsdx/breakwater/blob/main/rust/core/examples/capacity-responsive.csv}{Output for all eleven periods}.}
+
+\sectionpage{24}{Can the ledger spend a byte twice?}{INTEGER MODEL}
+A packet trace can miss a rare combination of credit, receipt size and
+an unfinished record. We wrote a separate mathematical model of the
+paced, responsive controller. It asks which operations could leave a
+state outside the allowed region, for \emph{all} integer inputs that
+meet each operation's assumptions.
+
+\topic{A region closed under successful transitions}
+In the notation of Section 06 the initial state is
+$(n,P,A,E,B)=(0,0,0,0,Q)$. After each successful update we require
+\begin{align*}
+ 0\le n &\le32,\quad 128n\le P\le nQ,\quad P+(32-n)Q\ge28Q,\\
+ 0\le E &\le\min(A,23Q),\quad -Q\le B\le16Q,\quad B+A-E\le16Q.
+\end{align*}
+The last expression counts unspent credit. Inserting a record of
+$m$ authenticated IP bytes requires $B+A-E+m\le16Q$. When the record
+retires, the changes are $A\gets A-m$, $E\gets E-v$ and $B\gets B+m-v$
+for $v=\min(E,m)$. Their sum with the indicated signs is unchanged.
+Request preparation can reduce unspent credit. It cannot create any.
+
+\topic{What the solver checked}
+For each of 20 statements we first ask Z3 for an input satisfying the
+assumptions. All 20 exist. We then add the negation of the claimed
+property. All 20 resulting systems of linear integer constraints are
+unsatisfiable. They cover priming, preparation, matching retirement,
+the credit calculation and the bounds on the preview. Eligibility for
+the extra slot of relief is a free Boolean. This includes arbitrary
+alternation between eligible and ineligible preparations.
+
+For the length bound, a full cover record with $c$ consumed bytes costs
+zero when $c=0$, one when $c=1$, and $Q$ thereafter. This debit is
+always at least $c$. Summation uses FIFO framing, which permits one
+split length header. A retired full IP record cancels only its own
+charge. Other control records can add conservative debits.
+
+\callout{\textbf{Scope of the proof.} This checks the arithmetic in an
+independent model. It assumes correct framing, authentication, ordered
+delivery and counters below saturation. It cannot establish that the
+program implements every equation, that a session stays connected or
+that its traffic is indistinguishable from idle.}
+\footstudy{ledger.py}{\study{ledger.json}{Individual obligations}
+\enspace/\enspace \texttt{make responsive-proof} with Z3 Python bindings.}
+
+\sectionpage{25}{Give short requests a chance to finish}{INTERACTIVE FLOW CONTROL}
+A request can wait for an earlier request on the same connection before
+it even goes out. We measured both the elapsed time from the intended
+launch and the service time from the actual launch. The screen uses the
+first measure. A waiting application experiences both delays.
+
+\topic{A temporary reduction in competing windows}
+Each arm kept the same outer rate selection and accounting. After a
+short outbound TCP payload, the adapter can reserve room for its reply
+by limiting the window advertised by a competing download. The 14 KiB
+variant anticipates a response for 36 slots. The 16 KiB variants allow
+32. The 14 KiB and 16 KiB+ variants protect a small flow's initial 8 KiB
+offer. The plus variant can also place more short packets beside the
+oldest queued packet in one scheduled write.
+
+\compacttbl{llrrrrrr}
+Series & Budget & Pairs & Elapsed & 95\% interval & Service & Bulk & Bytes\\
+\midrule
+\rowsSharing
+\tblend
+\note{Median paired ratios against each grid's local control. Below one
+is faster or smaller. The 18 KiB row repeats the earlier confirmation
+in Section 18. Intervals use 5,000 resamples within path and traffic
+direction. They hold the policies fixed.}
+
+\topic{A fresh test with the native rate choice}
+We selected the three candidates after 20 of 36 pilot groups. The pilot
+imposed a minimum period per path. The new comparison removed it and
+varied response size from 512 to 5,900 bytes, request spacing from 135
+to 334 ms and base round trips from 39 to 192 ms. We retained the
+15\% foreground and 5\% cost thresholds, and screened each direction for a
+foreground regression above 5\%.
+
+\callout{\textbf{The narrow pass did not repeat.} The 16 KiB arm met
+the timing target by 0.01 percentage points. On another 36 cases it
+saved 11.72\% with 4.96\% more bulk time. Among the 31 pairs with the
+same initial probe result it saved 5.71\%. Six further policies released a quiet
+flow's share sooner. None reached the target. We kept the existing
+window allocation.}
+
+\footstudy{foreground.py}{\study{sparse-confirm.json}{Confirmation by initial period}\enspace/\enspace\study{experiments.md}{Candidate definitions}.}
+
+\sectionpage{26}{How many reads fit behind one write?}{GROUPING COMMANDS}
+One full-size uplink write can carry several small cover commands.
+Each command still costs 45 bytes in the exit stream. A read tick with
+no write appends one such command to a local buffer. The next write
+includes those bytes in its 1,152-byte budget. At each read tick the
+receiver can consume at most one quantum, including deferred ticks.
+The pattern is fixed before the first application packet.
+
+\topic{A faster download can delay a small upload}
+The first three rows assume the upload sets the clock. They scale the
+spacing floor by the fraction of ticks with a write, retain the delay
+test and use grouping only if the period falls. The second group uses
+new trials. It tests how the queue, ACKs and window interact with the
+two-to-one pattern. Each group uses eight links, two repeated transfers
+per link and direction, and a fresh full-width control.
+
+\begingroup\setlength{\tabcolsep}{2pt}
+\compacttbl{lrrrrrrrrrr}
+ & \multicolumn{5}{c}{GET} & \multicolumn{5}{c}{POST}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Rule & $n$ & Time & Bytes & p95 & Other & $n$ & Time & Bytes & p95 & Other\\
+\midrule
+\rowsGrouped
+\tblend\endgroup
+\note{The five links with slower upload. Entries give complete pairs,
+then median ratios to the control and the total irregular packets on
+the candidate. Smaller ratios are better. Ranges account for packet
+lengths omitted from the top ten. The fractions give reads per write.}
+
+\topic{Interaction between queueing and feedback}
+Search passes over a blocked short packet to find a different flow
+that can share the current slot with its old head. Couple uses
+two reads per write, an 18-slot receiver, a two-period ACK delay and
+processes an already granted read before polling the sender. Share
+combines both. Tighten further limits the upload share. Active instead
+remembers a recent sender for 96 slots.
+
+The two-to-one prototype had only 18 irregular packets in its matched
+control uploads. Couple removes most of the excess. Search helps the
+concurrent echo when combined with Couple. The remaining penalty in
+upload time and bytes rules out the combination for a whole device.
+\footstudy{duplex.py}{See \study{grouped.csv}{grouped writes}
+and \study{sharing.csv}{flow sharing}. The groups contain 128 and 192 attempts.}
+
+\sectionpage{27}{Keep the usable upload budget}{FRACTIONAL SCHEDULES}
+A fixed ratio can round the upload rate down too far. Instead, choose
+one period for reads and a deterministic fraction of those ticks for
+writes. Let $O$ be the original interval, $T$ the new interval, $Q=1{,}152$
+and $M=45$. With a write on fraction $p$ of read ticks the ideal
+capacity for records after the commands is $(pQ-M)/T$. Matching the
+old $(Q-M)/O$ gives
+\[
+  p=\frac{(Q-M)T+MO}{QO}.
+\]
+An integer accumulator adds the numerator on each tick. On overflow
+it deducts the denominator and permits one full-size write. Over any
+prefix the write count differs from the ideal by less than one.
+$T\ge O/2$ bounds the deferral to one tick. This argument excludes
+retries, scheduling stalls, partial records and TCP feedback.
+
+\topic{Test a fixed change before application traffic}
+Gentle requires $T\ge 2O/3$. Half allows $T\ge O/2$. Gated requires
+both paired size probes to indicate a slower uplink, with at least
+8 ms of estimated uplink cost and 3 ms more than the downlink. The
+new period covers the estimated downlink with a 25\% margin. Extra
+allows additional writes up to one per tick. Twenty uses a 20-slot
+receiver. The others have 18 slots. Three slots are excluded when
+checking the flight bound. All use the short-flow search.
+
+\begingroup\setlength{\tabcolsep}{2pt}
+\compacttbl{lrrrrrrrrrr}
+ & \multicolumn{5}{c}{GET} & \multicolumn{5}{c}{POST}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Rule & $n$ & Time & Bytes & p95 & Other & $n$ & Time & Bytes & p95 & Other\\
+\midrule
+\rowsPhase
+\tblend\endgroup
+\note{Same units and subset as Section 26. The baseline uses the
+standard schedule and queue. These prototypes change several
+mechanisms together. Each coefficient describes the entire prototype.}
+
+\topic{Decision rule}
+Require median elapsed ratios below 0.85 for GET and 1.05 for POST.
+In each direction the echo p95 ratio must be below 1.15 and there
+must be at most five additional irregular packets over the matched
+control. A gate can leave the original period unchanged.
+One control timed out before admission, two candidates failed
+calibration and Extra timed out twice after admission. Of the 192
+attempts, 187 finished. Half met the download target. Its upload
+p95 ratio was 1.291 and entry volume rose by 35\%. No rule met
+all the thresholds.
+\footstudy{duplex.py}{See \study{phase.csv}{transfer records} and
+\study{phase-clocks.csv}{the admitted periods and accumulator values}.}
+
+\sectionpage{28}{Recover a run of lost writes}{SENDER FEEDBACK}
+The experiment in Section 8 handles one missing segment. A series
+of drops can leave the sender waiting despite repeated evidence from
+the other side. The follow-up adapter keeps at most 24 consecutive
+1,152-byte segments. A short segment breaks the run. An ordinary
+retry marks its segment ineligible for a second early copy.
+
+\topic{A set of received segments}
+Take the cumulative acknowledgment $a$ as origin. Each SACK block
+$[l,r)$ becomes a half-open range after unsigned subtraction of $a$
+modulo $2^{32}$. Both endpoints must lie in the recorded flight.
+Require a positive left edge and full segment boundaries. The one-gap
+rule also allows a partial right tail for one block beginning exactly
+one segment after $a$. Ignore that tail. Reject duplicates, overlap,
+touching ranges, inconsistent options and reports below the head.
+Process all four possible ranges, including the fourth that does
+not fit in the stack's summary.
+
+Write $S$ for the resulting set of full segment indices. Require
+$|S|\ge 3$. For example, $S=\{3,5,6\}$ permits a repeat of segment 0.
+The same report does nothing a second time. $S'=\{3,5,6,7\}$ permits
+segment 1. The loss of evidence at 5 or a change to the nearest
+received segment prevents that step.
+
+\topic{One opportunity per new report}
+Only the leading gap $[0,\min S)$ is eligible. To pass an earlier
+repeat at index $i$, shift the evidence by $i$ and compare it with
+the set recorded for that repeat. Require a strict superset with the
+same minimum. When the test succeeds update every traversed set and
+save the new segment's set relative to its own start. These coordinates
+survive movement of the cumulative ACK. At most one frame leaves per
+qualifying report and each retained segment gets at most one early
+repeat. The sender reuses the exact ciphertext.
+
+\callout{The ordinary stack owns the send queue. A selective report
+is advisory. It never frees bytes, advances a timer or earns a read.
+This is a restricted use of \rfc{6675}, Section 4. It implements neither
+the entire recovery procedure nor the time inference in \rfc{8985}.
+Spurious retransmission and additional observable packets remain possible.}
+\footstudy{losses.py}{See \rfc{2018} and \rfc{2883} on SACK and duplicates.
+The \repo{rust/transport/src/recovery_tests.rs}{sender tests}
+include wraparound and a peer missing twelve writes.}
+
+\sectionpage{29}{Which losses can the sender repair?}{ENCRYPTED LOSS TRIALS}
+The fixture erases full 1,248-byte entry datagrams in one direction
+after admission. It checks ordered responses to 160-byte probes
+with every tenth probe, starting with the first, enlarged to 1,040
+bytes. Trials run for 4.3 seconds of scheduled probes plus drainage.
+Completion requires both the scheduled erasures and every response.
+Early failures and refused admissions remain in the denominator.
+
+\compacttbl{lrlr}
+Series & Per arm & Methods in order & Completed\\
+\midrule
+\rowsLossHistory
+\tblend
+\note{Single is the original one-gap rule. Aligned and Four extend
+it with a bound on the gap. Flight accepts a longer aligned gap.
+Growth can act on further evidence before the ACK advances. Stretch
+and Widen give Flight and Growth room for at least 16 slots.
+Compact and Map accept distinct blocks, with minimum limits of
+eight and sixteen slots respectively. The pilot has no comparator.}
+
+\topic{One fresh comparison}
+Four links, two start offsets, two directions and ten schedules
+give 160 pairs. The plans include no loss, up to twelve adjacent
+losses, and spaced drops every second or third eligible packet.
+One reserved write plus twelve lost and three later segments fit
+in sixteen positions. This gives the receiver a chance to send
+evidence. The schedule and the 900 ms silence check are unchanged.
+
+\begingroup\setlength{\tabcolsep}{2pt}
+\compacttbl{lrrrrrrrrr}
+ & & & \multicolumn{2}{c}{Only} & & \multicolumn{2}{c}{p50, ms} & \multicolumn{2}{c}{p95, ms}\\
+\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Plan & $n$ & Both & S & M & Neither & S & M & S & M\\
+\midrule
+\rowsLossFinal
+\tblend\endgroup
+\note{S is Single and M is Map. Timings are medians on common
+completions. Rows overlap. Stride 1 includes zero and one loss.
+The uplink row counts every spacing.}
+Three Map sessions failed the initial latency check. The other
+157 checked 5,959 responses across 597 programmed losses. Single
+had one calibration failure, 56 timeouts and one channel stop.
+Timing differences on completed pairs exclude those failures.
+\footstudy{live_losses.py}{The \study{losses.csv}{trial records}
+include actual erasure times and recovery counts when instrumented.}
+
+\sectionpage{30}{Would more space fix saturation?}{VIRTUAL LOAD TESTS}
+\topic{Compare identical demand}
+The loss-recovery build \texttt{6291fae} uses a 24-slot window and a
+21-slot calibration limit. Increasing the window can make a shorter
+period admissible. To separate space from rate, we also keep the
+original calibration with more storage. A second control keeps the
+original pressure thresholds when the window grows.
+
+Each of 11 path delays combines with two datagram sizes, two burst
+sizes, seven loads and two patterns of silence. Both directions use
+the same plan. Each 10.8\,s run offers, per direction before omissions,
+\[
+ n=\left\lfloor\frac{10{,}800\,(1{,}152-45)\,u}
+ {100\,T_{24}\,(s+54)}\right\rfloor,
+ \qquad s\in\{512,1024\},\quad u\in\{42,56,62,69,76,82,89\}.
+\]
+Here $s$ is payload in bytes and $T_{24}$ is the control period in ms.
+The 54 bytes cover UDP/IP and framing. An interrupted plan omits
+three stretches of the stream without shifting later offers.
+
+\tblstart{lrrrrr}
+Setting & Done & Equal & Lost & Rate & p95 ratio \\
+\midrule
+\rowsDemand
+\tblend
+\note{Each setting has 616 active runs. Equal counts completions whose
+signed lengths and millisecond times match their own idle control.
+Lost counts previously completed runs that now fail. Rate is mean
+$T_{24}/T$ across all plans. Delay is the median paired ratio on shared
+completions. A failure gets no equality credit.}
+
+\topic{Use evidence about the oldest reply}
+The prefix experiment gives an already verified cover reply waiting
+for a scheduled read up to eight extra service slots before pausing
+input. The first unverified reply keeps its original threshold.
+The authenticated deadline and read budget stay fixed.
+At 24 slots this rescues 30 plans and leaves the median paired p95
+unchanged. Twelve other experiments adjusting size evidence or
+accounting headroom reproduced their corresponding control on all
+7,392 rows. They add no measured benefit here.
+\footstudy{demand.json}{\study{demand.py}{Offers and timing}\enspace/\enspace
+\study{variants.csv.gz}{Additional controls}}
+
+\sectionpage{31}{Why the larger window stayed in the lab}{ENCRYPTED TRANSFERS}
+\topic{Four settings, 240 attempts}
+Two concurrent HTTP clients each transferred 5, 50 and 100\,KiB.
+Each session used GET or POST with a concurrent echo stream. Ten
+paths included seven symmetric 6\,Mbit/s links at 36--279\,ms RTT
+and three asymmetric links with 350 or 900\,kbit/s upstream. The
+design allocated three repetitions per path and direction per arm.
+
+We required a median elapsed ratio at most 0.90, an echo p95 ratio at
+most 1.05 and an entry byte ratio at most 1.10. A candidate could lose
+at most one control completion and add at most 0.2 unusual lengths per
+shared completion. All five conditions had to hold.
+
+\compacttbl{lrrrrrrr}
+Setting & Done & Pairs & Elapsed & Echo & Bytes & Old count & New count\\
+\midrule
+\rowsFlight
+\tblend
+\note{Of 60 attempts each. The 24-slot control finished 59 and failed
+once at startup. The ratios compare times and traffic within complete
+pairs before taking the median. Counts use the low control and high
+candidate bounds on unusual lengths, summed over those same pairs.}
+
+\topic{An average can hide a cost on short paths}
+The 31-slot candidate completed every trial. Its elapsed ratio was
+0.881 beyond 90\,ms RTT and 1.021 at or below 90\,ms. The overall
+improvement fell short of the target and the upper count rose from
+81 to 124. Keeping the original rate with 31 slots also missed the
+target. The two settings with 57 completions each had two latency
+rejections and one timeout.
+
+\callout{\textbf{Keep 24 slots.} These measurements support the
+smaller window for the tested mix. An irregular packet is a possible
+observation. Its presence alone cannot predict classification accuracy. The capacity
+screen in Section 30 alone would have favored a different choice.}
+\footstudy{flight.json}{\study{flight.csv}{Trial data}\enspace/\enspace
+\study{flight.py}{Selection rule}}
+
+\sectionpage{32}{Can timing precision buy capacity?}{WRITE DEADLINES}
+\topic{Allow a shorter preparation lead}
+Once admitted, the sender prepares a record and transmits it later.
+A late preparation can push the whole stream back. In this experiment,
+both preparation and transmission retained a minimum spacing $T$.
+Let $P$ and $W$ denote the previous observed preparation and write,
+$L$ the nominal lead, and $c$ the maximum reduction in lead in ms.
+For an on-time wake, the next pair of deadlines satisfies
+\[
+ P'=\max(P+T,W+T-L),\qquad
+ W'=\max(W+T,P'+\max(\min(4,L),L-c)).
+\]
+A late wake uses the actual preparation time. A write still needs
+encoded bytes and a writable stream. The scheduler cannot send a
+catch-up burst or request an extra read. The startup sequence stays
+unchanged.
+
+\topic{The clocks rarely matched}
+We replayed twelve active plans from the persistent load study,
+two steady and two burst patterns on each of three paths, in four
+settings. The diagnostic stored one-second counters. Gap estimates
+exclude the first partial second with a transmission.
+
+\tblstart{rrrrrrr}
+$c$ & Done & Refused & Pairs & Same $T$ & p95 ratio & Gap ratio\\
+\midrule
+\rowsEncoder
+\tblend
+\note{Refused means the application generator could not write.
+Pairs count runs completed together with the control. The last two
+columns use only pairs with equal admitted periods. Gap is the
+estimated mean spacing between successful transmissions.}
+
+At the two-millisecond setting, nine attempts finished compared
+with seven for the control. Only two pairs completed at the same
+period. Changes in the generator and host scheduling can dominate
+these small counts. We find no convincing improvement and retain
+the original sender. This diagnostic collected no observation trace
+from which to claim a privacy gain.
+
+\footstudy{encoder.json}{\study{encoder.py}{Counter definitions}\enspace/\enspace
+\study{experiments.md}{Development notes}}
+
+\sectionpage{33}{An interruption can reveal activity}{MISSING OBSERVATIONS}
+\topic{Keep the original denominator}
+The paired comparison in Section 17 excludes a test pair when either
+arm fails. Let $n_y$ count all planned test sessions of class $y$,
+$m_y$ the missing pairs and $c_y$ correct predictions among the common
+completions. Holding the fitted classifier fixed, the extreme
+assignments for the missing predictions bound balanced accuracy by
+\[
+ \frac{1}{K}\sum_y\frac{c_y}{n_y}
+ \ \leq\ A\ \leq\
+ \frac{1}{K}\sum_y\frac{c_y+m_y}{n_y}.
+\]
+These are sensitivity bounds. They assign no probability to either
+extreme. A classifier retrained on different observations can behave
+differently.
+
+\compacttbl{llrrrrr}
+Load & Task & Paired & Score & Bounds & Stop, ref. & Stop, new\\
+\midrule
+\rowsSelection
+\tblend
+\note{Percent balanced accuracy. Score uses the responsive whole-session
+forest on shared completions. Three labels are idle, even and burst.
+Active combines the latter two. Pattern excludes idle. The last two
+columns use all scheduled test sessions for each arm separately.}
+
+\begingroup
+\newcommand{\boundline}[6]{%
+ \node[anchor=east] at (-2,#1) {#2};
+ \draw[#3,line width=2.1pt] (#4,#1)--(#6,#1);
+ \draw[#3,line width=.6pt] (#4,#1-.12)--(#4,#1+.12) (#6,#1-.12)--(#6,#1+.12);
+ \fill[#3] (#5,#1) circle[radius=2.25pt];}
+\par\vspace{4pt}\centering
+\begin{tikzpicture}[x=1.08mm,y=5mm,font=\sffamily\footnotesize,text=ink]
+\foreach \x in {0,25,50,75,100}{
+ \draw[line] (\x,0)--(\x,4.35);
+ \node[below,text=slate] at (\x,0) {\x\%};}
+\boundline{3.9}{Three, fixed}{sea}{\bwfixedThreeLow}{\bwfixedThreeScore}{\bwfixedThreeHigh}
+\boundline{2.9}{Three, 60\%}{rust}{\bwloadThreeLow}{\bwloadThreeScore}{\bwloadThreeHigh}
+\boundline{1.6}{Active, fixed}{sea}{\bwfixedActiveLow}{\bwfixedActiveScore}{\bwfixedActiveHigh}
+\boundline{.6}{Active, 60\%}{rust}{\bwloadActiveLow}{\bwloadActiveScore}{\bwloadActiveHigh}
+\end{tikzpicture}\par\endgroup
+\note{Dots show scores on paired completions. Lines show the range allowed
+by missing outcomes. The two fixed-volume ranges are less than one point wide.}
+
+\topic{One bit, no timing features}
+A second rule learns the most likely class for each of the outcomes
+completed and stopped from the training set with equal class priors.
+Under relative load it recognizes activity in the responsive arm with
+60.42\% balanced accuracy. This is a warning about selection and a
+possible observable. Some failures were local generator errors.
+An outside observer may see a trace end without knowing why.
+
+\callout{\textbf{The difficult case.} At 60\% load, 11 idle, 19 even
+and 14 burst pairs are missing out of 36 per class. A near-chance
+score on 64 common sessions leaves substantial uncertainty about all
+108 attempts.}
+\footstudy{sensitivity.json}{\study{sensitivity.py}{Bounds and one-bit rule}\enspace/\enspace
+\study{producer-errors.json}{Source refusals}}
+
+\sectionpage{34}{What the embedded engines delivered}{HOST INTEGRATION}
+\topic{A different path through the client}
+We exercised an embedded OpenVPN 3.11.8 UDP entry and a strongSwan
+6.2.0 IKEv2 entry on macOS, each with a separate stock OpenVPN TCP
+exit. Isolated guests supplied the gateways and synthetic origin.
+The host integration is external to this repository. The public
+register contains session summaries sufficient to recompute the
+aggregates. The experiment used no physical phone.
+
+\topic{Four HTTPS operations after admission}
+For each fresh tunnel we timed four HTTP/1.1 exchanges with TLS 1.3,
+including TLS setup. The first two downloads returned 2 and 32\,KiB.
+A 20\,KiB upload returned 3\,KiB, followed by a 128\,KiB download.
+The order of reference and responsive trials alternated in the local
+series. All 336 responses in these 42 pairs verified.
+
+\compacttbl{llrrrr}
+Entry & Path & Pairs & Reference ms & Responsive ms & Speedup\\
+\midrule
+\rowsHost
+\tblend
+\note{Revision \texttt{e9f174c}. Times are medians, speedups are
+medians of reference time divided by responsive time within each
+pair. Local has no added delay. The remaining lines use queues on
+the encrypted entry path.}
+
+The five imposed links add per-leg delay and variation in ms and set
+up/down rates in kbit/s. In table order they are $18\pm2$ at
+6,000/6,000, $45\pm4$ at 900/2,800, $38\pm3$ at 550/950,
+$88\pm4$ at 2,100/2,100 and $45\pm3$ at 350/2,400.
+The uplink constrained both directions on the last path.
+All six responsive sessions there chose 32\,ms.
+
+Over the 15 impaired pairs per entry the median gains were
+$2.45\times$ and $2.52\times$. A local run per entry with the later
+\texttt{6291fae} build took 1,729 and 2,118\,ms. Those two smoke
+tests provide no paired estimate.
+\footstudy{integration.csv}{\study{audit.py}{Summary checks}\enspace/\enspace
+\study{integration.md}{Host measurement protocol}}
+
+\sectionpage{35}{Downloads and multi-object pages}{HOST INTEGRATION}
+\topic{Load responds to available capacity}
+A 75\,s workload replenished download requests as replies arrived.
+The number of delivered datagrams can therefore differ. Each local
+session verified its full expected set including 19 DNS answers.
+There was one pair per entry. The maximum DNS time is the slowest
+of those answers in the session.
+
+\tblstart{llrrr}
+Entry & Schedule & kbit/s & p95 ms & Max DNS ms\\
+\midrule
+OpenVPN & Reference & 170 & 5,331 & 5,113\\
+OpenVPN & Responsive & 1,149 & 794 & 835\\
+IKEv2 & Reference & 170 & 5,356 & 5,305\\
+IKEv2 & Responsive & 1,150 & 794 & 789\\
+\tblend
+\note{Useful payload, both entries on the local path. These are
+observed rates at a 6\,ms responsive period and a 38\,ms reference
+period. Application bytes exclude padding and tunnel headers.}
+
+On the five constrained links, 19 of 20 initial sessions completed.
+The OpenVPN reference on the 350\,kbit/s uplink stopped with a
+channel error after the 60\,s report. We repeated \emph{both} arms.
+That pair reached 169 and 220\,kbit/s respectively. The failed
+attempt remains in the register.
+
+\topic{A dependency chain over HTTP/2 or HTTP/3}
+One encrypted connection fetched an 8\,KiB document, nine parallel
+assets totaling 344\,KiB and then three parallel API responses
+totaling 32\,KiB. Timing includes connection establishment. Using
+the OpenVPN entry, we took three pairs on each of the fast,
+asymmetric and thin-up paths for both protocols. All 468 bodies
+verified. One reference HTTP/3 trial then failed the channel check.
+Among the 17 completely successful pairs, the responsive arm won
+all 17 with a median speedup of $2.45\times$. On the thin uplink the
+gains were $1.19\times$ for HTTP/2 and $1.31\times$ for HTTP/3.
+
+\callout{\textbf{Scope.} These runs used \texttt{e9f174c} and a
+synthetic dependency graph. Browser rendering, device power limits
+and access radio scheduling remain unmeasured.}
+\footstudy{audit.json}{\study{integration.csv}{Observed sessions and the retry}}
+
+\sectionpage{36}{Short loss tests and long sessions}{CONTINUITY}
+\topic{The latest sender on two entry engines}
+All four runs below used \texttt{6291fae}, a 12\,ms period and
+the asymmetric 900/2,800\,kbit/s link in Section 34. Each batch
+verified an echo and a DNS answer. Selected batches added 8--24
+numbered datagrams. The client checked order within each flow.
+The exit requested key renewal every 90 seconds.
+
+\compacttbl{lrlrrrrr}
+Entry & Goal s & Result & Report s & Replies & p50 & p95 & Max\\
+\midrule
+\rowsHostLife
+\tblend
+\note{Report is the last full checkpoint. Times in the last three
+columns are milliseconds over the replies verified by that point.
+The report clock is not the exact time of failure.}
+
+\topic{Controlled erasures}
+At seconds 15, 30, 45, 60, 75 and 105 the host discarded the next
+3, 5, 7, 9, 10 and 12 eligible outgoing encrypted UDP payloads
+respectively. Both 124\,s sessions crossed a key change and verified
+all 1,180 responses despite 46 erasures per run.
+
+\topic{Endurance without programmed erasures}
+Both one-hour attempts ended with the authenticated cover timeout.
+Their failures were recorded within the same second on a shared
+host. That coincidence limits independence. It does not identify a
+cause. At failure, the last checkpoints stood at 59 and 36 minutes.
+Neither trial counts as a pass. Changing the deadline to hide that
+failure would change an operational protection.
+
+Three prototype runs had completed one hour, while other prototypes
+had stopped early. Neither those successes nor a separate 70-minute
+Linux run in Section 20 establish continuity for the current host
+build.
+\callout{\textbf{Deployment limit.} Successful short transfers and
+recovery from programmed packet loss leave a real endurance issue
+open. This evidence supports further testing under controlled
+conditions. It cannot certify reliability on a phone.}
+\footstudy{continuity.csv}{\study{integration.md}{Earlier failures and interpretation}}
+
+\sectionpage{37}{Which trials entered the results?}{STUDY ACCOUNTING}
+\topic{Five collections stopped before completion}
+The project stopped these follow-up collections before they reached
+their planned endpoints. Each row of the public register represents
+a planned assignment. We recovered complete outcome records even
+when a scheduler had stopped collecting worker messages. We make
+no efficacy estimate from these five collections.
+
+\compacttbl{lrrrrr}
+Collection & Planned & Recorded & Pass & Other & Missing\\
+\midrule
+\rowsInterrupted
+\tblend
+\note{Pass means the individual task completed. Other includes
+timeouts, channel errors, latency rejections, source refusals and a
+guest startup failure. Missing means no final record. An assignment
+may have been running or never started.}
+
+\topic{Why the distinction matters}
+Pressure relief tested the prefix idea from Section 30. The
+repetition reused seven previous workload families with extra host
+counters. Loss visibility was intended to examine fixed observation
+horizons under six loss patterns, including empty traces. Window
+repayment tested whether a flow could regain some of the receive
+space withheld for a short request. The last row is a new page
+series on the later sender, distinct from Section 35.
+
+The pressure experiment includes 71 application source refusals.
+Treating these as completed deliveries would overstate utility.
+Treating them all as failures of the network would also bias the
+interpretation. In completed collections we keep such outcomes in
+the attempted denominator and document how the analysis handles
+them. The two hour-long trials in Section 36 reached a terminal
+error before the administrative stop.
+
+\callout{\textbf{Unanswered question.} The later sender repaired more
+programmed losses. We still lack a complete, matched observer study
+of that change under loss. The earlier encrypted visibility scores
+stay attached to the implementation that produced them.}
+\footstudy{interrupted.csv}{\study{audit.json}{Disposition totals}\enspace/\enspace
+\study{producer-errors.json}{Other source errors}}
+
+\sectionpage{38}{Breakwater and DAITA}{ARCHITECTURE}
+\topic{A shared observation point}
+A passive observer on the access link can see when encrypted packets
+cross, how long they are and which direction they travel. Both
+designs address patterns visible there. Either VPN can still be
+recognizable as a VPN. This model excludes an observer who can
+also watch traffic leave the exit.
+
+\topic{Where the decisions happen}
+\href{https://mullvad.net/en/vpn/daita}{Mullvad's DAITA} pads packets
+toward a common size and uses the Maybenot framework for background
+traffic. In the
+\href{https://mullvad.net/en/blog/daita-version-2-now-available-on-all-platforms}{published v2 design},
+the relay chooses a configuration when the client connects. Both
+WireGuard endpoints supply dummy traffic. As
+\href{https://pulls.name/blog/2025-03-27-daita-v1-and-v2-defenses/}{Pulls explains},
+the relay sends the appropriate machines and limits to the client.
+The policy database can change without a new client release.
+
+Breakwater moves the scheduling decision to one client. An OpenVPN
+or IKEv2/IPsec entry carries a second tunnel to an unmodified OpenVPN
+TCP exit. The client shapes the demand for return traffic with
+diagnostic requests and bounded receive grants. It cannot determine
+the exact spacing of acknowledgments or the packetization at either
+gateway. It also needs permission to generate sustained cover on
+two tunnels.
+
+\topic{Which costs are comparable?}
+Mullvad reports roughly half as many dummy packets in v2 as in v1.
+That statement concerns dummy packets. It gives no universal ratio
+for total bytes, delay, power or application throughput. Breakwater's
+fastest setting budgets 1.536\,Mbit/s of stream data in each direction
+even at idle. A paired test would have to count complete outer IP
+traffic at the same location, including setup, cover and recovery,
+over matched workloads and idle intervals.
+
+\callout{\textbf{Judgment.} Breakwater is a credible experiment in
+client-side traffic shaping for stock gateways. The evidence supports
+a narrower claim than equivalence to a deployed service. Policy
+diversity, uptime and the costs of a second tunnel all matter.}
+\footstudy{comparison.md}{\repo{METHODS.md}{Policy sources and comparison rules}}
+
+\sectionpage{39}{What the five-arm comparison says}{HISTORICAL CONTROL}
+\topic{Two public DAITA configurations}
+The original study used the public DAITA-capable WireGuard engine
+on isolated hosts. Mirror ran four historical client machines at
+both ends. Paired used 24 distinct client and relay configurations
+derived from a public research artifact. Neither recreates the
+distribution assigned by the production service. Breakwater used
+its original 38\,ms schedule over an OpenVPN UDP entry.
+
+There were 24 sessions per arm. The observer trained on eight
+blocks and tested on the remaining sixteen. Each test session lasted
+10.8\,s and supplied six labeled windows. The nearest-centroid rule
+classified idle, even and burst timing. A second rule classified only
+the two active patterns.
+
+\compacttbl{lrrrrr}
+Arm & Three / 96 & Two / 64 & Bytes / byte & MB/h & Burst p95\\
+\midrule
+\rowsHistorical
+\tblend
+\note{Counts are correct predictions. Chance averages 32 correct in
+both tasks. Traffic ratios use outer bytes per payload byte. Hourly
+traffic extrapolates the short sessions. Burst delay combines both
+directions in milliseconds.}
+
+\topic{The joint criterion failed}
+The original rule required fewer correct three-class predictions,
+lower byte cost and lower burst p95 against both configurations.
+Strict wins used a one-sided binomial tail with threshold $0.05/6$,
+keeping ties in the denominator. The classifier criterion passed
+against both references. The cost criterion passed against Mirror
+only. Both references delivered bursts faster in every block.
+
+Against Paired, Breakwater used fewer bytes in just five of sixteen
+blocks. The median paired difference was $+\bwpairedCostDelta$ outer
+bytes per payload byte. A few large savings brought the pooled ratio
+below Paired's. The \study{comparison.md}{sensitivity analysis}
+reports how much the result depends on individual blocks.
+
+\begingroup
+\newcommand{\winrow}[5]{%
+ \node[anchor=east] at (5.4,#1) {#2};
+ \foreach \i in {1,...,16}{
+   \ifnum\i>#3\relax\def\shadecell{line}\else\def\shadecell{#5}\fi
+   \fill[\shadecell] (5.65+\i*.5,#1-.18) rectangle (6.05+\i*.5,#1+.18);}
+ \node[anchor=west,text=#5] at (14.2,#1) {#3/16};
+ \node[anchor=west,text=slate] at (0,#1) {#4};}
+\par\vspace{3pt}\centering
+\begin{tikzpicture}[x=9mm,y=8mm,font=\sffamily\footnotesize,text=ink]
+\winrow{3.6}{Mirror}{\bwmirrorLabels}{Fewer labels}{sea}
+\winrow{3.1}{Paired}{\bwpairedLabels}{}{sea}
+\winrow{2.4}{Mirror}{\bwmirrorVolume}{Lower cost}{rust}
+\winrow{1.9}{Paired}{\bwpairedVolume}{}{rust}
+\winrow{1.2}{Mirror}{\bwmirrorBurst}{Lower p95}{ink}
+\winrow{.7}{Paired}{\bwpairedBurst}{}{ink}
+\end{tikzpicture}\par\endgroup
+\note{Each colored cell counts one strict win for the original Breakwater
+schedule. The cells show totals, without implying an order across blocks.}
+
+\callout{\textbf{Three of six tests passed.} The score of 24/96 is a
+result for a particular classifier. It cannot establish an upper bound
+on another observer's accuracy. Applying the later transfer speedup
+to this table would mix different designs and tasks.}
+\footstudy{comparison.md}{\repo{results/summary.json}{Five-arm measurements}\enspace/\enspace
+\repo{paper/breakwater.pdf}{Original paper}}
+
+\sectionpage{40}{What to conclude from these tests}{INTERPRETATION}
+\topic{Completion is part of the result}
+Across the seven release workloads in Section 14, the reference
+completed \bwcompletedOld{} of \bwattemptsTotal{} attempts and the
+new client completed \bwcompletedNew{} of \bwattemptsTotal{}.
+The separate constant-activity trials in Section 17 yielded
+\bwwholeOld{} and \bwwholeNew{} completions respectively in
+\bwextraAttempts{} attempts per arm. These totals count individual
+sessions, including the training groups. The transfer and endurance
+studies have their own denominators.
+
+Timing and classification comparisons normally require both
+arms of the same pair to finish. A timeout is a visible event in its
+own right. Excluding unpaired observations from those comparisons
+can leave an easier population, particularly if failures depend on
+activity. The recorded outcomes and failure stages should be examined
+alongside the paired scores.
+
+\topic{An observer may pool the evidence}
+For the 60\% workload, idle versus active classification with a
+forest of window features scored \bwactivityLoadNew\% on the
+new clock. On different sessions with persistent labels, a forest
+pooling the entire sequence scored \bwactivityFullNew\%, compared to
+\bwactivityFullOld\% for the reference. These experiments differ in
+both the horizon and the label process. A change between those scores
+cannot be attributed solely to the longer observation.
+
+\topic{What remains outside the claim}
+These are synthetic tasks in an isolated testbed. Real sites, background
+services, carrier scheduling, device energy limits and unrelated traffic
+can change the result. A new observer can exploit information missed by
+all the fitted models. We selected settings through repeated development
+experiments on the same broad workload families. Fresh session IDs
+reduce direct reuse. They do not make those families independent of the
+design process.
+
+\callout{\textbf{Practical decision.} Keep the responsive adapter experimental.
+The faster schedule can make low-volume exchanges practical on
+suitable links. Applications must still tolerate continuous data use,
+variable latency and failures. The evidence leaves both endurance and
+equivalence to deployed DAITA open.}
+\footstudy{report.py}{\study{README.md}{Data dictionary, protocol revisions
+and replay commands}.}
+
+\sectionpage{41}{Why these comparisons have limits}{RELATED WORK}
+\topic{A different way to supply return traffic}
+\href{https://www.cs.uwaterloo.ca/~iang/pubs/webfingerprint-ccs14.pdf}{Cai et al., CCS 2014}
+describe Tamaraw with different fixed upload and download intervals.
+\href{https://www.usenix.org/system/files/sec20-gong.pdf}{Gong and Wang, USENIX Security 2020}
+place cover near the beginning of a trace with FRONT.
+\href{https://petsymposium.org/popets/2022/popets-2022-0049.pdf}{Holland and Hopper, PoPETs 2022}
+use a decaying transmission rate in RegulaTor.
+\href{https://petsymposium.org/popets/2024/popets-2024-0007.pdf}{Holland et al., PoPETs 2024}
+study padding without intentional delay in DeTorrent.
+Our return clock controls the demand and the receive space of
+one TCP stream on an unmodified exit. The exit and its kernel retain
+control of actual packet boundaries.
+
+\topic{Compare within one experiment}
+\href{https://petsymposium.org/popets/2026/popets-2026-0022.pdf}{Pulls et al., PoPETs 2026},
+Table 2, simulate defenses using BigEnough. The entries here select
+the highest mean closed-world accuracy from the five observers in that
+table, on the rows without an added bottleneck.
+
+\tblstart{lrrr}
+Defense & Accuracy & Extra bandwidth & Added delay\\
+\midrule
+Undefended & 97.1\% & 0.0\% & 0.0\%\\
+FRONT & 96.3\% & 72.5\% & 0.0\%\\
+RegulaTor & 77.7\% & 89.7\% & 7.8\%\\
+Tamaraw & 44.8\% & 129.3\% & 73.4\%\\
+\tblend
+\note{Means transcribed for context. See the source for dispersion and
+simulation assumptions. The same paper reports 111.2\% additional
+delay for FRONT with a bottleneck. A policy can add no intentional wait
+and still compete for scarce link capacity.}
+
+\topic{Where DAITA differs}
+\href{https://mullvad.net/en/blog/daita-version-2-now-available-on-all-platforms}{Mullvad's DAITA v2 description}
+reports per-connection randomized policies with support at both ends.
+These experiments have neither matching traces from that system nor
+its deployed policy distribution. A table ranking Breakwater against
+DAITA or against the published accuracy figures above would compare
+different observables, labels, populations and threat models.
+\callout{\textbf{Evidence needed for a direct comparison.}
+Use the same application scripts, entry networks, measurement point
+and held-out destinations. Include failures, idle bytes and both
+directions. Fit each observer on its own treatment and disclose its
+selection procedure before comparing the test results.}
+
+\sectionpage{42}{Design sources and replication}{RESEARCH NOTES}
+\topic{Client control and formal guarantees}
+\href{https://www.usenix.org/system/files/sec22-smith.pdf}{Smith et al., QCSD, 2022}
+use client-controlled QUIC streams for shaping. TCP imposes one ordered
+byte stream here. \href{https://petsymposium.org/popets/2026/popets-2026-0072.pdf}{Witwer et al., Dodge, 2026}
+study a client with knowledge of its video workload. The adapter has
+no such application model.
+\href{https://www.usenix.org/system/files/sec22-mehta.pdf}{Mehta et al., Pacer, 2022}
+separate preparation from transmission in cloud infrastructure.
+\href{https://www.usenix.org/system/files/usenixsecurity24-sabzi.pdf}{Sabzi et al., NetShaper, 2024}
+derive a differential privacy guarantee with cooperating endpoints.
+Those assumptions and that guarantee do not transfer to this client.
+
+\topic{Transport references}
+\href{https://doi.org/10.1109/TNET.2004.838606}{Dovrolis, Ramanathan and Moore, 2004}
+study packet dispersion. The
+\href{https://www.ietf.org/archive/id/draft-ietf-ccwg-bbr-03.html}{BBR draft, Section 4.1}
+discusses spacing on both sides of the path. Here a small authenticated
+train chooses a period once. Congestion control remains in TCP.
+See \rfc{9293} on receive windows, \rfc{5681} on acknowledgments,
+\rfc{6298} on retransmission timers and \rfc{6675} on selective
+acknowledgments. The exit behavior can be checked in
+\href{https://github.com/OpenVPN/openvpn/blob/v2.7.10/src/openvpn/occ.c}{OpenVPN 2.7.10, \texttt{occ.c}}.
+
+\topic{Reproduce the evidence}
+\href{https://petsymposium.org/popets/2023/popets-2023-0047.pdf}{Veicht, Renggli and Barradas, DeepSE-WF, 2023}
+motivate checking learned representations in addition to hand-built
+features. We use our own temporal model. The \study{README.md}{study
+guide} distinguishes full replays from summary-only experiments.
+
+\begingroup\small\sffamily
+\texttt{make responsive-replay}\quad Recompute measured summaries,
+forests, uncertainty intervals and the numeric tables.\\[3pt]
+\texttt{make responsive-model}\quad Rebuild the Rust model and replay
+the controlled changes with cached dependencies.\\[3pt]
+\texttt{make responsive-temporal}\quad Repeat the optional CPU training
+with the documented Python environment.\\[3pt]
+\texttt{make responsive-proof}\quad Verify the integer model with Z3.\\[3pt]
+\texttt{make responsive-paper}\quad Check the generated table source
+and typeset this supplement.
+\par\endgroup
+
+\vfill\note{The \repo{LICENSE}{MIT license} covers code. The text
+and synthetic observations use \repo{LICENSE-DATA.md}{CC BY 4.0}.
+The repository contains no production captures or subscriber records.}
+
+\end{document}

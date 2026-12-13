@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="628" viewBox="0 0 1120 628" role="img" aria-labelledby="title description">
+<title id="title">Speed and entry bytes at four stream budgets</title>
+<desc id="description">All ratios compare Breakwater schedules. The largest gains require more data. At equal stream rate the two web workloads change little and busy echo slows down.</desc>
+<rect width="1120" height="628" rx="18" fill="#f8fbfb"/>
+<g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+<text x="35" y="38" text-anchor="start" font-size="16" font-weight="700" fill="#007267">BREAKWATER     /     RATE CONTROL</text>
+<text x="35" y="80" text-anchor="start" font-size="33" font-weight="700" fill="#102b3c">How much speed does the extra traffic buy?</text>
+<text x="35" y="113" text-anchor="start" font-size="20" font-weight="400" fill="#435c6b">Median paired ratios against the 38 ms reference. Both scales start at zero.</text>
+<text x="330" y="159" text-anchor="start" font-size="21" font-weight="700" fill="#007267">Speedup</text>
+<path d="M330 191L330 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="330" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">0×</text>
+<path d="M368 191L368 553" stroke="#435c6b" stroke-width="1.5"/>
+<text x="368" y="184" text-anchor="middle" font-size="15" font-weight="700" fill="#435c6b">1×</text>
+<path d="M444 191L444 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="444" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">3×</text>
+<path d="M520 191L520 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="520" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">5×</text>
+<path d="M596 191L596 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="596" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">7×</text>
+<text x="726" y="159" text-anchor="start" font-size="21" font-weight="700" fill="#ad482b">Entry bytes</text>
+<path d="M726 191L726 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="726" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">0×</text>
+<path d="M764 191L764 553" stroke="#435c6b" stroke-width="1.5"/>
+<text x="764" y="184" text-anchor="middle" font-size="15" font-weight="700" fill="#435c6b">1×</text>
+<path d="M840 191L840 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="840" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">3×</text>
+<path d="M916 191L916 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="916" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">5×</text>
+<path d="M992 191L992 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="992" y="184" text-anchor="middle" font-size="15" font-weight="400" fill="#435c6b">7×</text>
+<text x="35" y="179" text-anchor="start" font-size="17" font-weight="700" fill="#435c6b">Workload</text>
+<text x="178" y="179" text-anchor="start" font-size="17" font-weight="700" fill="#435c6b">Rate setting</text>
+<path d="M35 191L1085 191" stroke="#d4e2e4" stroke-width="1"/>
+<text x="35" y="216" text-anchor="start" font-size="19" font-weight="700" fill="#102b3c">Busy echo</text>
+<text x="35" y="240" text-anchor="start" font-size="16" font-weight="400" fill="#435c6b">30 test pairs</text>
+<text x="178" y="216" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">Matched</text>
+<rect x="330" y="204" width="25.23" height="12" rx="3" fill="#007267"/>
+<text x="675" y="216" text-anchor="end" font-size="17" font-weight="700" fill="#007267">0.66×</text>
+<rect x="726" y="204" width="37.39" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="216" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">0.98×</text>
+<text x="178" y="243" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">24 ms floor</text>
+<rect x="330" y="231" width="77.60" height="12" rx="3" fill="#007267"/>
+<text x="675" y="243" text-anchor="end" font-size="17" font-weight="700" fill="#007267">2.04×</text>
+<rect x="726" y="231" width="71.74" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="243" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">1.89×</text>
+<text x="178" y="270" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">12 ms floor</text>
+<rect x="330" y="258" width="138.09" height="12" rx="3" fill="#007267"/>
+<text x="675" y="270" text-anchor="end" font-size="17" font-weight="700" fill="#007267">3.63×</text>
+<rect x="726" y="258" width="133.65" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="270" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">3.52×</text>
+<text x="178" y="297" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">6 ms floor</text>
+<rect x="330" y="285" width="189.09" height="12" rx="3" fill="#007267"/>
+<text x="675" y="297" text-anchor="end" font-size="17" font-weight="700" fill="#007267">4.98×</text>
+<rect x="726" y="285" width="253.95" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="297" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">6.68×</text>
+<path d="M35 313L1085 313" stroke="#d4e2e4" stroke-width="1"/>
+<text x="35" y="338" text-anchor="start" font-size="19" font-weight="700" fill="#102b3c">HTTP</text>
+<text x="35" y="362" text-anchor="start" font-size="16" font-weight="400" fill="#435c6b">29 test pairs</text>
+<text x="178" y="338" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">Matched</text>
+<rect x="330" y="326" width="40.58" height="12" rx="3" fill="#007267"/>
+<text x="675" y="338" text-anchor="end" font-size="17" font-weight="700" fill="#007267">1.07×</text>
+<rect x="726" y="326" width="37.24" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="338" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">0.98×</text>
+<text x="178" y="365" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">24 ms floor</text>
+<rect x="330" y="353" width="79.65" height="12" rx="3" fill="#007267"/>
+<text x="675" y="365" text-anchor="end" font-size="17" font-weight="700" fill="#007267">2.10×</text>
+<rect x="726" y="353" width="71.67" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="365" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">1.89×</text>
+<text x="178" y="392" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">12 ms floor</text>
+<rect x="330" y="380" width="121.75" height="12" rx="3" fill="#007267"/>
+<text x="675" y="392" text-anchor="end" font-size="17" font-weight="700" fill="#007267">3.20×</text>
+<rect x="726" y="380" width="131.86" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="392" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">3.47×</text>
+<text x="178" y="419" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">6 ms floor</text>
+<rect x="330" y="407" width="158.19" height="12" rx="3" fill="#007267"/>
+<text x="675" y="419" text-anchor="end" font-size="17" font-weight="700" fill="#007267">4.16×</text>
+<rect x="726" y="407" width="202.12" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="419" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">5.32×</text>
+<path d="M35 435L1085 435" stroke="#d4e2e4" stroke-width="1"/>
+<text x="35" y="460" text-anchor="start" font-size="19" font-weight="700" fill="#102b3c">HTTPS</text>
+<text x="35" y="484" text-anchor="start" font-size="16" font-weight="400" fill="#435c6b">28 test pairs</text>
+<text x="178" y="460" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">Matched</text>
+<rect x="330" y="448" width="39.10" height="12" rx="3" fill="#007267"/>
+<text x="675" y="460" text-anchor="end" font-size="17" font-weight="700" fill="#007267">1.03×</text>
+<rect x="726" y="448" width="37.13" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="460" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">0.98×</text>
+<text x="178" y="487" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">24 ms floor</text>
+<rect x="330" y="475" width="60.57" height="12" rx="3" fill="#007267"/>
+<text x="675" y="487" text-anchor="end" font-size="17" font-weight="700" fill="#007267">1.59×</text>
+<rect x="726" y="475" width="71.17" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="487" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">1.87×</text>
+<text x="178" y="514" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">12 ms floor</text>
+<rect x="330" y="502" width="82.61" height="12" rx="3" fill="#007267"/>
+<text x="675" y="514" text-anchor="end" font-size="17" font-weight="700" fill="#007267">2.17×</text>
+<rect x="726" y="502" width="132.32" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="514" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">3.48×</text>
+<text x="178" y="541" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">6 ms floor</text>
+<rect x="330" y="529" width="104.08" height="12" rx="3" fill="#007267"/>
+<text x="675" y="541" text-anchor="end" font-size="17" font-weight="700" fill="#007267">2.74×</text>
+<rect x="726" y="529" width="257.30" height="12" rx="3" fill="#ad482b"/>
+<text x="1071" y="541" text-anchor="end" font-size="17" font-weight="700" fill="#ad482b">6.77×</text>
+<path d="M35 553L1085 553" stroke="#d4e2e4" stroke-width="1"/>
+<text x="35" y="583" text-anchor="start" font-size="17" font-weight="400" fill="#102b3c">A speedup below 1× means slower delivery. Higher entry bytes mean more data used.</text>
+<text x="35" y="608" text-anchor="start" font-size="16" font-weight="400" fill="#435c6b">Isolated lab  /  900 attempts  /  Common completions within each workload  /  d067e50 base</text>
+</g>
+</svg>

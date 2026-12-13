@@ -1,0 +1,190 @@
+{
+  "sha256": "ca78e6bfe78795bc9e658eb16d4df68fff441abe0a0629507718ce114cfb6089",
+  "period_stage": "probe",
+  "methods": {
+    "current": {
+      "outcomes": {
+        "complete": 54
+      },
+      "all": {
+        "pairs": 54,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          59,
+          59
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0,
+          "slowest": 1.0,
+          "service": 1.0,
+          "bulk": 1.0,
+          "volume": 1.0,
+          "ping_p95": 1.0
+        }
+      },
+      "same_probe_period": {
+        "pairs": 54,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          59,
+          59
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0,
+          "slowest": 1.0,
+          "service": 1.0,
+          "bulk": 1.0,
+          "volume": 1.0,
+          "ping_p95": 1.0
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 18,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            18,
+            18
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        },
+        "down": {
+          "pairs": 27,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            32,
+            32
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        },
+        "duplex": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            9,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        }
+      }
+    },
+    "warm18x32x1": {
+      "outcomes": {
+        "complete": 54
+      },
+      "all": {
+        "pairs": 54,
+        "faster_interactive": 45,
+        "faster_both": 9,
+        "other_returns": [
+          59,
+          58
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.879,
+          "slowest": 0.8707,
+          "service": 0.9059,
+          "bulk": 1.0236,
+          "volume": 1.0218,
+          "ping_p95": 0.9949
+        }
+      },
+      "same_probe_period": {
+        "pairs": 52,
+        "faster_interactive": 43,
+        "faster_both": 8,
+        "other_returns": [
+          56,
+          55
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.879,
+          "slowest": 0.8707,
+          "service": 0.9059,
+          "bulk": 1.0236,
+          "volume": 1.0218,
+          "ping_p95": 0.9949
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 18,
+          "faster_interactive": 9,
+          "faster_both": 7,
+          "other_returns": [
+            18,
+            15
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0046,
+            "slowest": 0.9941,
+            "service": 1.0046,
+            "bulk": 0.996,
+            "volume": 1.0001,
+            "ping_p95": 0.9948
+          }
+        },
+        "down": {
+          "pairs": 27,
+          "faster_interactive": 27,
+          "faster_both": 1,
+          "other_returns": [
+            32,
+            33
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8123,
+            "slowest": 0.8393,
+            "service": 0.8884,
+            "bulk": 1.0318,
+            "volume": 1.03,
+            "ping_p95": 1.0013
+          }
+        },
+        "duplex": {
+          "pairs": 9,
+          "faster_interactive": 9,
+          "faster_both": 1,
+          "other_returns": [
+            9,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.7916,
+            "slowest": 0.7623,
+            "service": 0.8357,
+            "bulk": 1.1888,
+            "volume": 1.1771,
+            "ping_p95": 0.9795
+          }
+        }
+      }
+    }
+  }
+}

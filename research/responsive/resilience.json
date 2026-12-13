@@ -1,0 +1,107 @@
+{
+  "sha256": "baa4849b747d85eef09e253c918a9ccd03c8d944a98273e352669cedf866df37",
+  "all": {
+    "attempts": 48,
+    "complete": 47,
+    "failures": {
+      "step/3": "timeout"
+    },
+    "requests": 484,
+    "verified_KiB": 41210,
+    "drops": 132,
+    "range_aggregate_kbit_s": [
+      152.3,
+      1091.0
+    ],
+    "median_session_echo_p95_ms": 480.0,
+    "max_echo_ms": 1543.69
+  },
+  "by_workload": {
+    "dense": {
+      "attempts": 10,
+      "complete": 10,
+      "failures": {},
+      "requests": 135,
+      "verified_KiB": 6975,
+      "drops": 5,
+      "range_aggregate_kbit_s": [
+        356.6,
+        1091.0
+      ],
+      "median_session_echo_p95_ms": 316.05,
+      "max_echo_ms": 661.32
+    },
+    "surge": {
+      "attempts": 6,
+      "complete": 6,
+      "failures": {},
+      "requests": 79,
+      "verified_KiB": 4675,
+      "drops": 0,
+      "range_aggregate_kbit_s": [
+        637.3,
+        1089.9
+      ],
+      "median_session_echo_p95_ms": 440.05,
+      "max_echo_ms": 568.67
+    },
+    "loss": {
+      "attempts": 10,
+      "complete": 10,
+      "failures": {},
+      "requests": 120,
+      "verified_KiB": 6200,
+      "drops": 88,
+      "range_aggregate_kbit_s": [
+        342.4,
+        783.8
+      ],
+      "median_session_echo_p95_ms": 340.55,
+      "max_echo_ms": 1029.99
+    },
+    "steady": {
+      "attempts": 8,
+      "complete": 8,
+      "failures": {},
+      "requests": 48,
+      "verified_KiB": 2480,
+      "drops": 0,
+      "range_aggregate_kbit_s": [
+        152.3,
+        743.4
+      ],
+      "median_session_echo_p95_ms": 613.5,
+      "max_echo_ms": 1543.69
+    },
+    "step": {
+      "attempts": 8,
+      "complete": 7,
+      "failures": {
+        "step/3": "timeout"
+      },
+      "requests": 42,
+      "verified_KiB": 2170,
+      "drops": 0,
+      "range_aggregate_kbit_s": [
+        246.0,
+        673.4
+      ],
+      "median_session_echo_p95_ms": 531.1,
+      "max_echo_ms": 871.0
+    },
+    "h3big": {
+      "attempts": 6,
+      "complete": 6,
+      "failures": {},
+      "requests": 60,
+      "verified_KiB": 18710,
+      "drops": 39,
+      "range_aggregate_kbit_s": [
+        460.2,
+        1021.5
+      ],
+      "median_session_echo_p95_ms": 771.05,
+      "max_echo_ms": 1017.32
+    }
+  }
+}

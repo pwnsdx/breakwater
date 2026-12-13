@@ -1,0 +1,23 @@
+{
+  "sha256": "6bbfd137ad0e098dc661fa1907247c44af4326cf1eef31be8b74a078dbd1eedd",
+  "train": 50,
+  "test": 31,
+  "windows": 744,
+  "chance_percent": 33.33,
+  "reference": {
+    "correct": 742,
+    "percent": 99.73
+  },
+  "responsive": {
+    "correct": 248,
+    "percent": 33.33
+  },
+  "paired": {
+    "sessions": 31,
+    "delta_pp": -66.4,
+    "percentile_95_pp": [
+      -69.62,
+      -63.31
+    ]
+  }
+}

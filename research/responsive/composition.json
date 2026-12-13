@@ -1,0 +1,42 @@
+{
+  "sha256": "fe980a8da32ea881c24bff840de6a1c43726ed9eb803159c45227fff27af841d",
+  "train": 56,
+  "test": 60,
+  "windows": 360,
+  "reference": {
+    "task": 82.78,
+    "direction": 100,
+    "layout": 82.78
+  },
+  "responsive": {
+    "task": 21.67,
+    "direction": 58.33,
+    "layout": 34.44
+  },
+  "paired": {
+    "task": {
+      "sessions": 60,
+      "delta_pp": -61.11,
+      "percentile_95_pp": [
+        -68.06,
+        -54.17
+      ]
+    },
+    "direction": {
+      "sessions": 60,
+      "delta_pp": -41.67,
+      "percentile_95_pp": [
+        -47.78,
+        -35.56
+      ]
+    },
+    "layout": {
+      "sessions": 60,
+      "delta_pp": -48.33,
+      "percentile_95_pp": [
+        -56.39,
+        -40.0
+      ]
+    }
+  }
+}

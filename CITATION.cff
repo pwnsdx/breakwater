@@ -6,7 +6,7 @@ authors:
   - name: pwnsdx
 repository-code: "https://github.com/pwnsdx/breakwater"
 url: "https://github.com/pwnsdx/breakwater"
-date-released: 2026-12-12
+date-released: 2026-12-13
 license:
   - MIT
   - CC-BY-4.0
@@ -20,3 +20,28 @@ keywords:
   - privacy
   - traffic shaping
   - reproducible research
+references:
+  - type: report
+    title: "Breakwater — Faster fixed-rate service on a stock VPN exit"
+    authors:
+      - name: pwnsdx
+    year: 2026
+    pages: 44
+    license: CC-BY-4.0
+    url: "https://github.com/pwnsdx/breakwater/blob/main/paper/responsive.pdf"
+  - type: report
+    title: "Breakwater — Client-side traffic shaping for OpenVPN"
+    authors:
+      - name: pwnsdx
+    year: 2026
+    pages: 12
+    license: CC-BY-4.0
+    url: "https://github.com/pwnsdx/breakwater/blob/main/paper/breakwater.pdf"
+  - type: report
+    title: "Breakwater — Testing strongSwan as a client-side traffic shaper"
+    authors:
+      - name: pwnsdx
+    year: 2026
+    pages: 3
+    license: CC-BY-4.0
+    url: "https://github.com/pwnsdx/breakwater/blob/main/paper/ipsec.pdf"

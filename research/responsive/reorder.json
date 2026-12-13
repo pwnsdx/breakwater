@@ -1,0 +1,138 @@
+{
+  "sha256": "61664bd8f5c0d432d715a460531fdffdeb111d1b9105ca51dd0d65f197adaa19",
+  "pilot": {
+    "0": {
+      "outcomes": {
+        "complete": 12,
+        "timeout": 6
+      }
+    },
+    "2": {
+      "outcomes": {
+        "complete": 14,
+        "timeout": 4
+      },
+      "paired": {
+        "pairs": 11,
+        "median_session_p95_ms": [
+          668.5,
+          556.2
+        ],
+        "median_paired_p95_ratio": 1.254,
+        "faster_p95": 10
+      },
+      "same_clock": {
+        "pairs": 9,
+        "median_session_p95_ms": [
+          668.5,
+          605.8
+        ],
+        "median_paired_p95_ratio": 1.254,
+        "faster_p95": 8
+      }
+    },
+    "6": {
+      "outcomes": {
+        "complete": 16,
+        "timeout": 2
+      },
+      "paired": {
+        "pairs": 12,
+        "median_session_p95_ms": [
+          697.3,
+          504.55
+        ],
+        "median_paired_p95_ratio": 1.514,
+        "faster_p95": 11
+      },
+      "same_clock": {
+        "pairs": 11,
+        "median_session_p95_ms": [
+          668.5,
+          478.0
+        ],
+        "median_paired_p95_ratio": 1.488,
+        "faster_p95": 10
+      }
+    },
+    "12": {
+      "outcomes": {
+        "complete": 17,
+        "timeout": 1
+      },
+      "paired": {
+        "pairs": 12,
+        "median_session_p95_ms": [
+          697.3,
+          226.25
+        ],
+        "median_paired_p95_ratio": 2.454,
+        "faster_p95": 10
+      },
+      "same_clock": {
+        "pairs": 11,
+        "median_session_p95_ms": [
+          668.5,
+          226.5
+        ],
+        "median_paired_p95_ratio": 2.001,
+        "faster_p95": 9
+      }
+    },
+    "20": {
+      "outcomes": {
+        "complete": 17,
+        "timeout": 1
+      },
+      "paired": {
+        "pairs": 12,
+        "median_session_p95_ms": [
+          697.3,
+          200.0
+        ],
+        "median_paired_p95_ratio": 4.331,
+        "faster_p95": 11
+      },
+      "same_clock": {
+        "pairs": 10,
+        "median_session_p95_ms": [
+          697.3,
+          216.05
+        ],
+        "median_paired_p95_ratio": 4.331,
+        "faster_p95": 9
+      }
+    }
+  },
+  "confirmation": {
+    "0": {
+      "outcomes": {
+        "complete": 14,
+        "timeout": 4
+      }
+    },
+    "32": {
+      "outcomes": {
+        "complete": 18
+      },
+      "paired": {
+        "pairs": 14,
+        "median_session_p95_ms": [
+          961.0,
+          190.25
+        ],
+        "median_paired_p95_ratio": 5.015,
+        "faster_p95": 13
+      },
+      "same_clock": {
+        "pairs": 10,
+        "median_session_p95_ms": [
+          674.4,
+          146.75
+        ],
+        "median_paired_p95_ratio": 4.92,
+        "faster_p95": 9
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "sha256": "6bbfd137ad0e098dc661fa1907247c44af4326cf1eef31be8b74a078dbd1eedd",
+  "train": 50,
+  "test": 31,
+  "classes": 3,
+  "reference": {
+    "percent": {
+      "ordinary": 99.73,
+      "known_block": 99.73,
+      "idle_active": 100.0
+    },
+    "individual_percent": [
+      99.6,
+      99.6,
+      99.46
+    ],
+    "shuffled_percent": 40.19
+  },
+  "responsive": {
+    "percent": {
+      "ordinary": 34.95,
+      "known_block": 36.56,
+      "idle_active": 48.59
+    },
+    "individual_percent": [
+      36.16,
+      31.32,
+      33.47
+    ],
+    "shuffled_percent": 32.53
+  },
+  "paired": {
+    "ordinary": {
+      "sessions": 31,
+      "delta_pp": -64.78,
+      "percentile_95_pp": [
+        -68.55,
+        -61.16
+      ]
+    },
+    "known_block": {
+      "sessions": 31,
+      "delta_pp": -63.17,
+      "percentile_95_pp": [
+        -67.47,
+        -58.74
+      ]
+    },
+    "idle_active": {
+      "sessions": 31,
+      "delta_pp": -51.41,
+      "percentile_95_pp": [
+        -55.04,
+        -47.68
+      ]
+    }
+  }
+}

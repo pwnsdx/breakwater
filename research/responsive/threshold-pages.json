@@ -1,0 +1,374 @@
+{
+  "sha256": "c4115ad57e5db55ac97e5a64706530cdd5c7a7916c6d59c02c6ffb53949b9d20",
+  "payload_bytes_per_method": 384000,
+  "outcomes": {
+    "reference": {
+      "complete": 48
+    },
+    "responsive": {
+      "complete": 48
+    }
+  },
+  "both_bodies_verified": {
+    "reference": 48,
+    "responsive": 48
+  },
+  "all": {
+    "attempts_per_arm": 48,
+    "completed": {
+      "reference": 48,
+      "responsive": 48
+    },
+    "pairs": 48,
+    "reference": {
+      "sessions": 48,
+      "get_kbit_s": 148.29,
+      "post_kbit_s": 150.32,
+      "get_first_5_KiB_ms": 866.0,
+      "get_plus_post_ms": 41636.5,
+      "concurrent_echo_p95_ms": 2382.05,
+      "concurrent_echo_count": 2265,
+      "observed_entry_bytes": 3686027.0
+    },
+    "responsive": {
+      "sessions": 48,
+      "get_kbit_s": 577.62,
+      "post_kbit_s": 720.21,
+      "get_first_5_KiB_ms": 262.0,
+      "get_plus_post_ms": 9663.5,
+      "concurrent_echo_p95_ms": 428.15,
+      "concurrent_echo_count": 618,
+      "observed_entry_bytes": 4569276.0
+    },
+    "median_paired_speedup": 4.516,
+    "faster_pairs": 48,
+    "paired_speedup_percentile_95": [
+      4.302,
+      4.848
+    ],
+    "all_completed": {
+      "reference": {
+        "sessions": 48,
+        "get_kbit_s": 148.29,
+        "post_kbit_s": 150.32,
+        "get_first_5_KiB_ms": 866.0,
+        "get_plus_post_ms": 41636.5,
+        "concurrent_echo_p95_ms": 2382.05,
+        "concurrent_echo_count": 2265,
+        "observed_entry_bytes": 3686027.0
+      },
+      "responsive": {
+        "sessions": 48,
+        "get_kbit_s": 577.62,
+        "post_kbit_s": 720.21,
+        "get_first_5_KiB_ms": 262.0,
+        "get_plus_post_ms": 9663.5,
+        "concurrent_echo_p95_ms": 428.15,
+        "concurrent_echo_count": 618,
+        "observed_entry_bytes": 4569276.0
+      }
+    }
+  },
+  "by_case": {
+    "h3_parallel_176": {
+      "attempts_per_arm": 3,
+      "completed": {
+        "reference": 3,
+        "responsive": 3
+      },
+      "pairs": 3,
+      "reference": {
+        "sessions": 3,
+        "get_kbit_s": 161.59,
+        "post_kbit_s": 158.58,
+        "get_first_5_KiB_ms": 1139,
+        "get_plus_post_ms": 39072,
+        "concurrent_echo_p95_ms": 2607.4,
+        "concurrent_echo_count": 170,
+        "observed_entry_bytes": 4031618
+      },
+      "responsive": {
+        "sessions": 3,
+        "get_kbit_s": 478.5,
+        "post_kbit_s": 686.63,
+        "get_first_5_KiB_ms": 337,
+        "get_plus_post_ms": 11094,
+        "concurrent_echo_p95_ms": 827.6,
+        "concurrent_echo_count": 53,
+        "observed_entry_bytes": 4795120
+      },
+      "median_paired_speedup": 3.531,
+      "faster_pairs": 3
+    },
+    "h3_parallel_36": {
+      "attempts_per_arm": 3,
+      "completed": {
+        "reference": 3,
+        "responsive": 3
+      },
+      "pairs": 3,
+      "reference": {
+        "sessions": 3,
+        "get_kbit_s": 164.69,
+        "post_kbit_s": 159.63,
+        "get_first_5_KiB_ms": 626,
+        "get_plus_post_ms": 38250,
+        "concurrent_echo_p95_ms": 1955.7,
+        "concurrent_echo_count": 156,
+        "observed_entry_bytes": 3735776
+      },
+      "responsive": {
+        "sessions": 3,
+        "get_kbit_s": 923.08,
+        "post_kbit_s": 1151.42,
+        "get_first_5_KiB_ms": 132,
+        "get_plus_post_ms": 6096,
+        "concurrent_echo_p95_ms": 370.2,
+        "concurrent_echo_count": 29,
+        "observed_entry_bytes": 4064656
+      },
+      "median_paired_speedup": 6.264,
+      "faster_pairs": 3
+    },
+    "h3_parallel_90": {
+      "attempts_per_arm": 3,
+      "completed": {
+        "reference": 3,
+        "responsive": 3
+      },
+      "pairs": 3,
+      "reference": {
+        "sessions": 3,
+        "get_kbit_s": 162.51,
+        "post_kbit_s": 159.03,
+        "get_first_5_KiB_ms": 786,
+        "get_plus_post_ms": 38637,
+        "concurrent_echo_p95_ms": 2122.5,
+        "concurrent_echo_count": 164,
+        "observed_entry_bytes": 3860092
+      },
+      "responsive": {
+        "sessions": 3,
+        "get_kbit_s": 784.07,
+        "post_kbit_s": 1131.08,
+        "get_first_5_KiB_ms": 184,
+        "get_plus_post_ms": 6817,
+        "concurrent_echo_p95_ms": 405.1,
+        "concurrent_echo_count": 33,
+        "observed_entry_bytes": 4885168
+      },
+      "median_paired_speedup": 5.665,
+      "faster_pairs": 3
+    },
+    "h3_serial_176": {
+      "attempts_per_arm": 6,
+      "completed": {
+        "reference": 6,
+        "responsive": 6
+      },
+      "pairs": 6,
+      "reference": {
+        "sessions": 6,
+        "get_kbit_s": 147.36,
+        "post_kbit_s": 151.0,
+        "get_first_5_KiB_ms": 1025.0,
+        "get_plus_post_ms": 41835.5,
+        "concurrent_echo_p95_ms": 2043.1,
+        "concurrent_echo_count": 327,
+        "observed_entry_bytes": 3734360.5
+      },
+      "responsive": {
+        "sessions": 6,
+        "get_kbit_s": 454.17,
+        "post_kbit_s": 569.58,
+        "get_first_5_KiB_ms": 349.5,
+        "get_plus_post_ms": 12441.5,
+        "concurrent_echo_p95_ms": 896.25,
+        "concurrent_echo_count": 97,
+        "observed_entry_bytes": 4641132.0
+      },
+      "median_paired_speedup": 3.365,
+      "faster_pairs": 6
+    },
+    "h3_serial_36": {
+      "attempts_per_arm": 6,
+      "completed": {
+        "reference": 6,
+        "responsive": 6
+      },
+      "pairs": 6,
+      "reference": {
+        "sessions": 6,
+        "get_kbit_s": 148.34,
+        "post_kbit_s": 152.98,
+        "get_first_5_KiB_ms": 589.5,
+        "get_plus_post_ms": 41149.5,
+        "concurrent_echo_p95_ms": 2145.9,
+        "concurrent_echo_count": 344,
+        "observed_entry_bytes": 4075394.5
+      },
+      "responsive": {
+        "sessions": 6,
+        "get_kbit_s": 866.58,
+        "post_kbit_s": 1055.31,
+        "get_first_5_KiB_ms": 123.5,
+        "get_plus_post_ms": 6586.0,
+        "concurrent_echo_p95_ms": 347.95,
+        "concurrent_echo_count": 57,
+        "observed_entry_bytes": 4477024.0
+      },
+      "median_paired_speedup": 6.222,
+      "faster_pairs": 6
+    },
+    "h3_serial_90": {
+      "attempts_per_arm": 6,
+      "completed": {
+        "reference": 6,
+        "responsive": 6
+      },
+      "pairs": 6,
+      "reference": {
+        "sessions": 6,
+        "get_kbit_s": 148.68,
+        "post_kbit_s": 150.51,
+        "get_first_5_KiB_ms": 867.0,
+        "get_plus_post_ms": 41636.5,
+        "concurrent_echo_p95_ms": 2115.65,
+        "concurrent_echo_count": 327,
+        "observed_entry_bytes": 3859283.5
+      },
+      "responsive": {
+        "sessions": 6,
+        "get_kbit_s": 738.16,
+        "post_kbit_s": 936.74,
+        "get_first_5_KiB_ms": 188.5,
+        "get_plus_post_ms": 7613.5,
+        "concurrent_echo_p95_ms": 462.85,
+        "concurrent_echo_count": 61,
+        "observed_entry_bytes": 4639312.0
+      },
+      "median_paired_speedup": 5.415,
+      "faster_pairs": 6
+    },
+    "tcp_serial_176": {
+      "attempts_per_arm": 6,
+      "completed": {
+        "reference": 6,
+        "responsive": 6
+      },
+      "pairs": 6,
+      "reference": {
+        "sessions": 6,
+        "get_kbit_s": 129.91,
+        "post_kbit_s": 135.19,
+        "get_first_5_KiB_ms": 1103.0,
+        "get_plus_post_ms": 46205.0,
+        "concurrent_echo_p95_ms": 4922.0,
+        "concurrent_echo_count": 231,
+        "observed_entry_bytes": 2681360.5
+      },
+      "responsive": {
+        "sessions": 6,
+        "get_kbit_s": 332.58,
+        "post_kbit_s": 416.74,
+        "get_first_5_KiB_ms": 533.0,
+        "get_plus_post_ms": 16621.0,
+        "concurrent_echo_p95_ms": 487.85,
+        "concurrent_echo_count": 96,
+        "observed_entry_bytes": 4760560.0
+      },
+      "median_paired_speedup": 2.789,
+      "faster_pairs": 6
+    },
+    "tcp_serial_285": {
+      "attempts_per_arm": 3,
+      "completed": {
+        "reference": 3,
+        "responsive": 3
+      },
+      "pairs": 3,
+      "reference": {
+        "sessions": 3,
+        "get_kbit_s": 122.0,
+        "post_kbit_s": 132.54,
+        "get_first_5_KiB_ms": 1113,
+        "get_plus_post_ms": 48300,
+        "concurrent_echo_p95_ms": 5073.1,
+        "concurrent_echo_count": 120,
+        "observed_entry_bytes": 2679256
+      },
+      "responsive": {
+        "sessions": 3,
+        "get_kbit_s": 215.44,
+        "post_kbit_s": 284.0,
+        "get_first_5_KiB_ms": 769,
+        "get_plus_post_ms": 25045,
+        "concurrent_echo_p95_ms": 748.8,
+        "concurrent_echo_count": 67,
+        "observed_entry_bytes": 4215760
+      },
+      "median_paired_speedup": 1.929,
+      "faster_pairs": 3
+    },
+    "tcp_serial_36": {
+      "attempts_per_arm": 6,
+      "completed": {
+        "reference": 6,
+        "responsive": 6
+      },
+      "pairs": 6,
+      "reference": {
+        "sessions": 6,
+        "get_kbit_s": 157.26,
+        "post_kbit_s": 144.68,
+        "get_first_5_KiB_ms": 550.5,
+        "get_plus_post_ms": 40787.0,
+        "concurrent_echo_p95_ms": 4863.3,
+        "concurrent_echo_count": 206,
+        "observed_entry_bytes": 2488773.0
+      },
+      "responsive": {
+        "sessions": 6,
+        "get_kbit_s": 721.64,
+        "post_kbit_s": 859.18,
+        "get_first_5_KiB_ms": 184.5,
+        "get_plus_post_ms": 7832.5,
+        "concurrent_echo_p95_ms": 229.7,
+        "concurrent_echo_count": 57,
+        "observed_entry_bytes": 4224160.0
+      },
+      "median_paired_speedup": 5.19,
+      "faster_pairs": 6
+    },
+    "tcp_serial_90": {
+      "attempts_per_arm": 6,
+      "completed": {
+        "reference": 6,
+        "responsive": 6
+      },
+      "pairs": 6,
+      "reference": {
+        "sessions": 6,
+        "get_kbit_s": 141.94,
+        "post_kbit_s": 140.54,
+        "get_first_5_KiB_ms": 867.0,
+        "get_plus_post_ms": 43603.5,
+        "concurrent_echo_p95_ms": 4790.7,
+        "concurrent_echo_count": 220,
+        "observed_entry_bytes": 2558653.0
+      },
+      "responsive": {
+        "sessions": 6,
+        "get_kbit_s": 566.28,
+        "post_kbit_s": 714.59,
+        "get_first_5_KiB_ms": 301.5,
+        "get_plus_post_ms": 9724.0,
+        "concurrent_echo_p95_ms": 294.5,
+        "concurrent_echo_count": 68,
+        "observed_entry_bytes": 4966240.0
+      },
+      "median_paired_speedup": 4.463,
+      "faster_pairs": 6
+    }
+  }
+}

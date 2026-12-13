@@ -1,0 +1,449 @@
+{
+  "sha256": "495bb43913a771001bf59e85a950cf68914ddb5e74f938345b6e61551992730e",
+  "attempts_per_arm": 120,
+  "paired_training": 50,
+  "paired_holdout": 56,
+  "reference": {
+    "completed": 106,
+    "failed_sessions": {
+      "8024": "channel",
+      "8029": "channel",
+      "8030": "channel",
+      "8032": "channel",
+      "8038": "channel",
+      "8041": "channel",
+      "8044": "channel",
+      "8047": "channel",
+      "8048": "channel",
+      "8049": "channel",
+      "8072": "channel",
+      "8075": "channel",
+      "8077": "channel",
+      "8078": "channel"
+    },
+    "failure_counts": {
+      "channel": 14
+    },
+    "failure_stages": {
+      "admitted": 14
+    },
+    "test": {
+      "sessions": 56,
+      "page_loads": 336,
+      "late": 0,
+      "spill": 0,
+      "median_ms": {
+        "memo": 1581.95,
+        "feed": 3368.5,
+        "gallery": 5076.25,
+        "bundle": 4862.75,
+        "form": 3350.8,
+        "ticker": 3969.35
+      },
+      "median_sum_ms": 22615.1,
+      "outer_MB_per_hour": 190.23,
+      "period_counts_ms": {
+        "38": 56
+      }
+    },
+    "observers": {
+      "forest": {
+        "labels": [
+          "memo",
+          "feed",
+          "gallery",
+          "bundle",
+          "form",
+          "ticker"
+        ],
+        "confusion": [
+          [
+            56,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            56,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            53,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            56,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            56,
+            0
+          ],
+          [
+            0,
+            1,
+            0,
+            0,
+            0,
+            55
+          ]
+        ],
+        "balanced_percent": 98.81
+      },
+      "rank_forest": {
+        "labels": [
+          "memo",
+          "feed",
+          "gallery",
+          "bundle",
+          "form",
+          "ticker"
+        ],
+        "confusion": [
+          [
+            56,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            56,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            55,
+            1,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            56,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            56,
+            0
+          ],
+          [
+            0,
+            2,
+            0,
+            0,
+            0,
+            54
+          ]
+        ],
+        "balanced_percent": 99.11
+      },
+      "same_body_volume": {
+        "labels": [
+          "gallery",
+          "bundle"
+        ],
+        "confusion": [
+          [
+            54,
+            2
+          ],
+          [
+            0,
+            56
+          ]
+        ],
+        "balanced_percent": 98.21
+      }
+    },
+    "all_completed": {
+      "training": 50,
+      "test": {
+        "sessions": 56,
+        "page_loads": 336,
+        "late": 0,
+        "spill": 0,
+        "median_ms": {
+          "memo": 1581.95,
+          "feed": 3368.5,
+          "gallery": 5076.25,
+          "bundle": 4862.75,
+          "form": 3350.8,
+          "ticker": 3969.35
+        },
+        "median_sum_ms": 22615.1,
+        "outer_MB_per_hour": 190.23,
+        "period_counts_ms": {
+          "38": 56
+        }
+      },
+      "balanced_percent": {
+        "forest": 98.81,
+        "rank_forest": 99.11,
+        "same_body_volume": 98.21
+      }
+    }
+  },
+  "responsive": {
+    "completed": 119,
+    "failed_sessions": {
+      "8049": "timeout"
+    },
+    "failure_counts": {
+      "timeout": 1
+    },
+    "failure_stages": {
+      "pre_admission": 1
+    },
+    "test": {
+      "sessions": 56,
+      "page_loads": 336,
+      "late": 0,
+      "spill": 0,
+      "median_ms": {
+        "memo": 591.8,
+        "feed": 1033.8,
+        "gallery": 1246.15,
+        "bundle": 1241.05,
+        "form": 940.75,
+        "ticker": 2994.9
+      },
+      "median_sum_ms": 8047.25,
+      "outer_MB_per_hour": 1096.61,
+      "period_counts_ms": {
+        "6": 32,
+        "8": 7,
+        "10": 15,
+        "12": 2
+      }
+    },
+    "observers": {
+      "forest": {
+        "labels": [
+          "memo",
+          "feed",
+          "gallery",
+          "bundle",
+          "form",
+          "ticker"
+        ],
+        "confusion": [
+          [
+            7,
+            7,
+            10,
+            13,
+            8,
+            11
+          ],
+          [
+            4,
+            13,
+            11,
+            7,
+            8,
+            13
+          ],
+          [
+            15,
+            5,
+            11,
+            6,
+            9,
+            10
+          ],
+          [
+            3,
+            9,
+            10,
+            12,
+            10,
+            12
+          ],
+          [
+            10,
+            6,
+            7,
+            9,
+            14,
+            10
+          ],
+          [
+            5,
+            8,
+            11,
+            9,
+            13,
+            10
+          ]
+        ],
+        "balanced_percent": 19.94
+      },
+      "rank_forest": {
+        "labels": [
+          "memo",
+          "feed",
+          "gallery",
+          "bundle",
+          "form",
+          "ticker"
+        ],
+        "confusion": [
+          [
+            10,
+            9,
+            15,
+            9,
+            5,
+            8
+          ],
+          [
+            9,
+            14,
+            9,
+            6,
+            6,
+            12
+          ],
+          [
+            15,
+            9,
+            8,
+            9,
+            8,
+            7
+          ],
+          [
+            8,
+            9,
+            10,
+            8,
+            9,
+            12
+          ],
+          [
+            15,
+            10,
+            6,
+            6,
+            12,
+            7
+          ],
+          [
+            8,
+            8,
+            11,
+            12,
+            8,
+            9
+          ]
+        ],
+        "balanced_percent": 18.15
+      },
+      "same_body_volume": {
+        "labels": [
+          "gallery",
+          "bundle"
+        ],
+        "confusion": [
+          [
+            32,
+            24
+          ],
+          [
+            31,
+            25
+          ]
+        ],
+        "balanced_percent": 50.89
+      }
+    },
+    "all_completed": {
+      "training": 59,
+      "test": {
+        "sessions": 60,
+        "page_loads": 360,
+        "late": 0,
+        "spill": 0,
+        "median_ms": {
+          "memo": 595.85,
+          "feed": 1034.7,
+          "gallery": 1247.3,
+          "bundle": 1243.8,
+          "form": 941.65,
+          "ticker": 2997.85
+        },
+        "median_sum_ms": 8059.6,
+        "outer_MB_per_hour": 1082.9,
+        "period_counts_ms": {
+          "6": 33,
+          "8": 7,
+          "10": 18,
+          "12": 2
+        }
+      },
+      "balanced_percent": {
+        "forest": 17.22,
+        "rank_forest": 16.67,
+        "same_body_volume": 52.5
+      }
+    }
+  },
+  "paired": {
+    "forest": {
+      "sessions": 56,
+      "delta_pp": -78.87,
+      "percentile_95_pp": [
+        -83.33,
+        -74.11
+      ]
+    },
+    "rank_forest": {
+      "sessions": 56,
+      "delta_pp": -80.95,
+      "percentile_95_pp": [
+        -85.42,
+        -76.49
+      ]
+    },
+    "same_body_volume": {
+      "sessions": 56,
+      "delta_pp": -47.32,
+      "percentile_95_pp": [
+        -57.14,
+        -37.5
+      ]
+    }
+  }
+}

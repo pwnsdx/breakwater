@@ -1,0 +1,431 @@
+{
+  "sha256": "6bbfd137ad0e098dc661fa1907247c44af4326cf1eef31be8b74a078dbd1eedd",
+  "attempts_per_arm": 120,
+  "added_bytes_per_packet": 0,
+  "paired_training": 50,
+  "paired_holdout": 31,
+  "windows_per_session": 24,
+  "echoes_per_session": 192,
+  "reference": {
+    "completed": 82,
+    "failed_sessions": {
+      "20017": "channel",
+      "20019": "channel",
+      "20020": "channel",
+      "20024": "channel",
+      "20026": "channel",
+      "20027": "channel",
+      "20035": "channel",
+      "20051": "channel",
+      "20068": "channel",
+      "20069": "channel",
+      "20070": "channel",
+      "20071": "channel",
+      "20072": "latency",
+      "20075": "channel",
+      "20076": "channel",
+      "20077": "channel",
+      "20079": "channel",
+      "20080": "channel",
+      "20081": "channel",
+      "20082": "channel",
+      "20088": "channel",
+      "20089": "channel",
+      "20090": "channel",
+      "20091": "channel",
+      "20092": "channel",
+      "20094": "channel",
+      "20104": "channel",
+      "20105": "channel",
+      "20106": "channel",
+      "20109": "channel",
+      "20110": "channel",
+      "20111": "channel",
+      "20112": "timeout",
+      "20115": "channel",
+      "20117": "channel",
+      "20118": "channel",
+      "20122": "channel",
+      "20129": "latency"
+    },
+    "failure_counts": {
+      "channel": 35,
+      "latency": 2,
+      "timeout": 1
+    },
+    "failure_stages": {
+      "admitted": 32,
+      "pre_admission": 6
+    },
+    "test": {
+      "sessions": 31,
+      "echoes": 5952,
+      "period_counts_ms": {
+        "38": 31
+      },
+      "median_session_p50_ms": 412.8,
+      "median_session_p95_ms": 511.7,
+      "max_ms": 876.4,
+      "packets_per_second": 80.8,
+      "outer_ip_MB_per_hour": 187.54,
+      "idle_outer_ip_MB_per_hour": 185.53
+    },
+    "by_base_rtt_ms": {
+      "36": {
+        "sessions": 8,
+        "echoes": 1536,
+        "period_counts_ms": {
+          "38": 8
+        },
+        "median_session_p50_ms": 316.3,
+        "median_session_p95_ms": 367.65,
+        "max_ms": 509.9,
+        "packets_per_second": 83.0,
+        "outer_ip_MB_per_hour": 190.45,
+        "idle_outer_ip_MB_per_hour": 187.04,
+        "forest_percent": 100.0
+      },
+      "90": {
+        "sessions": 12,
+        "echoes": 2304,
+        "period_counts_ms": {
+          "38": 12
+        },
+        "median_session_p50_ms": 409.85,
+        "median_session_p95_ms": 488.35,
+        "max_ms": 713.0,
+        "packets_per_second": 82.2,
+        "outer_ip_MB_per_hour": 188.58,
+        "idle_outer_ip_MB_per_hour": 185.7,
+        "forest_percent": 99.65
+      },
+      "176": {
+        "sessions": 11,
+        "echoes": 2112,
+        "period_counts_ms": {
+          "38": 11
+        },
+        "median_session_p50_ms": 440.0,
+        "median_session_p95_ms": 590.9,
+        "max_ms": 876.4,
+        "packets_per_second": 77.8,
+        "outer_ip_MB_per_hour": 184.28,
+        "idle_outer_ip_MB_per_hour": 184.25,
+        "forest_percent": 99.24
+      }
+    },
+    "observers": {
+      "forest": {
+        "balanced_percent": 99.6,
+        "confusion": {
+          "burst": {
+            "burst": 246,
+            "even": 2,
+            "idle": 0
+          },
+          "even": {
+            "burst": 1,
+            "even": 247,
+            "idle": 0
+          },
+          "idle": {
+            "burst": 0,
+            "even": 0,
+            "idle": 248
+          }
+        }
+      },
+      "centroid": {
+        "balanced_percent": 90.32,
+        "confusion": {
+          "burst": {
+            "burst": 207,
+            "even": 27,
+            "idle": 14
+          },
+          "even": {
+            "burst": 11,
+            "even": 218,
+            "idle": 19
+          },
+          "idle": {
+            "burst": 0,
+            "even": 1,
+            "idle": 247
+          }
+        }
+      },
+      "timing_centroid": {
+        "balanced_percent": 89.65,
+        "confusion": {
+          "burst": {
+            "burst": 201,
+            "even": 33,
+            "idle": 14
+          },
+          "even": {
+            "burst": 14,
+            "even": 218,
+            "idle": 16
+          },
+          "idle": {
+            "burst": 0,
+            "even": 0,
+            "idle": 248
+          }
+        }
+      },
+      "idle_active": {
+        "balanced_percent": 100.0,
+        "confusion": {
+          "active": {
+            "active": 496,
+            "idle": 0
+          },
+          "idle": {
+            "active": 0,
+            "idle": 248
+          }
+        }
+      }
+    },
+    "all_completed": {
+      "training": 50,
+      "test": {
+        "sessions": 32,
+        "echoes": 6144,
+        "period_counts_ms": {
+          "38": 32
+        },
+        "median_session_p50_ms": 419.25,
+        "median_session_p95_ms": 524.55,
+        "max_ms": 876.4,
+        "packets_per_second": 80.8,
+        "outer_ip_MB_per_hour": 187.51,
+        "idle_outer_ip_MB_per_hour": 185.61
+      },
+      "balanced_percent": {
+        "forest": 99.48,
+        "centroid": 89.58,
+        "timing_centroid": 89.19,
+        "idle_active": 100.0
+      }
+    }
+  },
+  "responsive": {
+    "completed": 116,
+    "failed_sessions": {
+      "20071": "timeout",
+      "20075": "timeout",
+      "20111": "timeout",
+      "20114": "latency"
+    },
+    "failure_counts": {
+      "latency": 1,
+      "timeout": 3
+    },
+    "failure_stages": {
+      "admitted": 3,
+      "pre_admission": 1
+    },
+    "test": {
+      "sessions": 31,
+      "echoes": 5952,
+      "period_counts_ms": {
+        "12": 11,
+        "19": 7,
+        "22": 1,
+        "32": 11,
+        "38": 1
+      },
+      "median_session_p50_ms": 291.6,
+      "median_session_p95_ms": 356.5,
+      "max_ms": 562.5,
+      "packets_per_second": 119.8,
+      "outer_ip_MB_per_hour": 432.7,
+      "idle_outer_ip_MB_per_hour": 432.81
+    },
+    "by_base_rtt_ms": {
+      "36": {
+        "sessions": 8,
+        "echoes": 1536,
+        "period_counts_ms": {
+          "19": 7,
+          "22": 1
+        },
+        "median_session_p50_ms": 187.9,
+        "median_session_p95_ms": 225.6,
+        "max_ms": 354.3,
+        "packets_per_second": 121.5,
+        "outer_ip_MB_per_hour": 421.54,
+        "idle_outer_ip_MB_per_hour": 422.47,
+        "forest_percent": 33.33
+      },
+      "90": {
+        "sessions": 12,
+        "echoes": 2304,
+        "period_counts_ms": {
+          "32": 11,
+          "38": 1
+        },
+        "median_session_p50_ms": 328.75,
+        "median_session_p95_ms": 393.05,
+        "max_ms": 562.5,
+        "packets_per_second": 71.7,
+        "outer_ip_MB_per_hour": 258.8,
+        "idle_outer_ip_MB_per_hour": 259.19,
+        "forest_percent": 35.76
+      },
+      "176": {
+        "sessions": 11,
+        "echoes": 2112,
+        "period_counts_ms": {
+          "12": 11
+        },
+        "median_session_p50_ms": 289.9,
+        "median_session_p95_ms": 325.0,
+        "max_ms": 523.2,
+        "packets_per_second": 170.9,
+        "outer_ip_MB_per_hour": 630.53,
+        "idle_outer_ip_MB_per_hour": 629.72,
+        "forest_percent": 37.5
+      }
+    },
+    "observers": {
+      "forest": {
+        "balanced_percent": 35.75,
+        "confusion": {
+          "burst": {
+            "burst": 89,
+            "even": 83,
+            "idle": 76
+          },
+          "even": {
+            "burst": 76,
+            "even": 88,
+            "idle": 84
+          },
+          "idle": {
+            "burst": 71,
+            "even": 88,
+            "idle": 89
+          }
+        }
+      },
+      "centroid": {
+        "balanced_percent": 33.6,
+        "confusion": {
+          "burst": {
+            "burst": 110,
+            "even": 97,
+            "idle": 41
+          },
+          "even": {
+            "burst": 102,
+            "even": 99,
+            "idle": 47
+          },
+          "idle": {
+            "burst": 96,
+            "even": 111,
+            "idle": 41
+          }
+        }
+      },
+      "timing_centroid": {
+        "balanced_percent": 33.6,
+        "confusion": {
+          "burst": {
+            "burst": 90,
+            "even": 87,
+            "idle": 71
+          },
+          "even": {
+            "burst": 73,
+            "even": 90,
+            "idle": 85
+          },
+          "idle": {
+            "burst": 83,
+            "even": 95,
+            "idle": 70
+          }
+        }
+      },
+      "idle_active": {
+        "balanced_percent": 50.6,
+        "confusion": {
+          "active": {
+            "active": 478,
+            "idle": 18
+          },
+          "idle": {
+            "active": 236,
+            "idle": 12
+          }
+        }
+      }
+    },
+    "all_completed": {
+      "training": 60,
+      "test": {
+        "sessions": 56,
+        "echoes": 10752,
+        "period_counts_ms": {
+          "12": 14,
+          "14": 2,
+          "19": 17,
+          "22": 3,
+          "32": 19,
+          "38": 1
+        },
+        "median_session_p50_ms": 290.85,
+        "median_session_p95_ms": 368.8,
+        "max_ms": 710.7,
+        "packets_per_second": 114.5,
+        "outer_ip_MB_per_hour": 410.11,
+        "idle_outer_ip_MB_per_hour": 410.51
+      },
+      "balanced_percent": {
+        "forest": 35.64,
+        "centroid": 32.37,
+        "timing_centroid": 32.14,
+        "idle_active": 49.72
+      }
+    }
+  },
+  "paired": {
+    "forest": {
+      "sessions": 31,
+      "delta_pp": -63.84,
+      "percentile_95_pp": [
+        -67.2,
+        -60.48
+      ]
+    },
+    "centroid": {
+      "sessions": 31,
+      "delta_pp": -56.72,
+      "percentile_95_pp": [
+        -60.75,
+        -52.69
+      ]
+    },
+    "timing_centroid": {
+      "sessions": 31,
+      "delta_pp": -56.05,
+      "percentile_95_pp": [
+        -59.95,
+        -51.88
+      ]
+    },
+    "idle_active": {
+      "sessions": 31,
+      "delta_pp": -49.4,
+      "percentile_95_pp": [
+        -50.71,
+        -48.08
+      ]
+    }
+  }
+}

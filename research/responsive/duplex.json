@@ -1,0 +1,1629 @@
+{
+  "sha256": "b101752eb129d284d8f5610f7fe3bd6bf7a1f954fc2870ce3136c8acc4b53782",
+  "slower_upload": {
+    "get": {
+      "attempts_per_arm": 10,
+      "full": {
+        "complete": 9,
+        "timeout": 1
+      },
+      "576-scaled": {
+        "complete": 10,
+        "paired": {
+          "completed_pairs": 9,
+          "faster": 9,
+          "median_speedup": 1.4445,
+          "median_elapsed_ratio": 0.6923,
+          "median_entry_ratio": 0.8664,
+          "median_p95_ratio": 0.6069,
+          "irregular_packets_full": [
+            11,
+            11
+          ],
+          "irregular_packets_short": [
+            9,
+            9
+          ]
+        }
+      },
+      "768-scaled": {
+        "complete": 10,
+        "paired": {
+          "completed_pairs": 9,
+          "faster": 9,
+          "median_speedup": 1.2595,
+          "median_elapsed_ratio": 0.7939,
+          "median_entry_ratio": 0.903,
+          "median_p95_ratio": 0.7992,
+          "irregular_packets_full": [
+            11,
+            11
+          ],
+          "irregular_packets_short": [
+            270,
+            270
+          ]
+        }
+      },
+      "576-fixed": {
+        "complete": 9,
+        "latency": 1,
+        "paired": {
+          "completed_pairs": 8,
+          "faster": 7,
+          "median_speedup": 1.0161,
+          "median_elapsed_ratio": 0.9841,
+          "median_entry_ratio": 0.7611,
+          "median_p95_ratio": 0.9889,
+          "irregular_packets_full": [
+            10,
+            10
+          ],
+          "irregular_packets_short": [
+            11,
+            11
+          ]
+        }
+      },
+      "768-fixed": {
+        "complete": 9,
+        "timeout": 1,
+        "paired": {
+          "completed_pairs": 9,
+          "faster": 9,
+          "median_speedup": 1.013,
+          "median_elapsed_ratio": 0.9872,
+          "median_entry_ratio": 0.8375,
+          "median_p95_ratio": 0.9866,
+          "irregular_packets_full": [
+            11,
+            11
+          ],
+          "irregular_packets_short": [
+            243,
+            243
+          ]
+        }
+      }
+    },
+    "post": {
+      "attempts_per_arm": 10,
+      "full": {
+        "complete": 10
+      },
+      "576-scaled": {
+        "complete": 10,
+        "paired": {
+          "completed_pairs": 10,
+          "faster": 0,
+          "median_speedup": 0.83,
+          "median_elapsed_ratio": 1.2051,
+          "median_entry_ratio": 1.4629,
+          "median_p95_ratio": 3.4411,
+          "irregular_packets_full": [
+            14,
+            14
+          ],
+          "irregular_packets_short": [
+            223,
+            236
+          ]
+        }
+      },
+      "768-scaled": {
+        "complete": 10,
+        "paired": {
+          "completed_pairs": 10,
+          "faster": 2,
+          "median_speedup": 0.9075,
+          "median_elapsed_ratio": 1.1019,
+          "median_entry_ratio": 1.2467,
+          "median_p95_ratio": 2.342,
+          "irregular_packets_full": [
+            14,
+            14
+          ],
+          "irregular_packets_short": [
+            338,
+            338
+          ]
+        }
+      },
+      "576-fixed": {
+        "complete": 10,
+        "paired": {
+          "completed_pairs": 10,
+          "faster": 0,
+          "median_speedup": 0.5454,
+          "median_elapsed_ratio": 1.8337,
+          "median_entry_ratio": 1.4336,
+          "median_p95_ratio": 5.397,
+          "irregular_packets_full": [
+            14,
+            14
+          ],
+          "irregular_packets_short": [
+            118,
+            124
+          ]
+        }
+      },
+      "768-fixed": {
+        "complete": 10,
+        "paired": {
+          "completed_pairs": 10,
+          "faster": 0,
+          "median_speedup": 0.7152,
+          "median_elapsed_ratio": 1.3983,
+          "median_entry_ratio": 1.1984,
+          "median_p95_ratio": 3.3215,
+          "irregular_packets_full": [
+            14,
+            14
+          ],
+          "irregular_packets_short": [
+            311,
+            311
+          ]
+        }
+      }
+    }
+  },
+  "other": {
+    "get": {
+      "attempts_per_arm": 6,
+      "full": {
+        "complete": 6
+      },
+      "576-scaled": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 2,
+          "median_speedup": 0.9276,
+          "median_elapsed_ratio": 1.078,
+          "median_entry_ratio": 1.1511,
+          "median_p95_ratio": 1.1105,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            6,
+            6
+          ]
+        }
+      },
+      "768-scaled": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 3,
+          "median_speedup": 1.0803,
+          "median_elapsed_ratio": 0.9318,
+          "median_entry_ratio": 0.9218,
+          "median_p95_ratio": 0.9405,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            208,
+            208
+          ]
+        }
+      },
+      "576-fixed": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 5,
+          "median_speedup": 1.0113,
+          "median_elapsed_ratio": 0.9888,
+          "median_entry_ratio": 0.7694,
+          "median_p95_ratio": 0.9824,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            6,
+            6
+          ]
+        }
+      },
+      "768-fixed": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 5,
+          "median_speedup": 1.0148,
+          "median_elapsed_ratio": 0.9855,
+          "median_entry_ratio": 0.8471,
+          "median_p95_ratio": 0.9839,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            164,
+            164
+          ]
+        }
+      }
+    },
+    "post": {
+      "attempts_per_arm": 6,
+      "full": {
+        "complete": 6
+      },
+      "576-scaled": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 0,
+          "median_speedup": 0.6491,
+          "median_elapsed_ratio": 1.5454,
+          "median_entry_ratio": 1.5018,
+          "median_p95_ratio": 3.5093,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            244,
+            246
+          ]
+        }
+      },
+      "768-scaled": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 0,
+          "median_speedup": 0.8719,
+          "median_elapsed_ratio": 1.147,
+          "median_entry_ratio": 1.242,
+          "median_p95_ratio": 2.1835,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            202,
+            202
+          ]
+        }
+      },
+      "576-fixed": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 0,
+          "median_speedup": 0.5519,
+          "median_elapsed_ratio": 1.8118,
+          "median_entry_ratio": 1.4066,
+          "median_p95_ratio": 4.6399,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            37,
+            40
+          ]
+        }
+      },
+      "768-fixed": {
+        "complete": 6,
+        "paired": {
+          "completed_pairs": 6,
+          "faster": 0,
+          "median_speedup": 0.7164,
+          "median_elapsed_ratio": 1.3959,
+          "median_entry_ratio": 1.1979,
+          "median_p95_ratio": 1.7558,
+          "irregular_packets_full": [
+            6,
+            6
+          ],
+          "irregular_packets_short": [
+            186,
+            186
+          ]
+        }
+      }
+    }
+  },
+  "diagnostic": {
+    "sha256": "f0bcb4fe16fc52f3190da06af9065f87ef4bfcd074e0e68779b03c9d4cad8512",
+    "same_path": 15,
+    "other_uplink": 24,
+    "completed": 39
+  },
+  "window_tests": {
+    "sha256": "074c0945faba7305d17f491ece2fc0267fb3100003b05d414e234f817f967415",
+    "attempts_per_arm": 16,
+    "34x60x10x0x2x6": {
+      "all": {
+        "completed_pairs": 16,
+        "faster": 1,
+        "median_speedup": 0.8675,
+        "median_elapsed_ratio": 1.1527,
+        "median_entry_ratio": 1.1521,
+        "median_p95_ratio": 0.7293,
+        "irregular_packets_full": [
+          21,
+          21
+        ],
+        "irregular_packets_short": [
+          23,
+          23
+        ]
+      },
+      "equal_period": {
+        "completed_pairs": 15,
+        "faster": 0,
+        "median_speedup": 0.8615,
+        "median_elapsed_ratio": 1.1607,
+        "median_entry_ratio": 1.1632,
+        "median_p95_ratio": 0.7396,
+        "irregular_packets_full": [
+          20,
+          20
+        ],
+        "irregular_packets_short": [
+          22,
+          22
+        ]
+      }
+    },
+    "34x60x10x1x2x6": {
+      "all": {
+        "completed_pairs": 16,
+        "faster": 1,
+        "median_speedup": 0.8774,
+        "median_elapsed_ratio": 1.1397,
+        "median_entry_ratio": 1.143,
+        "median_p95_ratio": 0.7491,
+        "irregular_packets_full": [
+          21,
+          21
+        ],
+        "irregular_packets_short": [
+          23,
+          23
+        ]
+      },
+      "equal_period": {
+        "completed_pairs": 15,
+        "faster": 0,
+        "median_speedup": 0.8761,
+        "median_elapsed_ratio": 1.1414,
+        "median_entry_ratio": 1.1485,
+        "median_p95_ratio": 0.755,
+        "irregular_packets_full": [
+          20,
+          20
+        ],
+        "irregular_packets_short": [
+          22,
+          22
+        ]
+      }
+    },
+    "0x65x10x0x1x6": {
+      "all": {
+        "completed_pairs": 16,
+        "faster": 1,
+        "median_speedup": 0.8581,
+        "median_elapsed_ratio": 1.1659,
+        "median_entry_ratio": 1.1686,
+        "median_p95_ratio": 0.6799,
+        "irregular_packets_full": [
+          21,
+          21
+        ],
+        "irregular_packets_short": [
+          23,
+          23
+        ]
+      },
+      "equal_period": {
+        "completed_pairs": 15,
+        "faster": 0,
+        "median_speedup": 0.8416,
+        "median_elapsed_ratio": 1.1882,
+        "median_entry_ratio": 1.1927,
+        "median_p95_ratio": 0.6893,
+        "irregular_packets_full": [
+          20,
+          20
+        ],
+        "irregular_packets_short": [
+          22,
+          22
+        ]
+      }
+    },
+    "0x75x10x3x1x6": {
+      "all": {
+        "completed_pairs": 16,
+        "faster": 1,
+        "median_speedup": 0.8736,
+        "median_elapsed_ratio": 1.1447,
+        "median_entry_ratio": 1.1462,
+        "median_p95_ratio": 0.7725,
+        "irregular_packets_full": [
+          21,
+          21
+        ],
+        "irregular_packets_short": [
+          24,
+          24
+        ]
+      },
+      "equal_period": {
+        "completed_pairs": 15,
+        "faster": 0,
+        "median_speedup": 0.8689,
+        "median_elapsed_ratio": 1.1508,
+        "median_entry_ratio": 1.1475,
+        "median_p95_ratio": 0.7821,
+        "irregular_packets_full": [
+          20,
+          20
+        ],
+        "irregular_packets_short": [
+          23,
+          23
+        ]
+      }
+    },
+    "32x30x8x2x1x6": {
+      "all": {
+        "completed_pairs": 16,
+        "faster": 0,
+        "median_speedup": 0.803,
+        "median_elapsed_ratio": 1.2455,
+        "median_entry_ratio": 1.2312,
+        "median_p95_ratio": 0.6949,
+        "irregular_packets_full": [
+          21,
+          21
+        ],
+        "irregular_packets_short": [
+          24,
+          24
+        ]
+      },
+      "equal_period": {
+        "completed_pairs": 16,
+        "faster": 0,
+        "median_speedup": 0.803,
+        "median_elapsed_ratio": 1.2455,
+        "median_entry_ratio": 1.2312,
+        "median_p95_ratio": 0.6949,
+        "irregular_packets_full": [
+          21,
+          21
+        ],
+        "irregular_packets_short": [
+          24,
+          24
+        ]
+      }
+    }
+  },
+  "grouped": {
+    "sha256": "0d8fdb8c44e5be6cb5125515bd180565a6f694f7275d669a4dd9bb479f1f71d5",
+    "slower_upload": {
+      "get": {
+        "attempts_per_arm": 10,
+        "full": {
+          "complete": 10
+        },
+        "two": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 10,
+            "median_speedup": 1.5718,
+            "median_elapsed_ratio": 0.6368,
+            "median_entry_ratio": 0.889,
+            "median_p95_ratio": 0.6139,
+            "irregular_packets_full": [
+              15,
+              15
+            ],
+            "irregular_packets_short": [
+              45,
+              45
+            ]
+          }
+        },
+        "three-two": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 10,
+            "median_speedup": 1.262,
+            "median_elapsed_ratio": 0.7924,
+            "median_entry_ratio": 0.8985,
+            "median_p95_ratio": 0.7747,
+            "irregular_packets_full": [
+              15,
+              15
+            ],
+            "irregular_packets_short": [
+              12,
+              12
+            ]
+          }
+        },
+        "three": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 10,
+            "median_speedup": 1.3592,
+            "median_elapsed_ratio": 0.7358,
+            "median_entry_ratio": 0.8521,
+            "median_p95_ratio": 0.7128,
+            "irregular_packets_full": [
+              15,
+              15
+            ],
+            "irregular_packets_short": [
+              207,
+              207
+            ]
+          }
+        }
+      },
+      "post": {
+        "attempts_per_arm": 10,
+        "full": {
+          "complete": 9,
+          "timeout": 1
+        },
+        "two": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 9,
+            "faster": 0,
+            "median_speedup": 0.9589,
+            "median_elapsed_ratio": 1.0429,
+            "median_entry_ratio": 1.5118,
+            "median_p95_ratio": 3.2803,
+            "irregular_packets_full": [
+              18,
+              18
+            ],
+            "irregular_packets_short": [
+              1306,
+              1359
+            ]
+          }
+        },
+        "three-two": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 9,
+            "faster": 4,
+            "median_speedup": 0.9795,
+            "median_elapsed_ratio": 1.0209,
+            "median_entry_ratio": 1.2483,
+            "median_p95_ratio": 2.1954,
+            "irregular_packets_full": [
+              18,
+              18
+            ],
+            "irregular_packets_short": [
+              270,
+              282
+            ]
+          }
+        },
+        "three": {
+          "complete": 9,
+          "timeout": 1,
+          "paired": {
+            "completed_pairs": 8,
+            "faster": 0,
+            "median_speedup": 0.739,
+            "median_elapsed_ratio": 1.3552,
+            "median_entry_ratio": 2.0045,
+            "median_p95_ratio": 5.0797,
+            "irregular_packets_full": [
+              11,
+              11
+            ],
+            "irregular_packets_short": [
+              2874,
+              3029
+            ]
+          }
+        }
+      }
+    },
+    "other": {
+      "get": {
+        "attempts_per_arm": 6,
+        "full": {
+          "complete": 6
+        },
+        "two": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.9229,
+            "median_elapsed_ratio": 1.0836,
+            "median_entry_ratio": 1.1187,
+            "median_p95_ratio": 1.1551,
+            "irregular_packets_full": [
+              8,
+              8
+            ],
+            "irregular_packets_short": [
+              10,
+              10
+            ]
+          }
+        },
+        "three-two": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.9248,
+            "median_elapsed_ratio": 1.0813,
+            "median_entry_ratio": 1.1956,
+            "median_p95_ratio": 1.0634,
+            "irregular_packets_full": [
+              8,
+              8
+            ],
+            "irregular_packets_short": [
+              9,
+              9
+            ]
+          }
+        },
+        "three": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.8614,
+            "median_elapsed_ratio": 1.1609,
+            "median_entry_ratio": 1.0206,
+            "median_p95_ratio": 1.2179,
+            "irregular_packets_full": [
+              8,
+              8
+            ],
+            "irregular_packets_short": [
+              80,
+              80
+            ]
+          }
+        }
+      },
+      "post": {
+        "attempts_per_arm": 6,
+        "full": {
+          "complete": 6
+        },
+        "two": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 0,
+            "median_speedup": 0.7205,
+            "median_elapsed_ratio": 1.3883,
+            "median_entry_ratio": 1.4763,
+            "median_p95_ratio": 2.8286,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              644,
+              677
+            ]
+          }
+        },
+        "three-two": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.8069,
+            "median_elapsed_ratio": 1.2396,
+            "median_entry_ratio": 1.3758,
+            "median_p95_ratio": 1.755,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              214,
+              218
+            ]
+          }
+        },
+        "three": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 0,
+            "median_speedup": 0.55,
+            "median_elapsed_ratio": 1.8191,
+            "median_entry_ratio": 1.8236,
+            "median_p95_ratio": 4.9804,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              1396,
+              1448
+            ]
+          }
+        }
+      }
+    }
+  },
+  "sharing": {
+    "sha256": "01127f62759e1b76fe3bc21149d90297292f048cbaa27b38514eafe2b0102122",
+    "slower_upload": {
+      "get": {
+        "attempts_per_arm": 10,
+        "full": {
+          "complete": 10
+        },
+        "search": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 6,
+            "median_speedup": 1.0096,
+            "median_elapsed_ratio": 0.9905,
+            "median_entry_ratio": 0.9985,
+            "median_p95_ratio": 1.0154,
+            "irregular_packets_full": [
+              18,
+              18
+            ],
+            "irregular_packets_short": [
+              15,
+              15
+            ]
+          }
+        },
+        "couple": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 10,
+            "median_speedup": 1.3779,
+            "median_elapsed_ratio": 0.7258,
+            "median_entry_ratio": 1.0192,
+            "median_p95_ratio": 0.6728,
+            "irregular_packets_full": [
+              18,
+              18
+            ],
+            "irregular_packets_short": [
+              13,
+              13
+            ]
+          }
+        },
+        "share": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 10,
+            "median_speedup": 1.3309,
+            "median_elapsed_ratio": 0.7515,
+            "median_entry_ratio": 1.0094,
+            "median_p95_ratio": 0.7206,
+            "irregular_packets_full": [
+              18,
+              18
+            ],
+            "irregular_packets_short": [
+              14,
+              14
+            ]
+          }
+        },
+        "tighten": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 10,
+            "median_speedup": 1.3368,
+            "median_elapsed_ratio": 0.7481,
+            "median_entry_ratio": 1.0369,
+            "median_p95_ratio": 0.674,
+            "irregular_packets_full": [
+              18,
+              18
+            ],
+            "irregular_packets_short": [
+              12,
+              12
+            ]
+          }
+        },
+        "active": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 10,
+            "median_speedup": 1.3628,
+            "median_elapsed_ratio": 0.7338,
+            "median_entry_ratio": 1.0253,
+            "median_p95_ratio": 0.7009,
+            "irregular_packets_full": [
+              18,
+              18
+            ],
+            "irregular_packets_short": [
+              14,
+              14
+            ]
+          }
+        }
+      },
+      "post": {
+        "attempts_per_arm": 10,
+        "full": {
+          "complete": 10
+        },
+        "search": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 5,
+            "median_speedup": 1.0002,
+            "median_elapsed_ratio": 0.9998,
+            "median_entry_ratio": 1.0079,
+            "median_p95_ratio": 0.986,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              13,
+              13
+            ]
+          }
+        },
+        "couple": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 0,
+            "median_speedup": 0.8996,
+            "median_elapsed_ratio": 1.1116,
+            "median_entry_ratio": 1.5579,
+            "median_p95_ratio": 2.6684,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              14,
+              14
+            ]
+          }
+        },
+        "share": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 0,
+            "median_speedup": 0.8963,
+            "median_elapsed_ratio": 1.1157,
+            "median_entry_ratio": 1.5608,
+            "median_p95_ratio": 1.1465,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              13,
+              13
+            ]
+          }
+        },
+        "tighten": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 0,
+            "median_speedup": 0.8752,
+            "median_elapsed_ratio": 1.1426,
+            "median_entry_ratio": 1.5909,
+            "median_p95_ratio": 1.122,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              14,
+              14
+            ]
+          }
+        },
+        "active": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 0,
+            "median_speedup": 0.8858,
+            "median_elapsed_ratio": 1.1289,
+            "median_entry_ratio": 1.5571,
+            "median_p95_ratio": 1.1331,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              14,
+              14
+            ]
+          }
+        }
+      }
+    },
+    "other": {
+      "get": {
+        "attempts_per_arm": 6,
+        "full": {
+          "complete": 6
+        },
+        "search": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 3,
+            "median_speedup": 0.9984,
+            "median_elapsed_ratio": 1.0017,
+            "median_entry_ratio": 0.9929,
+            "median_p95_ratio": 0.9904,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "couple": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.8521,
+            "median_elapsed_ratio": 1.174,
+            "median_entry_ratio": 1.1386,
+            "median_p95_ratio": 1.1785,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "share": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.8358,
+            "median_elapsed_ratio": 1.1964,
+            "median_entry_ratio": 1.1123,
+            "median_p95_ratio": 1.2307,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "tighten": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.8558,
+            "median_elapsed_ratio": 1.1686,
+            "median_entry_ratio": 1.1676,
+            "median_p95_ratio": 1.1819,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "active": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.8471,
+            "median_elapsed_ratio": 1.1805,
+            "median_entry_ratio": 1.157,
+            "median_p95_ratio": 1.1915,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        }
+      },
+      "post": {
+        "attempts_per_arm": 6,
+        "full": {
+          "complete": 6
+        },
+        "search": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.993,
+            "median_elapsed_ratio": 1.0071,
+            "median_entry_ratio": 1.0039,
+            "median_p95_ratio": 1.0084,
+            "irregular_packets_full": [
+              12,
+              12
+            ],
+            "irregular_packets_short": [
+              8,
+              8
+            ]
+          }
+        },
+        "couple": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 0,
+            "median_speedup": 0.725,
+            "median_elapsed_ratio": 1.3799,
+            "median_entry_ratio": 1.4827,
+            "median_p95_ratio": 2.419,
+            "irregular_packets_full": [
+              12,
+              12
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "share": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.7327,
+            "median_elapsed_ratio": 1.3661,
+            "median_entry_ratio": 1.4728,
+            "median_p95_ratio": 1.74,
+            "irregular_packets_full": [
+              12,
+              12
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "tighten": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.6768,
+            "median_elapsed_ratio": 1.4776,
+            "median_entry_ratio": 1.5249,
+            "median_p95_ratio": 1.7623,
+            "irregular_packets_full": [
+              12,
+              12
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "active": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 1,
+            "median_speedup": 0.734,
+            "median_elapsed_ratio": 1.365,
+            "median_entry_ratio": 1.472,
+            "median_p95_ratio": 1.772,
+            "irregular_packets_full": [
+              12,
+              12
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        }
+      }
+    }
+  },
+  "phase": {
+    "sha256": "e5898ac59dbbdf6def21b2624c21d3cb847bcb4769e5a443e58a2d845f54c959",
+    "clocks": {
+      "sha256": "ba98a408fe22fe23a622a856297304c0c8ed121b97026ee7e5cf3bfe15c052ec",
+      "gentle": {
+        "unchanged": 9,
+        "active": 23
+      },
+      "half": {
+        "unchanged": 3,
+        "active": 28
+      },
+      "gated": {
+        "unchanged": 14,
+        "active": 18
+      },
+      "extra": {
+        "unchanged": 16,
+        "active": 15
+      },
+      "twenty": {
+        "unchanged": 18,
+        "active": 14
+      }
+    },
+    "slower_upload": {
+      "get": {
+        "attempts_per_arm": 10,
+        "full": {
+          "complete": 10
+        },
+        "gentle": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 5,
+            "median_speedup": 0.9876,
+            "median_elapsed_ratio": 1.0129,
+            "median_entry_ratio": 1.0932,
+            "median_p95_ratio": 0.9829,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              16,
+              16
+            ]
+          }
+        },
+        "half": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 6,
+            "median_speedup": 1.1875,
+            "median_elapsed_ratio": 0.8428,
+            "median_entry_ratio": 1.0522,
+            "median_p95_ratio": 0.7454,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              15,
+              15
+            ]
+          }
+        },
+        "gated": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 6,
+            "median_speedup": 1.1517,
+            "median_elapsed_ratio": 0.8686,
+            "median_entry_ratio": 1.0673,
+            "median_p95_ratio": 0.7896,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              14,
+              14
+            ]
+          }
+        },
+        "extra": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 5,
+            "median_speedup": 1.0046,
+            "median_elapsed_ratio": 1.0013,
+            "median_entry_ratio": 1.0712,
+            "median_p95_ratio": 0.937,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              15,
+              15
+            ]
+          }
+        },
+        "twenty": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 10,
+            "faster": 7,
+            "median_speedup": 1.093,
+            "median_elapsed_ratio": 0.915,
+            "median_entry_ratio": 1.0266,
+            "median_p95_ratio": 0.8822,
+            "irregular_packets_full": [
+              14,
+              14
+            ],
+            "irregular_packets_short": [
+              15,
+              15
+            ]
+          }
+        }
+      },
+      "post": {
+        "attempts_per_arm": 10,
+        "full": {
+          "complete": 9,
+          "startup-timeout": 1
+        },
+        "gentle": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 9,
+            "faster": 0,
+            "median_speedup": 0.9066,
+            "median_elapsed_ratio": 1.103,
+            "median_entry_ratio": 1.2449,
+            "median_p95_ratio": 1.4203,
+            "irregular_packets_full": [
+              23,
+              23
+            ],
+            "irregular_packets_short": [
+              19,
+              19
+            ]
+          }
+        },
+        "half": {
+          "complete": 9,
+          "latency": 1,
+          "paired": {
+            "completed_pairs": 9,
+            "faster": 0,
+            "median_speedup": 0.9374,
+            "median_elapsed_ratio": 1.0668,
+            "median_entry_ratio": 1.3504,
+            "median_p95_ratio": 1.291,
+            "irregular_packets_full": [
+              23,
+              23
+            ],
+            "irregular_packets_short": [
+              11,
+              11
+            ]
+          }
+        },
+        "gated": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 9,
+            "faster": 0,
+            "median_speedup": 0.9213,
+            "median_elapsed_ratio": 1.0854,
+            "median_entry_ratio": 1.2128,
+            "median_p95_ratio": 1.3955,
+            "irregular_packets_full": [
+              23,
+              23
+            ],
+            "irregular_packets_short": [
+              20,
+              20
+            ]
+          }
+        },
+        "extra": {
+          "complete": 8,
+          "latency": 1,
+          "timeout": 1,
+          "paired": {
+            "completed_pairs": 8,
+            "faster": 1,
+            "median_speedup": 0.9536,
+            "median_elapsed_ratio": 1.0487,
+            "median_entry_ratio": 1.2739,
+            "median_p95_ratio": 1.2363,
+            "irregular_packets_full": [
+              20,
+              20
+            ],
+            "irregular_packets_short": [
+              12,
+              12
+            ]
+          }
+        },
+        "twenty": {
+          "complete": 10,
+          "paired": {
+            "completed_pairs": 9,
+            "faster": 0,
+            "median_speedup": 0.938,
+            "median_elapsed_ratio": 1.0661,
+            "median_entry_ratio": 1.1939,
+            "median_p95_ratio": 1.2344,
+            "irregular_packets_full": [
+              23,
+              23
+            ],
+            "irregular_packets_short": [
+              15,
+              15
+            ]
+          }
+        }
+      }
+    },
+    "other": {
+      "get": {
+        "attempts_per_arm": 6,
+        "full": {
+          "complete": 6
+        },
+        "gentle": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 3,
+            "median_speedup": 0.9732,
+            "median_elapsed_ratio": 1.0288,
+            "median_entry_ratio": 1.2145,
+            "median_p95_ratio": 1.0315,
+            "irregular_packets_full": [
+              9,
+              9
+            ],
+            "irregular_packets_short": [
+              7,
+              7
+            ]
+          }
+        },
+        "half": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 3,
+            "median_speedup": 1.0188,
+            "median_elapsed_ratio": 0.9839,
+            "median_entry_ratio": 1.1817,
+            "median_p95_ratio": 0.9718,
+            "irregular_packets_full": [
+              9,
+              9
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "gated": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.8904,
+            "median_elapsed_ratio": 1.124,
+            "median_entry_ratio": 1.1788,
+            "median_p95_ratio": 1.1303,
+            "irregular_packets_full": [
+              9,
+              9
+            ],
+            "irregular_packets_short": [
+              8,
+              8
+            ]
+          }
+        },
+        "extra": {
+          "complete": 5,
+          "timeout": 1,
+          "paired": {
+            "completed_pairs": 5,
+            "faster": 1,
+            "median_speedup": 0.8688,
+            "median_elapsed_ratio": 1.151,
+            "median_entry_ratio": 1.1512,
+            "median_p95_ratio": 1.2059,
+            "irregular_packets_full": [
+              6,
+              6
+            ],
+            "irregular_packets_short": [
+              5,
+              5
+            ]
+          }
+        },
+        "twenty": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.9279,
+            "median_elapsed_ratio": 1.0777,
+            "median_entry_ratio": 1.1041,
+            "median_p95_ratio": 1.1148,
+            "irregular_packets_full": [
+              9,
+              9
+            ],
+            "irregular_packets_short": [
+              8,
+              8
+            ]
+          }
+        }
+      },
+      "post": {
+        "attempts_per_arm": 6,
+        "full": {
+          "complete": 6
+        },
+        "gentle": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 3,
+            "median_speedup": 1.0366,
+            "median_elapsed_ratio": 0.9684,
+            "median_entry_ratio": 1.2499,
+            "median_p95_ratio": 1.8062,
+            "irregular_packets_full": [
+              16,
+              16
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "half": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 3,
+            "median_speedup": 1.0353,
+            "median_elapsed_ratio": 0.9696,
+            "median_entry_ratio": 1.3709,
+            "median_p95_ratio": 1.4261,
+            "irregular_packets_full": [
+              16,
+              16
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "gated": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.9592,
+            "median_elapsed_ratio": 1.0432,
+            "median_entry_ratio": 1.1111,
+            "median_p95_ratio": 1.4213,
+            "irregular_packets_full": [
+              16,
+              16
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "extra": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.9198,
+            "median_elapsed_ratio": 1.0875,
+            "median_entry_ratio": 1.109,
+            "median_p95_ratio": 1.3568,
+            "irregular_packets_full": [
+              16,
+              16
+            ],
+            "irregular_packets_short": [
+              6,
+              6
+            ]
+          }
+        },
+        "twenty": {
+          "complete": 6,
+          "paired": {
+            "completed_pairs": 6,
+            "faster": 2,
+            "median_speedup": 0.8769,
+            "median_elapsed_ratio": 1.1458,
+            "median_entry_ratio": 1.0767,
+            "median_p95_ratio": 1.4878,
+            "irregular_packets_full": [
+              16,
+              16
+            ],
+            "irregular_packets_short": [
+              10,
+              10
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,292 @@
+{
+  "equal_stream": {
+    "trace_sha256": "5c92605bb784535bdc5f9109854530b447deb21e33b55960ce72a90b4d2d1ba5",
+    "completed": 600,
+    "test": {
+      "sessions": 300,
+      "messages": 28800,
+      "intervals_ms": [
+        48
+      ],
+      "median_ms": 178.0,
+      "up_p95_ms": 197,
+      "down_p95_ms": 429,
+      "packets_per_second": 84.7,
+      "inner_ip_MB_per_hour": 184.99,
+      "projected_MB_per_hour": 204.51
+    },
+    "balanced_percent": {
+      "forest": 32.06,
+      "centroid": 35.0,
+      "timing_centroid": 32.33,
+      "idle_active": 48.96
+    },
+    "twin_sha256": "9b0f2d39f07234e8b7083ba27c6f59a9ee56ad2ac3d560c2382c79c1cb8df730",
+    "twins": {
+      "8": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "25": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "50": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "100": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "150": {
+        "attempts": 100,
+        "complete": 69,
+        "identical_to_idle": 69
+      },
+      "300": {
+        "attempts": 100,
+        "complete": 0,
+        "identical_to_idle": 0
+      },
+      "600": {
+        "attempts": 100,
+        "complete": 0,
+        "identical_to_idle": 0
+      },
+      "900": {
+        "attempts": 100,
+        "complete": 0,
+        "identical_to_idle": 0
+      },
+      "1200": {
+        "attempts": 100,
+        "complete": 0,
+        "identical_to_idle": 0
+      }
+    }
+  },
+  "no_forecast": {
+    "trace_sha256": "76d9b4bf895186029d5c542a6361cf9c95aa1fcd77d76ac9b05f72fa89477b0a",
+    "completed": 600,
+    "test": {
+      "sessions": 300,
+      "messages": 28800,
+      "intervals_ms": [
+        6,
+        10,
+        16
+      ],
+      "median_ms": 63.0,
+      "up_p95_ms": 167,
+      "down_p95_ms": 238,
+      "packets_per_second": 309.7,
+      "inner_ip_MB_per_hour": 1143.6,
+      "projected_MB_per_hour": 1214.95
+    },
+    "balanced_percent": {
+      "forest": 31.39,
+      "centroid": 33.56,
+      "timing_centroid": 33.0,
+      "idle_active": 48.71
+    },
+    "twin_sha256": "f0ed2e3f69c4b76b92b8f3b67d3915669d7364c35c8bbe90aa94e210a4f1d511",
+    "twins": {
+      "8": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "25": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "50": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "100": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "150": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "300": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "600": {
+        "attempts": 100,
+        "complete": 60,
+        "identical_to_idle": 60
+      },
+      "900": {
+        "attempts": 100,
+        "complete": 60,
+        "identical_to_idle": 60
+      },
+      "1200": {
+        "attempts": 100,
+        "complete": 0,
+        "identical_to_idle": 0
+      }
+    }
+  },
+  "no_preview": {
+    "trace_sha256": "842e860b1b3ca32cce7ab28596c4d5230bf9ecab553445feda8810c32b48a948",
+    "completed": 600,
+    "test": {
+      "sessions": 300,
+      "messages": 28800,
+      "intervals_ms": [
+        6,
+        10,
+        16
+      ],
+      "median_ms": 129.0,
+      "up_p95_ms": 167,
+      "down_p95_ms": 308,
+      "packets_per_second": 309.7,
+      "inner_ip_MB_per_hour": 1143.6,
+      "projected_MB_per_hour": 1214.95
+    },
+    "balanced_percent": {
+      "forest": 31.39,
+      "centroid": 33.56,
+      "timing_centroid": 33.0,
+      "idle_active": 48.71
+    },
+    "twin_sha256": "a9384c0f388f51e7bae3c23d60fb2b62a52bc698d6a4e9b3ac3fbea1c613f99b",
+    "twins": {
+      "8": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "25": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "50": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "100": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "150": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "300": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "600": {
+        "attempts": 100,
+        "complete": 60,
+        "identical_to_idle": 60
+      },
+      "900": {
+        "attempts": 100,
+        "complete": 60,
+        "identical_to_idle": 60
+      },
+      "1200": {
+        "attempts": 100,
+        "complete": 0,
+        "identical_to_idle": 0
+      }
+    }
+  },
+  "no_proof": {
+    "trace_sha256": "549a3c013fb2def52d5b9049ff82c9d9f935ced9a29abf927a5883e0cdbc7fe1",
+    "completed": 600,
+    "test": {
+      "sessions": 300,
+      "messages": 28800,
+      "intervals_ms": [
+        6,
+        10,
+        16
+      ],
+      "median_ms": 67.0,
+      "up_p95_ms": 167,
+      "down_p95_ms": 231,
+      "packets_per_second": 309.7,
+      "inner_ip_MB_per_hour": 1143.6,
+      "projected_MB_per_hour": 1214.95
+    },
+    "balanced_percent": {
+      "forest": 31.39,
+      "centroid": 33.56,
+      "timing_centroid": 33.0,
+      "idle_active": 48.71
+    },
+    "twin_sha256": "6fb9424854f5081fe91e80d59744b9b8386f1650146df7835da3e9a9cdd637e1",
+    "twins": {
+      "8": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "25": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "50": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "100": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "150": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "300": {
+        "attempts": 100,
+        "complete": 100,
+        "identical_to_idle": 100
+      },
+      "600": {
+        "attempts": 100,
+        "complete": 80,
+        "identical_to_idle": 80
+      },
+      "900": {
+        "attempts": 100,
+        "complete": 60,
+        "identical_to_idle": 60
+      },
+      "1200": {
+        "attempts": 100,
+        "complete": 20,
+        "identical_to_idle": 20
+      }
+    }
+  }
+}

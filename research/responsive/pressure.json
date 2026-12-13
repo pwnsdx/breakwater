@@ -1,0 +1,103 @@
+{
+  "sha256": "a5d022185dc18c33150efe99009873cc148b9b63fb3ade41cdc2597ec89dfd62",
+  "all": {
+    "attempts": 48,
+    "complete": 48,
+    "failures": {},
+    "requests": 490,
+    "verified_KiB": 41520,
+    "drops": 106,
+    "range_aggregate_kbit_s": [
+      126.8,
+      1265.8
+    ],
+    "median_session_echo_p95_ms": 321.75,
+    "max_echo_ms": 1737.23
+  },
+  "by_workload": {
+    "dense": {
+      "attempts": 10,
+      "complete": 10,
+      "failures": {},
+      "requests": 135,
+      "verified_KiB": 6975,
+      "drops": 4,
+      "range_aggregate_kbit_s": [
+        295.9,
+        1071.2
+      ],
+      "median_session_echo_p95_ms": 285.55,
+      "max_echo_ms": 663.16
+    },
+    "surge": {
+      "attempts": 6,
+      "complete": 6,
+      "failures": {},
+      "requests": 79,
+      "verified_KiB": 4675,
+      "drops": 0,
+      "range_aggregate_kbit_s": [
+        621.2,
+        1265.8
+      ],
+      "median_session_echo_p95_ms": 189.1,
+      "max_echo_ms": 281.19
+    },
+    "loss": {
+      "attempts": 10,
+      "complete": 10,
+      "failures": {},
+      "requests": 120,
+      "verified_KiB": 6200,
+      "drops": 62,
+      "range_aggregate_kbit_s": [
+        318.0,
+        946.5
+      ],
+      "median_session_echo_p95_ms": 200.0,
+      "max_echo_ms": 561.21
+    },
+    "steady": {
+      "attempts": 8,
+      "complete": 8,
+      "failures": {},
+      "requests": 48,
+      "verified_KiB": 2480,
+      "drops": 0,
+      "range_aggregate_kbit_s": [
+        211.5,
+        934.3
+      ],
+      "median_session_echo_p95_ms": 392.35,
+      "max_echo_ms": 960.72
+    },
+    "step": {
+      "attempts": 8,
+      "complete": 8,
+      "failures": {},
+      "requests": 48,
+      "verified_KiB": 2480,
+      "drops": 0,
+      "range_aggregate_kbit_s": [
+        126.8,
+        691.8
+      ],
+      "median_session_echo_p95_ms": 504.15,
+      "max_echo_ms": 1737.23
+    },
+    "h3big": {
+      "attempts": 6,
+      "complete": 6,
+      "failures": {},
+      "requests": 60,
+      "verified_KiB": 18710,
+      "drops": 40,
+      "range_aggregate_kbit_s": [
+        363.0,
+        1151.0
+      ],
+      "median_session_echo_p95_ms": 614.85,
+      "max_echo_ms": 1387.23
+    }
+  }
+}

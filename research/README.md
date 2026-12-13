@@ -4,6 +4,14 @@
 
 These exploratory studies follow the original paper. They use four kinds of evidence. A new measurement runs real tunnel software on an isolated link. A reanalysis asks a new question of existing traces. A simulation estimates what could happen under explicit assumptions. A mathematical bound applies only to its stated model.
 
+## Fixed-rate service at higher speeds
+
+[Protocol and replay guide](responsive/README.md) · [Supplement](../paper/responsive.pdf) · [HTTP/3 and TCP](responsive/release-pages.json) · [Encrypted HTTPS workloads](responsive/release-tls.json)
+
+The userspace adapter can choose a clock before the workload begins and reserve authenticated bytes against future cover. This study separates changes to the clock, the return ledger and delivery timing. It includes a comparison at the earlier stream budget, failed trials, two entry protocols and a second observer that knows how the lab randomized each block.
+
+[The DAITA comparison](responsive/comparison.md) distinguishes the two public lab configurations from the deployed service. [The integration register](responsive/integration.md) reports paired timings for both entry engines and the failed one-hour attempts. The [development notes](responsive/experiments.md) describe recovery under loss, capacity tests and the experiments that did not justify a change.
+
 ## StrongSwan and the return path
 
 [Study and packet traces](ipsec.md) · [Supplement](../paper/ipsec.pdf) · [Five configurations](../results/ipsec.json) · [Entry cost control](../results/ipsec-control.json)

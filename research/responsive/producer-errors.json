@@ -1,0 +1,30 @@
+{
+  "release-load": {
+    "25061": "responsive",
+    "25095": "responsive",
+    "25103": "responsive",
+    "25149": "responsive"
+  },
+  "session-load": {
+    "28107": "responsive",
+    "28122": "responsive",
+    "28137": "responsive",
+    "28158": "responsive",
+    "28159": "responsive",
+    "28162": "responsive",
+    "28163": "responsive",
+    "28164": "responsive",
+    "28168": "responsive",
+    "28172": "responsive",
+    "28174": "responsive",
+    "28179": "responsive",
+    "28186": "responsive",
+    "28192": "responsive",
+    "28193": "responsive",
+    "28194": "responsive",
+    "28198": "responsive",
+    "28200": "responsive",
+    "28222": "responsive",
+    "28225": "responsive"
+  }
+}

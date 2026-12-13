@@ -1,0 +1,1221 @@
+{
+  "session-busy": {
+    "sha256": "5be3a366db119da0eb3414869a065a0ff60f5f5c7542b1f46812fdd84d4fa2c0",
+    "attempts_per_arm": 216,
+    "paired_training": 108,
+    "paired_holdout": 107,
+    "target_percent": 0,
+    "reference": {
+      "completed": 215,
+      "failed_sessions": {
+        "27134": [
+          "channel",
+          "admitted",
+          "burst"
+        ]
+      },
+      "idle": {
+        "sessions": 36,
+        "echoes": 0,
+        "entry_MB_per_hour": 187.71,
+        "median_session_p50_ms": null,
+        "median_session_p95_ms": null
+      },
+      "even": {
+        "sessions": 36,
+        "echoes": 57024,
+        "entry_MB_per_hour": 192.86,
+        "median_session_p50_ms": 616.05,
+        "median_session_p95_ms": 761.3
+      },
+      "burst": {
+        "sessions": 35,
+        "echoes": 55440,
+        "entry_MB_per_hour": 193.31,
+        "median_session_p50_ms": 722.0,
+        "median_session_p95_ms": 931.0
+      },
+      "three_way": {
+        "classes": [
+          "idle",
+          "even",
+          "burst"
+        ],
+        "train": 108,
+        "test": 107,
+        "vote": {
+          "balanced_percent": 85.93,
+          "truth_by_prediction": [
+            [
+              36,
+              0,
+              0
+            ],
+            [
+              0,
+              28,
+              8
+            ],
+            [
+              0,
+              7,
+              28
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 87.78,
+          "truth_by_prediction": [
+            [
+              36,
+              0,
+              0
+            ],
+            [
+              0,
+              30,
+              6
+            ],
+            [
+              0,
+              7,
+              28
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 72.99,
+          "truth_by_prediction": [
+            [
+              36,
+              0,
+              0
+            ],
+            [
+              0,
+              13,
+              23
+            ],
+            [
+              0,
+              6,
+              29
+            ]
+          ]
+        }
+      },
+      "activity": {
+        "classes": [
+          "idle",
+          "active"
+        ],
+        "train": 108,
+        "test": 107,
+        "vote": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              36,
+              0
+            ],
+            [
+              0,
+              71
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              36,
+              0
+            ],
+            [
+              0,
+              71
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              36,
+              0
+            ],
+            [
+              0,
+              71
+            ]
+          ]
+        }
+      },
+      "pattern": {
+        "classes": [
+          "even",
+          "burst"
+        ],
+        "train": 72,
+        "test": 71,
+        "vote": {
+          "balanced_percent": 76.19,
+          "truth_by_prediction": [
+            [
+              24,
+              12
+            ],
+            [
+              5,
+              30
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 80.24,
+          "truth_by_prediction": [
+            [
+              30,
+              6
+            ],
+            [
+              8,
+              27
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 52.58,
+          "truth_by_prediction": [
+            [
+              7,
+              29
+            ],
+            [
+              5,
+              30
+            ]
+          ]
+        }
+      }
+    },
+    "responsive": {
+      "completed": 216,
+      "failed_sessions": {},
+      "idle": {
+        "sessions": 36,
+        "echoes": 0,
+        "entry_MB_per_hour": 1062.16,
+        "median_session_p50_ms": null,
+        "median_session_p95_ms": null
+      },
+      "even": {
+        "sessions": 36,
+        "echoes": 57024,
+        "entry_MB_per_hour": 1046.5,
+        "median_session_p50_ms": 170.9,
+        "median_session_p95_ms": 182.45
+      },
+      "burst": {
+        "sessions": 35,
+        "echoes": 55440,
+        "entry_MB_per_hour": 1041.52,
+        "median_session_p50_ms": 163.7,
+        "median_session_p95_ms": 184.0
+      },
+      "three_way": {
+        "classes": [
+          "idle",
+          "even",
+          "burst"
+        ],
+        "train": 108,
+        "test": 107,
+        "vote": {
+          "balanced_percent": 34.6,
+          "truth_by_prediction": [
+            [
+              15,
+              5,
+              16
+            ],
+            [
+              15,
+              9,
+              12
+            ],
+            [
+              14,
+              8,
+              13
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 34.52,
+          "truth_by_prediction": [
+            [
+              4,
+              22,
+              10
+            ],
+            [
+              9,
+              23,
+              4
+            ],
+            [
+              6,
+              19,
+              10
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 28.92,
+          "truth_by_prediction": [
+            [
+              15,
+              10,
+              11
+            ],
+            [
+              17,
+              8,
+              11
+            ],
+            [
+              14,
+              13,
+              8
+            ]
+          ]
+        }
+      },
+      "activity": {
+        "classes": [
+          "idle",
+          "active"
+        ],
+        "train": 108,
+        "test": 107,
+        "vote": {
+          "balanced_percent": 49.96,
+          "truth_by_prediction": [
+            [
+              2,
+              34
+            ],
+            [
+              4,
+              67
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 51.35,
+          "truth_by_prediction": [
+            [
+              3,
+              33
+            ],
+            [
+              4,
+              67
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 50.45,
+          "truth_by_prediction": [
+            [
+              13,
+              23
+            ],
+            [
+              25,
+              46
+            ]
+          ]
+        }
+      },
+      "pattern": {
+        "classes": [
+          "even",
+          "burst"
+        ],
+        "train": 72,
+        "test": 71,
+        "vote": {
+          "balanced_percent": 50.56,
+          "truth_by_prediction": [
+            [
+              22,
+              14
+            ],
+            [
+              21,
+              14
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 46.15,
+          "truth_by_prediction": [
+            [
+              25,
+              11
+            ],
+            [
+              27,
+              8
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 38.1,
+          "truth_by_prediction": [
+            [
+              12,
+              24
+            ],
+            [
+              20,
+              15
+            ]
+          ]
+        }
+      }
+    },
+    "paired": {
+      "three_way": {
+        "vote": {
+          "sessions": 107,
+          "delta_pp": -51.32,
+          "percentile_95_pp": [
+            -61.59,
+            -41.01
+          ]
+        },
+        "pooled": {
+          "sessions": 107,
+          "delta_pp": -53.25,
+          "percentile_95_pp": [
+            -64.42,
+            -42.75
+          ]
+        },
+        "lengths": {
+          "sessions": 107,
+          "delta_pp": -44.07,
+          "percentile_95_pp": [
+            -53.49,
+            -34.6
+          ]
+        }
+      },
+      "activity": {
+        "vote": {
+          "sessions": 107,
+          "delta_pp": -50.04,
+          "percentile_95_pp": [
+            -54.23,
+            -45.17
+          ]
+        },
+        "pooled": {
+          "sessions": 107,
+          "delta_pp": -48.65,
+          "percentile_95_pp": [
+            -53.52,
+            -43.09
+          ]
+        },
+        "lengths": {
+          "sessions": 107,
+          "delta_pp": -49.55,
+          "percentile_95_pp": [
+            -56.59,
+            -41.88
+          ]
+        }
+      },
+      "pattern": {
+        "vote": {
+          "sessions": 71,
+          "delta_pp": -25.63,
+          "percentile_95_pp": [
+            -41.03,
+            -10.32
+          ]
+        },
+        "pooled": {
+          "sessions": 71,
+          "delta_pp": -34.09,
+          "percentile_95_pp": [
+            -48.17,
+            -18.69
+          ]
+        },
+        "lengths": {
+          "sessions": 71,
+          "delta_pp": -14.48,
+          "percentile_95_pp": [
+            -28.57,
+            -0.4
+          ]
+        }
+      }
+    }
+  },
+  "session-load": {
+    "sha256": "1eccf41a7138c098f9cfef5e9777f06f447c2438449a513b6a9a1765030bf59e",
+    "attempts_per_arm": 216,
+    "paired_training": 106,
+    "paired_holdout": 64,
+    "target_percent": 60,
+    "reference": {
+      "completed": 181,
+      "failed_sessions": {
+        "28089": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28127": [
+          "channel",
+          "admitted",
+          "burst"
+        ],
+        "28128": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28150": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28160": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28161": [
+          "channel",
+          "admitted",
+          "burst"
+        ],
+        "28162": [
+          "channel",
+          "pre_admission",
+          "burst"
+        ],
+        "28163": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28164": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28165": [
+          "channel",
+          "pre_admission",
+          "idle"
+        ],
+        "28166": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28168": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28169": [
+          "channel",
+          "admitted",
+          "burst"
+        ],
+        "28170": [
+          "timeout",
+          "admitted",
+          "burst"
+        ],
+        "28171": [
+          "channel",
+          "admitted",
+          "burst"
+        ],
+        "28173": [
+          "channel",
+          "pre_admission",
+          "burst"
+        ],
+        "28174": [
+          "latency",
+          "pre_admission",
+          "even"
+        ],
+        "28179": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28180": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28181": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28182": [
+          "channel",
+          "admitted",
+          "burst"
+        ],
+        "28193": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28194": [
+          "channel",
+          "pre_admission",
+          "even"
+        ],
+        "28195": [
+          "channel",
+          "pre_admission",
+          "idle"
+        ],
+        "28196": [
+          "channel",
+          "admitted",
+          "burst"
+        ],
+        "28199": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28201": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28203": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28209": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28216": [
+          "channel",
+          "admitted",
+          "burst"
+        ],
+        "28218": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28219": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28222": [
+          "channel",
+          "admitted",
+          "even"
+        ],
+        "28223": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28225": [
+          "channel",
+          "pre_admission",
+          "burst"
+        ]
+      },
+      "idle": {
+        "sessions": 25,
+        "echoes": 0,
+        "entry_MB_per_hour": 186.23,
+        "median_session_p50_ms": null,
+        "median_session_p95_ms": null
+      },
+      "even": {
+        "sessions": 17,
+        "echoes": 9792,
+        "entry_MB_per_hour": 196.04,
+        "median_session_p50_ms": 512.5,
+        "median_session_p95_ms": 683.6
+      },
+      "burst": {
+        "sessions": 22,
+        "echoes": 12672,
+        "entry_MB_per_hour": 194.59,
+        "median_session_p50_ms": 589.05,
+        "median_session_p95_ms": 803.5
+      },
+      "three_way": {
+        "classes": [
+          "idle",
+          "even",
+          "burst"
+        ],
+        "train": 106,
+        "test": 64,
+        "vote": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              25,
+              0,
+              0
+            ],
+            [
+              0,
+              17,
+              0
+            ],
+            [
+              0,
+              0,
+              22
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              25,
+              0,
+              0
+            ],
+            [
+              0,
+              17,
+              0
+            ],
+            [
+              0,
+              0,
+              22
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              25,
+              0,
+              0
+            ],
+            [
+              0,
+              17,
+              0
+            ],
+            [
+              0,
+              0,
+              22
+            ]
+          ]
+        }
+      },
+      "activity": {
+        "classes": [
+          "idle",
+          "active"
+        ],
+        "train": 106,
+        "test": 64,
+        "vote": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              25,
+              0
+            ],
+            [
+              0,
+              39
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              25,
+              0
+            ],
+            [
+              0,
+              39
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              25,
+              0
+            ],
+            [
+              0,
+              39
+            ]
+          ]
+        }
+      },
+      "pattern": {
+        "classes": [
+          "even",
+          "burst"
+        ],
+        "train": 70,
+        "test": 39,
+        "vote": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              17,
+              0
+            ],
+            [
+              0,
+              22
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 97.73,
+          "truth_by_prediction": [
+            [
+              17,
+              0
+            ],
+            [
+              1,
+              21
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 100.0,
+          "truth_by_prediction": [
+            [
+              17,
+              0
+            ],
+            [
+              0,
+              22
+            ]
+          ]
+        }
+      }
+    },
+    "responsive": {
+      "completed": 194,
+      "failed_sessions": {
+        "28107": [
+          "other",
+          "admitted",
+          "burst"
+        ],
+        "28122": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28137": [
+          "other",
+          "admitted",
+          "burst"
+        ],
+        "28158": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28159": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28162": [
+          "other",
+          "admitted",
+          "burst"
+        ],
+        "28163": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28164": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28168": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28172": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28174": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28179": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28186": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28192": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28193": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28194": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28198": [
+          "other",
+          "admitted",
+          "burst"
+        ],
+        "28199": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28200": [
+          "other",
+          "admitted",
+          "burst"
+        ],
+        "28222": [
+          "other",
+          "admitted",
+          "even"
+        ],
+        "28224": [
+          "channel",
+          "admitted",
+          "idle"
+        ],
+        "28225": [
+          "other",
+          "admitted",
+          "burst"
+        ]
+      },
+      "idle": {
+        "sessions": 25,
+        "echoes": 0,
+        "entry_MB_per_hour": 935.0,
+        "median_session_p50_ms": null,
+        "median_session_p95_ms": null
+      },
+      "even": {
+        "sessions": 17,
+        "echoes": 57024,
+        "entry_MB_per_hour": 951.51,
+        "median_session_p50_ms": 493.7,
+        "median_session_p95_ms": 555.3
+      },
+      "burst": {
+        "sessions": 22,
+        "echoes": 74880,
+        "entry_MB_per_hour": 953.17,
+        "median_session_p50_ms": 577.5,
+        "median_session_p95_ms": 832.0
+      },
+      "three_way": {
+        "classes": [
+          "idle",
+          "even",
+          "burst"
+        ],
+        "train": 106,
+        "test": 64,
+        "vote": {
+          "balanced_percent": 33.82,
+          "truth_by_prediction": [
+            [
+              13,
+              3,
+              9
+            ],
+            [
+              9,
+              3,
+              5
+            ],
+            [
+              11,
+              4,
+              7
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 33.64,
+          "truth_by_prediction": [
+            [
+              13,
+              6,
+              6
+            ],
+            [
+              7,
+              6,
+              4
+            ],
+            [
+              10,
+              9,
+              3
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 33.12,
+          "truth_by_prediction": [
+            [
+              10,
+              5,
+              10
+            ],
+            [
+              5,
+              7,
+              5
+            ],
+            [
+              10,
+              8,
+              4
+            ]
+          ]
+        }
+      },
+      "activity": {
+        "classes": [
+          "idle",
+          "active"
+        ],
+        "train": 106,
+        "test": 64,
+        "vote": {
+          "balanced_percent": 50.31,
+          "truth_by_prediction": [
+            [
+              4,
+              21
+            ],
+            [
+              6,
+              33
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 51.74,
+          "truth_by_prediction": [
+            [
+              6,
+              19
+            ],
+            [
+              8,
+              31
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 48.77,
+          "truth_by_prediction": [
+            [
+              9,
+              16
+            ],
+            [
+              15,
+              24
+            ]
+          ]
+        }
+      },
+      "pattern": {
+        "classes": [
+          "even",
+          "burst"
+        ],
+        "train": 70,
+        "test": 39,
+        "vote": {
+          "balanced_percent": 45.86,
+          "truth_by_prediction": [
+            [
+              4,
+              13
+            ],
+            [
+              7,
+              15
+            ]
+          ]
+        },
+        "pooled": {
+          "balanced_percent": 41.31,
+          "truth_by_prediction": [
+            [
+              4,
+              13
+            ],
+            [
+              9,
+              13
+            ]
+          ]
+        },
+        "lengths": {
+          "balanced_percent": 49.87,
+          "truth_by_prediction": [
+            [
+              10,
+              7
+            ],
+            [
+              13,
+              9
+            ]
+          ]
+        }
+      }
+    },
+    "paired": {
+      "three_way": {
+        "vote": {
+          "sessions": 64,
+          "delta_pp": -66.18,
+          "percentile_95_pp": [
+            -76.06,
+            -56.3
+          ]
+        },
+        "pooled": {
+          "sessions": 64,
+          "delta_pp": -66.36,
+          "percentile_95_pp": [
+            -76.6,
+            -55.85
+          ]
+        },
+        "lengths": {
+          "sessions": 64,
+          "delta_pp": -66.88,
+          "percentile_95_pp": [
+            -77.39,
+            -56.11
+          ]
+        }
+      },
+      "activity": {
+        "vote": {
+          "sessions": 64,
+          "delta_pp": -49.69,
+          "percentile_95_pp": [
+            -57.69,
+            -41.13
+          ]
+        },
+        "pooled": {
+          "sessions": 64,
+          "delta_pp": -48.26,
+          "percentile_95_pp": [
+            -57.38,
+            -38.97
+          ]
+        },
+        "lengths": {
+          "sessions": 64,
+          "delta_pp": -51.23,
+          "percentile_95_pp": [
+            -61.79,
+            -40.26
+          ]
+        }
+      },
+      "pattern": {
+        "vote": {
+          "sessions": 39,
+          "delta_pp": -54.14,
+          "percentile_95_pp": [
+            -66.84,
+            -41.44
+          ]
+        },
+        "pooled": {
+          "sessions": 39,
+          "delta_pp": -56.42,
+          "percentile_95_pp": [
+            -70.45,
+            -43.05
+          ]
+        },
+        "lengths": {
+          "sessions": 39,
+          "delta_pp": -50.13,
+          "percentile_95_pp": [
+            -65.78,
+            -35.16
+          ]
+        }
+      }
+    }
+  }
+}

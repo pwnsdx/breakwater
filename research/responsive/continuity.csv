@@ -1,0 +1,17 @@
+build,entry,link,target_s,planned_losses,outcome,period_ms,marker_s,batches,verified,dns_first,p50_ms,p95_ms,max_ms
+initial,openvpn,fast,135,,complete,8,135,135,1290,67,163,347,376
+early-check,openvpn,asymmetric,,,ordering-check,12,,,,,,,
+initial,openvpn,asymmetric,130,,complete,12,130,130,1220,66,203,551,570
+initial,openvpn,asymmetric,3600,,cover-timeout,12,1140,1134,10780,567,287,559,654
+initial,openvpn,asymmetric,3600,,cover-timeout,12,600,597,5686,298,300,601,1049
+gap-prototype,openvpn,asymmetric,3600,,cover-timeout,12,540,538,5096,270,299,590,933
+gap-prototype,ikev2,asymmetric,3600,,complete,12,3600,3583,34046,1791,299,584,1391
+trace-prototype,openvpn,asymmetric,3600,,complete,12,3600,3585,34050,1792,292,560,1137
+trace-prototype,openvpn,asymmetric,3600,,complete,12,3600,3587,34062,1794,293,563,1321
+one-prototype,openvpn,asymmetric,124,2 3 4 2 3 4,cover-timeout,12,,,,,,,
+four-prototype,openvpn,asymmetric,124,2 3 4 2 3 4,complete,12,124,124,1180,62,341,825,1256
+watch-prototype,openvpn,asymmetric,124,2 3 4 2 3 4,complete,14,124,124,1180,62,326,643,1299
+6291fae,openvpn,asymmetric,124,3 5 7 9 10 12,complete,12,124,124,1180,62,296,651,1115
+6291fae,openvpn,asymmetric,3600,,cover-timeout,12,3540,3529,33518,1765,292,562,1115
+6291fae,ikev2,asymmetric,124,3 5 7 9 10 12,complete,12,124,124,1180,62,284,535,643
+6291fae,ikev2,asymmetric,3600,,cover-timeout,12,2160,2154,20448,1078,287,546,878

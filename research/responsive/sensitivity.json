@@ -1,0 +1,472 @@
+{
+  "session-busy": {
+    "three_way": {
+      "classes": [
+        "idle",
+        "even",
+        "burst"
+      ],
+      "holdout": [
+        36,
+        36,
+        36
+      ],
+      "unpaired": [
+        0,
+        0,
+        1
+      ],
+      "reference": {
+        "only_completion": {
+          "balanced_percent": 33.33,
+          "truth_by_prediction": [
+            [
+              36,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              0
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "idle"
+        },
+        "vote": [
+          85.19,
+          86.11
+        ],
+        "pooled": [
+          87.04,
+          87.96
+        ],
+        "lengths": [
+          72.22,
+          73.15
+        ]
+      },
+      "responsive": {
+        "only_completion": {
+          "balanced_percent": 33.33,
+          "truth_by_prediction": [
+            [
+              36,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              0
+            ],
+            [
+              36,
+              0,
+              0
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "idle"
+        },
+        "vote": [
+          34.26,
+          35.19
+        ],
+        "pooled": [
+          34.26,
+          35.19
+        ],
+        "lengths": [
+          28.7,
+          29.63
+        ]
+      }
+    },
+    "activity": {
+      "classes": [
+        "idle",
+        "active"
+      ],
+      "holdout": [
+        36,
+        72
+      ],
+      "unpaired": [
+        0,
+        1
+      ],
+      "reference": {
+        "only_completion": {
+          "balanced_percent": 50.0,
+          "truth_by_prediction": [
+            [
+              36,
+              0
+            ],
+            [
+              72,
+              0
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "idle"
+        },
+        "vote": [
+          99.31,
+          100.0
+        ],
+        "pooled": [
+          99.31,
+          100.0
+        ],
+        "lengths": [
+          99.31,
+          100.0
+        ]
+      },
+      "responsive": {
+        "only_completion": {
+          "balanced_percent": 50.0,
+          "truth_by_prediction": [
+            [
+              36,
+              0
+            ],
+            [
+              72,
+              0
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "idle"
+        },
+        "vote": [
+          49.31,
+          50.0
+        ],
+        "pooled": [
+          50.69,
+          51.39
+        ],
+        "lengths": [
+          50.0,
+          50.69
+        ]
+      }
+    },
+    "pattern": {
+      "classes": [
+        "even",
+        "burst"
+      ],
+      "holdout": [
+        36,
+        36
+      ],
+      "unpaired": [
+        0,
+        1
+      ],
+      "reference": {
+        "only_completion": {
+          "balanced_percent": 50.0,
+          "truth_by_prediction": [
+            [
+              36,
+              0
+            ],
+            [
+              36,
+              0
+            ]
+          ],
+          "predict_if_complete": "even",
+          "predict_if_stopped": "even"
+        },
+        "vote": [
+          75.0,
+          76.39
+        ],
+        "pooled": [
+          79.17,
+          80.56
+        ],
+        "lengths": [
+          51.39,
+          52.78
+        ]
+      },
+      "responsive": {
+        "only_completion": {
+          "balanced_percent": 50.0,
+          "truth_by_prediction": [
+            [
+              36,
+              0
+            ],
+            [
+              36,
+              0
+            ]
+          ],
+          "predict_if_complete": "even",
+          "predict_if_stopped": "even"
+        },
+        "vote": [
+          50.0,
+          51.39
+        ],
+        "pooled": [
+          45.83,
+          47.22
+        ],
+        "lengths": [
+          37.5,
+          38.89
+        ]
+      }
+    }
+  },
+  "session-load": {
+    "three_way": {
+      "classes": [
+        "idle",
+        "even",
+        "burst"
+      ],
+      "holdout": [
+        36,
+        36,
+        36
+      ],
+      "unpaired": [
+        11,
+        19,
+        14
+      ],
+      "reference": {
+        "only_completion": {
+          "balanced_percent": 36.11,
+          "truth_by_prediction": [
+            [
+              26,
+              10,
+              0
+            ],
+            [
+              23,
+              13,
+              0
+            ],
+            [
+              25,
+              11,
+              0
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "even"
+        },
+        "vote": [
+          59.26,
+          100.0
+        ],
+        "pooled": [
+          59.26,
+          100.0
+        ],
+        "lengths": [
+          59.26,
+          100.0
+        ]
+      },
+      "responsive": {
+        "only_completion": {
+          "balanced_percent": 36.11,
+          "truth_by_prediction": [
+            [
+              34,
+              0,
+              2
+            ],
+            [
+              22,
+              0,
+              14
+            ],
+            [
+              31,
+              0,
+              5
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "burst"
+        },
+        "vote": [
+          21.3,
+          62.04
+        ],
+        "pooled": [
+          20.37,
+          61.11
+        ],
+        "lengths": [
+          19.44,
+          60.19
+        ]
+      }
+    },
+    "activity": {
+      "classes": [
+        "idle",
+        "active"
+      ],
+      "holdout": [
+        36,
+        72
+      ],
+      "unpaired": [
+        11,
+        33
+      ],
+      "reference": {
+        "only_completion": {
+          "balanced_percent": 52.78,
+          "truth_by_prediction": [
+            [
+              26,
+              10
+            ],
+            [
+              48,
+              24
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "active"
+        },
+        "vote": [
+          61.81,
+          100.0
+        ],
+        "pooled": [
+          61.81,
+          100.0
+        ],
+        "lengths": [
+          61.81,
+          100.0
+        ]
+      },
+      "responsive": {
+        "only_completion": {
+          "balanced_percent": 60.42,
+          "truth_by_prediction": [
+            [
+              34,
+              2
+            ],
+            [
+              53,
+              19
+            ]
+          ],
+          "predict_if_complete": "idle",
+          "predict_if_stopped": "active"
+        },
+        "vote": [
+          28.47,
+          66.67
+        ],
+        "pooled": [
+          29.86,
+          68.06
+        ],
+        "lengths": [
+          29.17,
+          67.36
+        ]
+      }
+    },
+    "pattern": {
+      "classes": [
+        "even",
+        "burst"
+      ],
+      "holdout": [
+        36,
+        36
+      ],
+      "unpaired": [
+        19,
+        14
+      ],
+      "reference": {
+        "only_completion": {
+          "balanced_percent": 52.78,
+          "truth_by_prediction": [
+            [
+              13,
+              23
+            ],
+            [
+              11,
+              25
+            ]
+          ],
+          "predict_if_complete": "burst",
+          "predict_if_stopped": "even"
+        },
+        "vote": [
+          54.17,
+          100.0
+        ],
+        "pooled": [
+          52.78,
+          98.61
+        ],
+        "lengths": [
+          54.17,
+          100.0
+        ]
+      },
+      "responsive": {
+        "only_completion": {
+          "balanced_percent": 37.5,
+          "truth_by_prediction": [
+            [
+              22,
+              14
+            ],
+            [
+              31,
+              5
+            ]
+          ],
+          "predict_if_complete": "even",
+          "predict_if_stopped": "burst"
+        },
+        "vote": [
+          26.39,
+          72.22
+        ],
+        "pooled": [
+          23.61,
+          69.44
+        ],
+        "lengths": [
+          26.39,
+          72.22
+        ]
+      }
+    }
+  }
+}

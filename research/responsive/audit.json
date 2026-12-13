@@ -1,0 +1,842 @@
+{
+  "sha256": {
+    "interrupted.csv": "485a866bd5abac85fe66d8fb9320b9c4e29542ac4a9d5380d7faf4db90dbfef3",
+    "integration.csv": "14712d0fdfb7a714d4ad6fbb9e42cd1e59b4bced9db723847b44cf2ad882e646",
+    "continuity.csv": "11a636669b9bb442f71e71c1932f13ff9855d002eefcc0e3e34ac24d91c5e59d",
+    "variants.csv.gz": "1d95d8a0e58f69bba727d19cd70c00b22235fd42bfde7987ad7ffc1102314f78",
+    "producer-errors.json": "03f80663a5eb65cd178257bb0933e090134d6e6a0c84ae13930715d4359a5f41"
+  },
+  "host": {
+    "embedded-openvpn-tls-6291fae": {
+      "elapsed_ms": 1729,
+      "outcome": "complete"
+    },
+    "embedded-ikev2-tls-6291fae": {
+      "elapsed_ms": 2118,
+      "outcome": "complete"
+    },
+    "pilot-simulated-tls": {
+      "asymmetric": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 13888,
+        "responsive": 5110,
+        "median_gain": 2.7178
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 27,
+          "teardown": 3
+        },
+        "attempted_pairs": 15,
+        "verified_bodies": 120,
+        "pairs": 12,
+        "wins": 12,
+        "reference": 13057.0,
+        "responsive": 4652.5,
+        "median_gain": 2.8738
+      },
+      "distant": {
+        "outcomes": {
+          "complete": 5,
+          "teardown": 1
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 2,
+        "wins": 2,
+        "reference": 14519.0,
+        "responsive": 5920.5,
+        "median_gain": 2.4578
+      },
+      "fast": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 12252,
+        "responsive": 2442,
+        "median_gain": 4.9898
+      },
+      "limited": {
+        "outcomes": {
+          "teardown": 2,
+          "complete": 4
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 13656,
+        "responsive": 6857,
+        "median_gain": 1.9915
+      },
+      "variable": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 12278,
+        "responsive": 4134,
+        "median_gain": 2.9521
+      }
+    },
+    "model-simulated-tls": {
+      "fast": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 12251,
+        "responsive": 2433,
+        "median_gain": 5.1025
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 30
+        },
+        "attempted_pairs": 15,
+        "verified_bodies": 120,
+        "pairs": 15,
+        "wins": 15,
+        "reference": 13723,
+        "responsive": 5013,
+        "median_gain": 2.7915
+      },
+      "limited": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 13791,
+        "responsive": 6800,
+        "median_gain": 2.025
+      },
+      "variable": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 12542,
+        "responsive": 4128,
+        "median_gain": 2.9968
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 14124,
+        "responsive": 4973,
+        "median_gain": 2.8401
+      },
+      "distant": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 14764,
+        "responsive": 5668,
+        "median_gain": 2.6048
+      }
+    },
+    "model-simulated-download": {
+      "fast": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 171,
+        "responsive": 1074,
+        "median_gain": 6.2807
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 10
+        },
+        "attempted_pairs": 5,
+        "verified_bodies": 0,
+        "pairs": 5,
+        "wins": 5,
+        "reference": 170,
+        "responsive": 544,
+        "median_gain": 3.2381
+      },
+      "limited": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 170,
+        "responsive": 364,
+        "median_gain": 2.1412
+      },
+      "variable": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 170,
+        "responsive": 626,
+        "median_gain": 3.6824
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 168,
+        "responsive": 544,
+        "median_gain": 3.2381
+      },
+      "distant": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 169,
+        "responsive": 505,
+        "median_gain": 2.9882
+      }
+    },
+    "embedded-openvpn-tls": {
+      "local": {
+        "outcomes": {
+          "complete": 12
+        },
+        "attempted_pairs": 6,
+        "verified_bodies": 48,
+        "pairs": 6,
+        "wins": 6,
+        "reference": 11753.5,
+        "responsive": 1819.0,
+        "median_gain": 6.4347
+      },
+      "fast": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 12178,
+        "responsive": 2422,
+        "median_gain": 5.0033
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 30
+        },
+        "attempted_pairs": 15,
+        "verified_bodies": 120,
+        "pairs": 15,
+        "wins": 15,
+        "reference": 13932,
+        "responsive": 5921,
+        "median_gain": 2.4518
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 13761,
+        "responsive": 4939,
+        "median_gain": 2.7805
+      },
+      "limited": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 13932,
+        "responsive": 6769,
+        "median_gain": 2.0442
+      },
+      "distant": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 14446,
+        "responsive": 5921,
+        "median_gain": 2.4518
+      },
+      "uplink": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 14388,
+        "responsive": 10409,
+        "median_gain": 1.3932
+      }
+    },
+    "embedded-openvpn-download": {
+      "local": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 170,
+        "responsive": 1149,
+        "median_gain": 6.7588
+      },
+      "fast": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 170,
+        "responsive": 1061,
+        "median_gain": 6.2412
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 11,
+          "channel": 1
+        },
+        "attempted_pairs": 6,
+        "verified_bodies": 0,
+        "pairs": 5,
+        "wins": 5,
+        "reference": 170,
+        "responsive": 534,
+        "median_gain": 3.1412
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 170,
+        "responsive": 534,
+        "median_gain": 3.1412
+      },
+      "limited": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 170,
+        "responsive": 357,
+        "median_gain": 2.1
+      },
+      "distant": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 165,
+        "responsive": 581,
+        "median_gain": 3.5212
+      },
+      "uplink": {
+        "outcomes": {
+          "channel": 1,
+          "complete": 3
+        },
+        "attempted_pairs": 2,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 169,
+        "responsive": 220,
+        "median_gain": 1.3018
+      }
+    },
+    "embedded-ikev2-tls": {
+      "local": {
+        "outcomes": {
+          "complete": 12
+        },
+        "attempted_pairs": 6,
+        "verified_bodies": 48,
+        "pairs": 6,
+        "wins": 6,
+        "reference": 11742.0,
+        "responsive": 1823.0,
+        "median_gain": 6.4287
+      },
+      "fast": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 12394,
+        "responsive": 2394,
+        "median_gain": 5.0618
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 30
+        },
+        "attempted_pairs": 15,
+        "verified_bodies": 120,
+        "pairs": 15,
+        "wins": 15,
+        "reference": 14151,
+        "responsive": 5900,
+        "median_gain": 2.5163
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 13780,
+        "responsive": 5003,
+        "median_gain": 2.7543
+      },
+      "limited": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 14151,
+        "responsive": 7003,
+        "median_gain": 1.9679
+      },
+      "distant": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 14536,
+        "responsive": 5900,
+        "median_gain": 2.5163
+      },
+      "uplink": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 24,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 14194,
+        "responsive": 10350,
+        "median_gain": 1.3729
+      }
+    },
+    "embedded-ikev2-download": {
+      "local": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 170,
+        "responsive": 1150,
+        "median_gain": 6.7647
+      },
+      "fast": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 169,
+        "responsive": 1035,
+        "median_gain": 6.1243
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 10
+        },
+        "attempted_pairs": 5,
+        "verified_bodies": 0,
+        "pairs": 5,
+        "wins": 5,
+        "reference": 169,
+        "responsive": 491,
+        "median_gain": 2.9053
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 169,
+        "responsive": 544,
+        "median_gain": 3.2189
+      },
+      "limited": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 169,
+        "responsive": 360,
+        "median_gain": 2.1302
+      },
+      "distant": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 169,
+        "responsive": 491,
+        "median_gain": 2.9053
+      },
+      "uplink": {
+        "outcomes": {
+          "complete": 2
+        },
+        "attempted_pairs": 1,
+        "verified_bodies": 0,
+        "pairs": 1,
+        "wins": 1,
+        "reference": 164,
+        "responsive": 215,
+        "median_gain": 1.311
+      }
+    },
+    "embedded-openvpn-h2": {
+      "fast": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 78,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 20860,
+        "responsive": 5008,
+        "median_gain": 4.0913
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 18
+        },
+        "attempted_pairs": 9,
+        "verified_bodies": 234,
+        "pairs": 9,
+        "wins": 9,
+        "reference": 23551,
+        "responsive": 9798,
+        "median_gain": 2.3786
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 78,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 23605,
+        "responsive": 9798,
+        "median_gain": 2.4092
+      },
+      "uplink": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 78,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 23643,
+        "responsive": 20065,
+        "median_gain": 1.189
+      }
+    },
+    "embedded-openvpn-pages": {
+      "paths": {
+        "outcomes": {
+          "complete": 35,
+          "channel": 1
+        },
+        "attempted_pairs": 18,
+        "verified_bodies": 468,
+        "pairs": 17,
+        "wins": 17,
+        "reference": 21663,
+        "responsive": 9184,
+        "median_gain": 2.4473
+      }
+    },
+    "embedded-openvpn-h3": {
+      "fast": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 78,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 21512,
+        "responsive": 5193,
+        "median_gain": 4.4179
+      },
+      "paths": {
+        "outcomes": {
+          "complete": 17,
+          "channel": 1
+        },
+        "attempted_pairs": 9,
+        "verified_bodies": 234,
+        "pairs": 8,
+        "wins": 8,
+        "reference": 21478.5,
+        "responsive": 7155.0,
+        "median_gain": 2.9934
+      },
+      "asymmetric": {
+        "outcomes": {
+          "complete": 6
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 78,
+        "pairs": 3,
+        "wins": 3,
+        "reference": 21276,
+        "responsive": 7173,
+        "median_gain": 2.9661
+      },
+      "uplink": {
+        "outcomes": {
+          "complete": 5,
+          "channel": 1
+        },
+        "attempted_pairs": 3,
+        "verified_bodies": 78,
+        "pairs": 2,
+        "wins": 2,
+        "reference": 21624.0,
+        "responsive": 16542.5,
+        "median_gain": 1.3072
+      }
+    }
+  },
+  "continuity": [
+    {
+      "build": "6291fae",
+      "entry": "openvpn",
+      "link": "asymmetric",
+      "target_s": "124",
+      "planned_losses": "3 5 7 9 10 12",
+      "outcome": "complete",
+      "period_ms": "12",
+      "marker_s": "124",
+      "batches": "124",
+      "verified": "1180",
+      "dns_first": "62",
+      "p50_ms": "296",
+      "p95_ms": "651",
+      "max_ms": "1115"
+    },
+    {
+      "build": "6291fae",
+      "entry": "openvpn",
+      "link": "asymmetric",
+      "target_s": "3600",
+      "planned_losses": "",
+      "outcome": "cover-timeout",
+      "period_ms": "12",
+      "marker_s": "3540",
+      "batches": "3529",
+      "verified": "33518",
+      "dns_first": "1765",
+      "p50_ms": "292",
+      "p95_ms": "562",
+      "max_ms": "1115"
+    },
+    {
+      "build": "6291fae",
+      "entry": "ikev2",
+      "link": "asymmetric",
+      "target_s": "124",
+      "planned_losses": "3 5 7 9 10 12",
+      "outcome": "complete",
+      "period_ms": "12",
+      "marker_s": "124",
+      "batches": "124",
+      "verified": "1180",
+      "dns_first": "62",
+      "p50_ms": "284",
+      "p95_ms": "535",
+      "max_ms": "643"
+    },
+    {
+      "build": "6291fae",
+      "entry": "ikev2",
+      "link": "asymmetric",
+      "target_s": "3600",
+      "planned_losses": "",
+      "outcome": "cover-timeout",
+      "period_ms": "12",
+      "marker_s": "2160",
+      "batches": "2154",
+      "verified": "20448",
+      "dns_first": "1078",
+      "p50_ms": "287",
+      "p95_ms": "546",
+      "max_ms": "878"
+    }
+  ],
+  "interrupted": {
+    "browser-model": {
+      "planned": 48,
+      "recorded": 31,
+      "counts": {
+        "channel": 1,
+        "complete": 28,
+        "guest": 1,
+        "latency": 1,
+        "unobserved": 17
+      }
+    },
+    "pressure": {
+      "planned": 144,
+      "recorded": 130,
+      "counts": {
+        "channel": 1,
+        "complete": 58,
+        "source_full": 71,
+        "unobserved": 14
+      }
+    },
+    "repeat": {
+      "planned": 2424,
+      "recorded": 382,
+      "counts": {
+        "channel": 45,
+        "complete": 317,
+        "latency": 7,
+        "source_full": 7,
+        "timeout": 6,
+        "unobserved": 2042
+      }
+    },
+    "visibility": {
+      "planned": 1080,
+      "recorded": 400,
+      "counts": {
+        "channel": 1,
+        "complete": 303,
+        "latency": 2,
+        "timeout": 94,
+        "unobserved": 680
+      }
+    },
+    "window": {
+      "planned": 288,
+      "recorded": 22,
+      "counts": {
+        "complete": 21,
+        "timeout": 1,
+        "unobserved": 266
+      }
+    }
+  },
+  "equal_rows": {
+    "bound-b": 616,
+    "bound-br": 616,
+    "bound-bre": 616,
+    "bound-brep": 616,
+    "bound-e": 616,
+    "staging-18": 616,
+    "staging-21": 616,
+    "staging-25": 616,
+    "staging-25a": 616,
+    "staging-25p": 616,
+    "staging-32x": 616,
+    "staging-32xp": 616
+  }
+}

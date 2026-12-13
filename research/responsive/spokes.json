@@ -1,0 +1,95 @@
+{
+  "sha256": "5559ef43d7749000b8a52720e5dd47b514f951f849a577c348437b3638a15e16",
+  "periods": [
+    6,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    19,
+    22,
+    23,
+    26,
+    29,
+    32,
+    38
+  ],
+  "refused": {
+    "standard": [
+      619
+    ],
+    "finer": [
+      619
+    ]
+  },
+  "all": {
+    "pairs": 71,
+    "faster": 58,
+    "ratio": {
+      "time_ms": 0.9448,
+      "first_pair_ms": 0.9882,
+      "echo_p95_ms": 0.9558,
+      "bytes": 1.0236
+    },
+    "time_ratio_95": [
+      0.9407,
+      0.9538
+    ],
+    "other_returns": [
+      81,
+      81
+    ],
+    "over_110_percent": [
+      0,
+      2
+    ]
+  },
+  "equal_initial": {
+    "pairs": 34,
+    "faster": 29,
+    "ratio": {
+      "time_ms": 0.9505,
+      "first_pair_ms": 0.9853,
+      "echo_p95_ms": 0.9606,
+      "bytes": 1.0236
+    },
+    "time_ratio_95": [
+      0.9442,
+      0.9769
+    ],
+    "other_returns": [
+      41,
+      37
+    ],
+    "over_110_percent": [
+      0,
+      0
+    ]
+  },
+  "used_new_period": {
+    "pairs": 48,
+    "faster": 43,
+    "ratio": {
+      "time_ms": 0.9423,
+      "first_pair_ms": 0.9716,
+      "echo_p95_ms": 0.9381,
+      "bytes": 1.0253
+    },
+    "time_ratio_95": [
+      0.9373,
+      0.9482
+    ],
+    "other_returns": [
+      57,
+      59
+    ],
+    "over_110_percent": [
+      0,
+      0
+    ]
+  }
+}

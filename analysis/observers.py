@@ -58,9 +58,9 @@ def _ranks(rows):
     return list(zip(*columns, strict=True))
 
 
-def _tree(rows, rng):
+def _tree(rows, rng, classes=len(LABELS)):
     """Randomized thresholds, greedy Gini splits, plurality leaves."""
-    votes = [0] * len(LABELS)
+    votes = [0] * classes
     for _, y in rows:
         votes[y] += 1
     n = len(rows)
@@ -82,7 +82,7 @@ def _tree(rows, rng):
         if lo == hi:
             continue
         cut = lo + int(rng.random() * (hi - lo))
-        left = [0] * len(LABELS)
+        left = [0] * classes
         for x, y in rows:
             if x[col] <= cut:
                 left[y] += 1
@@ -100,29 +100,30 @@ def _tree(rows, rng):
     col, cut = best
     lower = [r for r in rows if r[0][col] <= cut]
     upper = [r for r in rows if r[0][col] > cut]
-    return col, cut, _tree(lower, rng), _tree(upper, rng)
+    return col, cut, _tree(lower, rng, classes), _tree(upper, rng, classes)
 
 
-def _predict(forest, row):
-    votes = [0] * len(LABELS)
+def _predict(forest, row, labels=LABELS):
+    votes = [0] * len(labels)
     for node in forest:
         while isinstance(node, tuple):
             col, cut, lower, upper = node
             node = lower if row[col] <= cut else upper
         votes[node] += 1
-    return LABELS[votes.index(max(votes))]
+    return labels[votes.index(max(votes))]
 
 
-def _predict_blocks(features, train_labels, test):
+def _predict_blocks(features, train_labels, test, classes=LABELS):
     require(set(train_labels).isdisjoint(test), "training and test overlap")
+    require(len(classes) >= 2 and len(set(classes)) == len(classes), "invalid classes")
     training = [
-        (x, LABELS.index(y))
+        (x, classes.index(y))
         for i, labels in train_labels.items()
         for x, y in zip(features[i], labels, strict=True)
     ]
     rng = Random(SEED)
-    forest = [_tree(training, rng) for _ in range(TREES)]
-    return {i: [_predict(forest, x) for x in features[i]] for i in test}
+    forest = [_tree(training, rng, len(classes)) for _ in range(TREES)]
+    return {i: [_predict(forest, x, classes) for x in features[i]] for i in test}
 
 
 def _interval(correct):

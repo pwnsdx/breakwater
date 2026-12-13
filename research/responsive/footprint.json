@@ -1,0 +1,529 @@
+{
+  "shape-pilot": {
+    "sha256": "f871b2780b86139ed342a13648708060c923c9c686434763f480476993946b40",
+    "methods": {
+      "newdriver": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 24,
+        "paired": {
+          "duration": 1.0,
+          "volume": 1.0
+        },
+        "fixed": {
+          "duration": 1.0,
+          "volume": 1.0
+        },
+        "late": 1,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 108,
+        "get": {
+          "windows": 72,
+          "nonstandard": 4,
+          "any": 2,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 48,
+          "any": 17,
+          "over_two": 7
+        },
+        "within_session_percent": 60.42
+      },
+      "cushion1": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 17,
+        "paired": {
+          "duration": 1.029,
+          "volume": 1.0023
+        },
+        "fixed": {
+          "duration": 1.0295,
+          "volume": 1.0017
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 56,
+        "get": {
+          "windows": 72,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "within_session_percent": 50.0
+      },
+      "cushion2": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 19,
+        "paired": {
+          "duration": 1.064,
+          "volume": 1.002
+        },
+        "fixed": {
+          "duration": 1.0802,
+          "volume": 1.0011
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 55,
+        "get": {
+          "windows": 72,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "within_session_percent": 50.0
+      },
+      "fraction2": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 20,
+        "paired": {
+          "duration": 0.9817,
+          "volume": 1.0023
+        },
+        "fixed": {
+          "duration": 0.9817,
+          "volume": 1.0023
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 8565,
+        "get": {
+          "windows": 72,
+          "nonstandard": 3355,
+          "any": 71,
+          "over_two": 70
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 5153,
+          "any": 72,
+          "over_two": 72
+        },
+        "within_session_percent": 87.96
+      },
+      "fraction1": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 18,
+        "paired": {
+          "duration": 0.9907,
+          "volume": 1.0026
+        },
+        "fixed": {
+          "duration": 0.9914,
+          "volume": 1.0018
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 8274,
+        "get": {
+          "windows": 72,
+          "nonstandard": 3538,
+          "any": 72,
+          "over_two": 72
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 4679,
+          "any": 72,
+          "over_two": 72
+        },
+        "within_session_percent": 81.94
+      },
+      "fraction1p1": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 17,
+        "paired": {
+          "duration": 1.0143,
+          "volume": 1.0003
+        },
+        "fixed": {
+          "duration": 1.0162,
+          "volume": 1.0002
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 205,
+        "get": {
+          "windows": 72,
+          "nonstandard": 62,
+          "any": 20,
+          "over_two": 6
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 86,
+          "any": 24,
+          "over_two": 10
+        },
+        "within_session_percent": 53.47
+      },
+      "fraction2p1": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 18,
+        "paired": {
+          "duration": 1.0101,
+          "volume": 1.0009
+        },
+        "fixed": {
+          "duration": 1.0163,
+          "volume": 1.0007
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 205,
+        "get": {
+          "windows": 72,
+          "nonstandard": 72,
+          "any": 19,
+          "over_two": 8
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 76,
+          "any": 23,
+          "over_two": 8
+        },
+        "within_session_percent": 51.85
+      },
+      "fraction4": {
+        "outcomes": {
+          "complete": 24
+        },
+        "pairs": 24,
+        "same_clock": 17,
+        "paired": {
+          "duration": 0.9786,
+          "volume": 1.0025
+        },
+        "fixed": {
+          "duration": 0.9806,
+          "volume": 1.0022
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 8601,
+        "get": {
+          "windows": 72,
+          "nonstandard": 3275,
+          "any": 70,
+          "over_two": 70
+        },
+        "post": {
+          "windows": 72,
+          "nonstandard": 5269,
+          "any": 72,
+          "over_two": 72
+        },
+        "within_session_percent": 90.97
+      }
+    }
+  },
+  "shape-guard": {
+    "sha256": "5d8f4356922b48505fca1a9ebaabb2ec621d3cf86debe2efacd499d3487ecbb6",
+    "methods": {
+      "newdriver": {
+        "outcomes": {
+          "complete": 36
+        },
+        "pairs": 36,
+        "same_clock": 36,
+        "paired": {
+          "duration": 1.0,
+          "volume": 1.0
+        },
+        "fixed": {
+          "duration": 1.0,
+          "volume": 1.0
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 152,
+        "get": {
+          "windows": 108,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 108,
+          "nonstandard": 68,
+          "any": 25,
+          "over_two": 7
+        },
+        "within_session_percent": 61.57
+      },
+      "fourths1": {
+        "outcomes": {
+          "complete": 36
+        },
+        "pairs": 36,
+        "same_clock": 29,
+        "paired": {
+          "duration": 1.0106,
+          "volume": 1.0005
+        },
+        "fixed": {
+          "duration": 1.013,
+          "volume": 0.9997
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 314,
+        "get": {
+          "windows": 108,
+          "nonstandard": 88,
+          "any": 20,
+          "over_two": 10
+        },
+        "post": {
+          "windows": 108,
+          "nonstandard": 142,
+          "any": 34,
+          "over_two": 18
+        },
+        "within_session_percent": 56.64
+      },
+      "fourths2": {
+        "outcomes": {
+          "complete": 36
+        },
+        "pairs": 36,
+        "same_clock": 27,
+        "paired": {
+          "duration": 1.0174,
+          "volume": 0.9993
+        },
+        "fixed": {
+          "duration": 1.0168,
+          "volume": 0.9994
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 254,
+        "get": {
+          "windows": 108,
+          "nonstandard": 64,
+          "any": 18,
+          "over_two": 5
+        },
+        "post": {
+          "windows": 108,
+          "nonstandard": 105,
+          "any": 32,
+          "over_two": 15
+        },
+        "within_session_percent": 57.25
+      },
+      "fourths3": {
+        "outcomes": {
+          "complete": 36
+        },
+        "pairs": 36,
+        "same_clock": 27,
+        "paired": {
+          "duration": 1.0199,
+          "volume": 1.0011
+        },
+        "fixed": {
+          "duration": 1.0205,
+          "volume": 1.0008
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 233,
+        "get": {
+          "windows": 108,
+          "nonstandard": 51,
+          "any": 18,
+          "over_two": 4
+        },
+        "post": {
+          "windows": 108,
+          "nonstandard": 98,
+          "any": 26,
+          "over_two": 10
+        },
+        "within_session_percent": 54.17
+      },
+      "cushion1": {
+        "outcomes": {
+          "complete": 36
+        },
+        "pairs": 36,
+        "same_clock": 24,
+        "paired": {
+          "duration": 1.0363,
+          "volume": 0.9986
+        },
+        "fixed": {
+          "duration": 1.0356,
+          "volume": 0.9986
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 84,
+        "get": {
+          "windows": 108,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 108,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "within_session_percent": 50.0
+      }
+    }
+  },
+  "shape-limit": {
+    "sha256": "8d74c55847a6ad7d24e081edf65b7b3913d2182c3fb7b931ba9edb3b6e026d67",
+    "methods": {
+      "fastdriver": {
+        "outcomes": {
+          "complete": 30
+        },
+        "pairs": 30,
+        "same_clock": 30,
+        "paired": {
+          "duration": 1.0,
+          "volume": 1.0
+        },
+        "fixed": {
+          "duration": 1.0,
+          "volume": 1.0
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 74,
+        "get": {
+          "windows": 90,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 90,
+          "nonstandard": 4,
+          "any": 2,
+          "over_two": 0
+        },
+        "within_session_percent": 51.11
+      },
+      "residual4x4x4": {
+        "outcomes": {
+          "complete": 30
+        },
+        "pairs": 30,
+        "same_clock": 21,
+        "paired": {
+          "duration": 1.005,
+          "volume": 0.9985
+        },
+        "fixed": {
+          "duration": 1.0045,
+          "volume": 0.9985
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 74,
+        "get": {
+          "windows": 90,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 90,
+          "nonstandard": 4,
+          "any": 1,
+          "over_two": 1
+        },
+        "within_session_percent": 50.56
+      },
+      "integral0x4x4": {
+        "outcomes": {
+          "complete": 30
+        },
+        "pairs": 30,
+        "same_clock": 25,
+        "paired": {
+          "duration": 1.0154,
+          "volume": 0.9993
+        },
+        "fixed": {
+          "duration": 1.0158,
+          "volume": 0.9993
+        },
+        "late": 0,
+        "spill": 0,
+        "other_up": 0,
+        "other_down": 76,
+        "get": {
+          "windows": 90,
+          "nonstandard": 0,
+          "any": 0,
+          "over_two": 0
+        },
+        "post": {
+          "windows": 90,
+          "nonstandard": 6,
+          "any": 2,
+          "over_two": 1
+        },
+        "within_session_percent": 51.11
+      }
+    }
+  }
+}

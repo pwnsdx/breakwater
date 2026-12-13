@@ -1,0 +1,2582 @@
+{
+  "sha256": "79dc85dd5bec4961a3535425e43d244be1593a78de503a83f6e7925d81351474",
+  "period_stage": "probe",
+  "methods": {
+    "current": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          42,
+          42
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0,
+          "slowest": 1.0,
+          "service": 1.0,
+          "bulk": 1.0,
+          "volume": 1.0,
+          "ping_p95": 1.0
+        }
+      },
+      "same_probe_period": {
+        "pairs": 18,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          42,
+          42
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0,
+          "slowest": 1.0,
+          "service": 1.0,
+          "bulk": 1.0,
+          "volume": 1.0,
+          "ping_p95": 1.0
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            29,
+            29
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0,
+            "slowest": 1.0,
+            "service": 1.0,
+            "bulk": 1.0,
+            "volume": 1.0,
+            "ping_p95": 1.0
+          }
+        }
+      }
+    },
+    "repeat": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 9,
+        "faster_both": 7,
+        "other_returns": [
+          42,
+          24
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.003,
+          "slowest": 1.0029,
+          "service": 1.0097,
+          "bulk": 0.9964,
+          "volume": 0.9994,
+          "ping_p95": 0.9668
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 5,
+        "faster_both": 3,
+        "other_returns": [
+          35,
+          18
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0149,
+          "slowest": 1.0078,
+          "service": 1.0177,
+          "bulk": 1.0004,
+          "volume": 0.9964,
+          "ping_p95": 0.9852
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            7
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0034,
+            "slowest": 1.0046,
+            "service": 1.0022,
+            "bulk": 0.9964,
+            "volume": 0.9991,
+            "ping_p95": 0.8985
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 5,
+          "faster_both": 4,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9913,
+            "slowest": 1.007,
+            "service": 1.0025,
+            "bulk": 0.9945,
+            "volume": 0.9975,
+            "ping_p95": 0.9886
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            7
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.02,
+            "slowest": 0.9988,
+            "service": 1.0237,
+            "bulk": 1.0068,
+            "volume": 1.0287,
+            "ping_p95": 0.9672
+          }
+        }
+      }
+    },
+    "span3x1x10": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 15,
+        "faster_both": 3,
+        "other_returns": [
+          42,
+          34
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.884,
+          "slowest": 0.9019,
+          "service": 0.944,
+          "bulk": 1.085,
+          "volume": 1.0754,
+          "ping_p95": 0.962
+        }
+      },
+      "same_probe_period": {
+        "pairs": 15,
+        "faster_interactive": 12,
+        "faster_both": 1,
+        "other_returns": [
+          38,
+          30
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9324,
+          "slowest": 0.9071,
+          "service": 0.9478,
+          "bulk": 1.0959,
+          "volume": 1.0809,
+          "ping_p95": 0.9696
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            19
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0011,
+            "slowest": 1.0155,
+            "service": 1.0065,
+            "bulk": 1.0378,
+            "volume": 1.0584,
+            "ping_p95": 0.966
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 9,
+          "faster_both": 1,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8759,
+            "slowest": 0.8609,
+            "service": 0.9402,
+            "bulk": 1.1209,
+            "volume": 1.0453,
+            "ping_p95": 0.9696
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            4
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.7945,
+            "slowest": 0.8124,
+            "service": 0.8426,
+            "bulk": 1.0959,
+            "volume": 1.165,
+            "ping_p95": 0.9013
+          }
+        }
+      }
+    },
+    "span7x1x10": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 13,
+        "faster_both": 7,
+        "other_returns": [
+          42,
+          32
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9498,
+          "slowest": 0.9507,
+          "service": 0.9615,
+          "bulk": 0.9985,
+          "volume": 1.0414,
+          "ping_p95": 0.9677
+        }
+      },
+      "same_probe_period": {
+        "pairs": 13,
+        "faster_interactive": 9,
+        "faster_both": 3,
+        "other_returns": [
+          36,
+          27
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9665,
+          "slowest": 0.9644,
+          "service": 0.9786,
+          "bulk": 1.003,
+          "volume": 1.0071,
+          "ping_p95": 0.9935
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            17
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0045,
+            "slowest": 0.975,
+            "service": 1.0023,
+            "bulk": 0.9984,
+            "volume": 1.0341,
+            "ping_p95": 0.9881
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 8,
+          "faster_both": 5,
+          "other_returns": [
+            11,
+            12
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8741,
+            "slowest": 0.8594,
+            "service": 0.9298,
+            "bulk": 0.9974,
+            "volume": 1.0123,
+            "ping_p95": 0.9527
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 2,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8676,
+            "slowest": 0.8451,
+            "service": 0.8766,
+            "bulk": 1.1844,
+            "volume": 1.1296,
+            "ping_p95": 0.9344
+          }
+        }
+      }
+    },
+    "span10x1x10": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 12,
+        "faster_both": 6,
+        "other_returns": [
+          42,
+          24
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9562,
+          "slowest": 0.9538,
+          "service": 0.9799,
+          "bulk": 1.0008,
+          "volume": 1.0201,
+          "ping_p95": 0.9437
+        }
+      },
+      "same_probe_period": {
+        "pairs": 13,
+        "faster_interactive": 8,
+        "faster_both": 2,
+        "other_returns": [
+          36,
+          20
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9857,
+          "slowest": 0.96,
+          "service": 0.9871,
+          "bulk": 1.0053,
+          "volume": 1.0061,
+          "ping_p95": 0.9722
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 4,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            12
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9901,
+            "slowest": 0.9638,
+            "service": 0.9946,
+            "bulk": 0.9978,
+            "volume": 1.0037,
+            "ping_p95": 0.8922
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 6,
+          "faster_both": 4,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.941,
+            "slowest": 0.9056,
+            "service": 0.9577,
+            "bulk": 0.999,
+            "volume": 1.0266,
+            "ping_p95": 0.9722
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 2,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9576,
+            "slowest": 0.906,
+            "service": 0.9547,
+            "bulk": 1.1412,
+            "volume": 1.1002,
+            "ping_p95": 1.0652
+          }
+        }
+      }
+    },
+    "span5x0x10": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 14,
+        "faster_both": 6,
+        "other_returns": [
+          42,
+          25
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9373,
+          "slowest": 0.9645,
+          "service": 0.9647,
+          "bulk": 1.0017,
+          "volume": 1.0364,
+          "ping_p95": 0.9194
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 9,
+        "faster_both": 2,
+        "other_returns": [
+          35,
+          17
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.967,
+          "slowest": 0.9693,
+          "service": 0.9817,
+          "bulk": 1.0135,
+          "volume": 1.0165,
+          "ping_p95": 0.973
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            12
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0191,
+            "slowest": 1.0208,
+            "service": 1.0109,
+            "bulk": 0.9908,
+            "volume": 1.0035,
+            "ping_p95": 0.949
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 9,
+          "faster_both": 3,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8356,
+            "slowest": 0.7906,
+            "service": 0.9236,
+            "bulk": 1.0193,
+            "volume": 1.0541,
+            "ping_p95": 0.8392
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8275,
+            "slowest": 0.7866,
+            "service": 0.8685,
+            "bulk": 1.0907,
+            "volume": 1.1946,
+            "ping_p95": 0.9146
+          }
+        }
+      }
+    },
+    "span5x2x8": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 14,
+        "faster_both": 7,
+        "other_returns": [
+          42,
+          29
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9631,
+          "slowest": 0.9632,
+          "service": 0.9881,
+          "bulk": 1.0028,
+          "volume": 1.0447,
+          "ping_p95": 0.9579
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 9,
+        "faster_both": 3,
+        "other_returns": [
+          35,
+          21
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9737,
+          "slowest": 0.9731,
+          "service": 0.993,
+          "bulk": 1.0265,
+          "volume": 1.0175,
+          "ping_p95": 0.9832
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            16
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9886,
+            "slowest": 0.9844,
+            "service": 0.9951,
+            "bulk": 1.011,
+            "volume": 1.0447,
+            "ping_p95": 0.9425
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 8,
+          "faster_both": 5,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9538,
+            "slowest": 0.9218,
+            "service": 0.9931,
+            "bulk": 0.9951,
+            "volume": 1.0098,
+            "ping_p95": 0.9348
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8594,
+            "slowest": 0.9045,
+            "service": 0.8674,
+            "bulk": 1.1651,
+            "volume": 1.1153,
+            "ping_p95": 0.9903
+          }
+        }
+      }
+    },
+    "lead": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 6,
+        "faster_both": 6,
+        "other_returns": [
+          42,
+          24
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0411,
+          "slowest": 1.067,
+          "service": 1.0281,
+          "bulk": 0.9513,
+          "volume": 0.9613,
+          "ping_p95": 1.0214
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 3,
+        "faster_both": 3,
+        "other_returns": [
+          18,
+          11
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0411,
+          "slowest": 1.0767,
+          "service": 1.0281,
+          "bulk": 0.9513,
+          "volume": 0.9613,
+          "ping_p95": 1.0298
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.039,
+            "slowest": 1.0246,
+            "service": 1.0418,
+            "bulk": 0.8444,
+            "volume": 0.8662,
+            "ping_p95": 0.978
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 4,
+          "faster_both": 4,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0403,
+            "slowest": 1.0583,
+            "service": 1.0103,
+            "bulk": 0.9766,
+            "volume": 0.9809,
+            "ping_p95": 1.0181
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.2136,
+            "slowest": 1.1783,
+            "service": 1.0647,
+            "bulk": 0.954,
+            "volume": 0.9105,
+            "ping_p95": 1.1496
+          }
+        }
+      }
+    },
+    "span4x1x12_lead": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 7,
+        "faster_both": 5,
+        "other_returns": [
+          42,
+          20
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0165,
+          "slowest": 0.9957,
+          "service": 0.9704,
+          "bulk": 0.9755,
+          "volume": 0.998,
+          "ping_p95": 1.002
+        }
+      },
+      "same_probe_period": {
+        "pairs": 11,
+        "faster_interactive": 4,
+        "faster_both": 2,
+        "other_returns": [
+          34,
+          14
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0132,
+          "slowest": 0.9882,
+          "service": 0.9624,
+          "bulk": 0.9825,
+          "volume": 0.9836,
+          "ping_p95": 1.0091
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            8
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0382,
+            "slowest": 1.1088,
+            "service": 1.0352,
+            "bulk": 0.8601,
+            "volume": 0.9182,
+            "ping_p95": 0.9965
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 4,
+          "faster_both": 3,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0132,
+            "slowest": 0.9803,
+            "service": 0.9536,
+            "bulk": 0.9905,
+            "volume": 0.9998,
+            "ping_p95": 1.0156
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 2,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9899,
+            "slowest": 0.9882,
+            "service": 0.8928,
+            "bulk": 1.2084,
+            "volume": 1.0882,
+            "ping_p95": 0.8822
+          }
+        }
+      }
+    },
+    "inflight": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 1,
+        "faster_both": 1,
+        "other_returns": [
+          42,
+          17
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.5016,
+          "slowest": 1.6421,
+          "service": 1.4029,
+          "bulk": 0.8537,
+          "volume": 0.8761,
+          "ping_p95": 1.173
+        }
+      },
+      "same_probe_period": {
+        "pairs": 14,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          20,
+          13
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.523,
+          "slowest": 1.6505,
+          "service": 1.4396,
+          "bulk": 0.8693,
+          "volume": 0.8759,
+          "ping_p95": 1.2104
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            5
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.1441,
+            "slowest": 1.2924,
+            "service": 1.1004,
+            "bulk": 0.8877,
+            "volume": 0.8975,
+            "ping_p95": 1.1762
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.5216,
+            "slowest": 1.7461,
+            "service": 1.5921,
+            "bulk": 0.7867,
+            "volume": 0.8299,
+            "ping_p95": 1.3068
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.5245,
+            "slowest": 1.6372,
+            "service": 1.4098,
+            "bulk": 0.9075,
+            "volume": 0.9136,
+            "ping_p95": 1.1467
+          }
+        }
+      }
+    },
+    "fair2x12x30x1": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 3,
+        "faster_both": 2,
+        "other_returns": [
+          42,
+          15
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.1237,
+          "slowest": 1.1522,
+          "service": 1.1245,
+          "bulk": 0.8942,
+          "volume": 0.9208,
+          "ping_p95": 1.0017
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 2,
+        "faster_both": 1,
+        "other_returns": [
+          32,
+          10
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.1127,
+          "slowest": 1.1004,
+          "service": 1.1073,
+          "bulk": 0.8942,
+          "volume": 0.8967,
+          "ping_p95": 0.9982
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            4
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0259,
+            "slowest": 0.9967,
+            "service": 1.0034,
+            "bulk": 0.8932,
+            "volume": 0.9272,
+            "ping_p95": 0.8987
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.2252,
+            "slowest": 1.3585,
+            "service": 1.2279,
+            "bulk": 0.8975,
+            "volume": 0.907,
+            "ping_p95": 1.0645
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.3996,
+            "slowest": 1.445,
+            "service": 1.274,
+            "bulk": 0.8909,
+            "volume": 0.9346,
+            "ping_p95": 0.9861
+          }
+        }
+      }
+    },
+    "fair4x14x30x2": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 1,
+        "faster_both": 1,
+        "other_returns": [
+          42,
+          31
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.1423,
+          "slowest": 1.1826,
+          "service": 1.1466,
+          "bulk": 0.8627,
+          "volume": 0.9202,
+          "ping_p95": 1.0078
+        }
+      },
+      "same_probe_period": {
+        "pairs": 13,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          33,
+          18
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.1976,
+          "slowest": 1.3672,
+          "service": 1.199,
+          "bulk": 0.8756,
+          "volume": 0.8946,
+          "ping_p95": 1.038
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            17
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0484,
+            "slowest": 1.0796,
+            "service": 1.0321,
+            "bulk": 0.8467,
+            "volume": 0.9518,
+            "ping_p95": 1.0092
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.2222,
+            "slowest": 1.4259,
+            "service": 1.2557,
+            "bulk": 0.8756,
+            "volume": 0.9383,
+            "ping_p95": 1.038
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.3574,
+            "slowest": 1.4384,
+            "service": 1.2567,
+            "bulk": 0.8534,
+            "volume": 0.9021,
+            "ping_p95": 0.9855
+          }
+        }
+      }
+    },
+    "fair7x14x30x2": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 2,
+        "faster_both": 2,
+        "other_returns": [
+          42,
+          22
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.26,
+          "slowest": 1.2873,
+          "service": 1.2099,
+          "bulk": 0.8487,
+          "volume": 0.8872,
+          "ping_p95": 1.0264
+        }
+      },
+      "same_probe_period": {
+        "pairs": 14,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          37,
+          17
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.3091,
+          "slowest": 1.3679,
+          "service": 1.2356,
+          "bulk": 0.8618,
+          "volume": 0.876,
+          "ping_p95": 1.0414
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0122,
+            "slowest": 0.9837,
+            "service": 1.0103,
+            "bulk": 0.8396,
+            "volume": 0.9075,
+            "ping_p95": 0.8823
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.3401,
+            "slowest": 1.465,
+            "service": 1.239,
+            "bulk": 0.8793,
+            "volume": 0.885,
+            "ping_p95": 1.0504
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.3586,
+            "slowest": 1.4135,
+            "service": 1.3463,
+            "bulk": 0.8469,
+            "volume": 0.8893,
+            "ping_p95": 1.0537
+          }
+        }
+      }
+    },
+    "fair7x14x30x0": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 1,
+        "faster_both": 1,
+        "other_returns": [
+          42,
+          30
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.3108,
+          "slowest": 1.37,
+          "service": 1.2442,
+          "bulk": 0.8474,
+          "volume": 0.8626,
+          "ping_p95": 1.0085
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          35,
+          23
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.3108,
+          "slowest": 1.2687,
+          "service": 1.2553,
+          "bulk": 0.8531,
+          "volume": 0.861,
+          "ping_p95": 1.0211
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            13
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0172,
+            "slowest": 1.0124,
+            "service": 1.0204,
+            "bulk": 0.8174,
+            "volume": 0.8931,
+            "ping_p95": 0.9242
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            15
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.3233,
+            "slowest": 1.6195,
+            "service": 1.3062,
+            "bulk": 0.8519,
+            "volume": 0.8607,
+            "ping_p95": 1.0968
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.3573,
+            "slowest": 1.3826,
+            "service": 1.3268,
+            "bulk": 0.8755,
+            "volume": 0.8975,
+            "ping_p95": 1.0265
+          }
+        }
+      }
+    },
+    "fair10x18x32x1": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 2,
+        "faster_both": 2,
+        "other_returns": [
+          42,
+          26
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.3717,
+          "slowest": 1.4813,
+          "service": 1.3013,
+          "bulk": 0.8512,
+          "volume": 0.8574,
+          "ping_p95": 1.0329
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          34,
+          19
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.3571,
+          "slowest": 1.4616,
+          "service": 1.3013,
+          "bulk": 0.8512,
+          "volume": 0.8574,
+          "ping_p95": 1.0329
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            13
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0068,
+            "slowest": 0.9775,
+            "service": 1.0055,
+            "bulk": 0.8179,
+            "volume": 0.8775,
+            "ping_p95": 0.9005
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.5356,
+            "slowest": 1.7043,
+            "service": 1.378,
+            "bulk": 0.8607,
+            "volume": 0.8468,
+            "ping_p95": 1.2104
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.6179,
+            "slowest": 1.6972,
+            "service": 1.4257,
+            "bulk": 0.8552,
+            "volume": 0.8593,
+            "ping_p95": 1.0727
+          }
+        }
+      }
+    },
+    "fair12x22x32x2": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 2,
+        "faster_both": 2,
+        "other_returns": [
+          42,
+          26
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.3019,
+          "slowest": 1.4201,
+          "service": 1.2544,
+          "bulk": 0.8391,
+          "volume": 0.8601,
+          "ping_p95": 1.0518
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 0,
+        "faster_both": 0,
+        "other_returns": [
+          35,
+          17
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.4389,
+          "slowest": 1.4201,
+          "service": 1.3251,
+          "bulk": 0.8451,
+          "volume": 0.8521,
+          "ping_p95": 1.0663
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            14
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0152,
+            "slowest": 1.0218,
+            "service": 1.0156,
+            "bulk": 0.8187,
+            "volume": 0.8886,
+            "ping_p95": 0.9836
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.5256,
+            "slowest": 1.6542,
+            "service": 1.3605,
+            "bulk": 0.8378,
+            "volume": 0.8579,
+            "ping_p95": 1.0682
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.6187,
+            "slowest": 1.4818,
+            "service": 1.4119,
+            "bulk": 0.8413,
+            "volume": 0.8572,
+            "ping_p95": 1.0644
+          }
+        }
+      }
+    },
+    "fair7x14x32x2_halfshare": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 6,
+        "faster_both": 3,
+        "other_returns": [
+          42,
+          21
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0528,
+          "slowest": 1.0985,
+          "service": 1.0313,
+          "bulk": 0.9362,
+          "volume": 0.9577,
+          "ping_p95": 1.0295
+        }
+      },
+      "same_probe_period": {
+        "pairs": 11,
+        "faster_interactive": 3,
+        "faster_both": 1,
+        "other_returns": [
+          33,
+          15
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0383,
+          "slowest": 1.0946,
+          "service": 1.0339,
+          "bulk": 0.9373,
+          "volume": 0.9487,
+          "ping_p95": 1.0223
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0316,
+            "slowest": 1.0748,
+            "service": 1.0136,
+            "bulk": 0.9168,
+            "volume": 0.9105,
+            "ping_p95": 1.033
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 3,
+          "faster_both": 2,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.188,
+            "slowest": 1.2166,
+            "service": 1.0673,
+            "bulk": 0.9373,
+            "volume": 0.9517,
+            "ping_p95": 1.0366
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 1,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0672,
+            "slowest": 1.0326,
+            "service": 1.0033,
+            "bulk": 0.9641,
+            "volume": 1.0035,
+            "ping_p95": 1.0223
+          }
+        }
+      }
+    },
+    "fair7x16x32x2_instant": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 9,
+        "faster_both": 5,
+        "other_returns": [
+          42,
+          33
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9978,
+          "slowest": 0.9988,
+          "service": 0.9892,
+          "bulk": 0.9749,
+          "volume": 1.0055,
+          "ping_p95": 0.994
+        }
+      },
+      "same_probe_period": {
+        "pairs": 15,
+        "faster_interactive": 6,
+        "faster_both": 2,
+        "other_returns": [
+          38,
+          21
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.007,
+          "slowest": 1.0019,
+          "service": 0.9924,
+          "bulk": 0.9888,
+          "volume": 0.9932,
+          "ping_p95": 1.0093
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 3,
+          "other_returns": [
+            29,
+            20
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0002,
+            "slowest": 0.994,
+            "service": 1.0074,
+            "bulk": 0.9777,
+            "volume": 1.0387,
+            "ping_p95": 0.9416
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0105,
+            "slowest": 1.0285,
+            "service": 0.986,
+            "bulk": 0.9748,
+            "volume": 0.9801,
+            "ping_p95": 1.0467
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9044,
+            "slowest": 0.9751,
+            "service": 0.9172,
+            "bulk": 1.0222,
+            "volume": 1.0463,
+            "ping_p95": 1.002
+          }
+        }
+      }
+    },
+    "await18x14x0x0": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 14,
+        "faster_both": 5,
+        "other_returns": [
+          42,
+          23
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.934,
+          "slowest": 0.909,
+          "service": 0.9791,
+          "bulk": 1.0012,
+          "volume": 1.0126,
+          "ping_p95": 0.9392
+        }
+      },
+      "same_probe_period": {
+        "pairs": 14,
+        "faster_interactive": 11,
+        "faster_both": 3,
+        "other_returns": [
+          37,
+          20
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9585,
+          "slowest": 0.9397,
+          "service": 0.9856,
+          "bulk": 1.0057,
+          "volume": 1.0087,
+          "ping_p95": 0.9502
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 4,
+          "faster_both": 3,
+          "other_returns": [
+            29,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9906,
+            "slowest": 0.9824,
+            "service": 0.9939,
+            "bulk": 0.9601,
+            "volume": 0.996,
+            "ping_p95": 0.9291
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 7,
+          "faster_both": 2,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8483,
+            "slowest": 0.861,
+            "service": 0.9737,
+            "bulk": 1.0035,
+            "volume": 1.0105,
+            "ping_p95": 0.9608
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8049,
+            "slowest": 0.8875,
+            "service": 0.9113,
+            "bulk": 1.0454,
+            "volume": 1.0969,
+            "ping_p95": 0.9306
+          }
+        }
+      }
+    },
+    "await18x20x18x1": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 14,
+        "faster_both": 4,
+        "other_returns": [
+          42,
+          27
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8627,
+          "slowest": 0.9181,
+          "service": 0.9636,
+          "bulk": 1.0104,
+          "volume": 1.0195,
+          "ping_p95": 0.9693
+        }
+      },
+      "same_probe_period": {
+        "pairs": 15,
+        "faster_interactive": 12,
+        "faster_both": 2,
+        "other_returns": [
+          38,
+          19
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8743,
+          "slowest": 0.9158,
+          "service": 0.9732,
+          "bulk": 1.0202,
+          "volume": 1.0173,
+          "ping_p95": 0.9733
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            16
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0136,
+            "slowest": 1.0015,
+            "service": 1.0121,
+            "bulk": 0.9841,
+            "volume": 0.9906,
+            "ping_p95": 0.966
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 9,
+          "faster_both": 1,
+          "other_returns": [
+            11,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8481,
+            "slowest": 0.8247,
+            "service": 0.9539,
+            "bulk": 1.0204,
+            "volume": 1.0202,
+            "ping_p95": 0.9653
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.7566,
+            "slowest": 0.7537,
+            "service": 0.8205,
+            "bulk": 1.1238,
+            "volume": 1.1431,
+            "ping_p95": 0.9733
+          }
+        }
+      }
+    },
+    "await24x20x22x0": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 16,
+        "faster_both": 3,
+        "other_returns": [
+          42,
+          25
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8936,
+          "slowest": 0.916,
+          "service": 0.9794,
+          "bulk": 1.0249,
+          "volume": 1.0285,
+          "ping_p95": 0.9353
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 11,
+        "faster_both": 1,
+        "other_returns": [
+          35,
+          21
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9189,
+          "slowest": 0.9361,
+          "service": 0.9794,
+          "bulk": 1.0264,
+          "volume": 1.0231,
+          "ping_p95": 0.9747
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 4,
+          "faster_both": 1,
+          "other_returns": [
+            29,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9855,
+            "slowest": 0.9767,
+            "service": 0.9863,
+            "bulk": 1.0019,
+            "volume": 1.0384,
+            "ping_p95": 0.8925
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 9,
+          "faster_both": 2,
+          "other_returns": [
+            11,
+            12
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8782,
+            "slowest": 0.9006,
+            "service": 0.9851,
+            "bulk": 1.0257,
+            "volume": 1.0105,
+            "ping_p95": 0.9718
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.7436,
+            "slowest": 0.7211,
+            "service": 0.8482,
+            "bulk": 1.1605,
+            "volume": 1.2195,
+            "ping_p95": 0.925
+          }
+        }
+      }
+    },
+    "await32x20x20x1": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 14,
+        "faster_both": 5,
+        "other_returns": [
+          42,
+          33
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8556,
+          "slowest": 0.8489,
+          "service": 0.9603,
+          "bulk": 1.0138,
+          "volume": 1.0196,
+          "ping_p95": 0.9722
+        }
+      },
+      "same_probe_period": {
+        "pairs": 13,
+        "faster_interactive": 11,
+        "faster_both": 2,
+        "other_returns": [
+          17,
+          21
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8619,
+          "slowest": 0.8843,
+          "service": 0.97,
+          "bulk": 1.0214,
+          "volume": 1.0202,
+          "ping_p95": 0.9821
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            20
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0068,
+            "slowest": 1.0639,
+            "service": 1.0236,
+            "bulk": 1.0061,
+            "volume": 0.9746,
+            "ping_p95": 1.0169
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 8,
+          "faster_both": 2,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8436,
+            "slowest": 0.8022,
+            "service": 0.9506,
+            "bulk": 1.0062,
+            "volume": 1.0239,
+            "ping_p95": 0.9624
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8201,
+            "slowest": 0.7476,
+            "service": 0.8344,
+            "bulk": 1.1983,
+            "volume": 1.172,
+            "ping_p95": 0.9416
+          }
+        }
+      }
+    },
+    "await32x0x18x1": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 11,
+        "faster_both": 7,
+        "other_returns": [
+          42,
+          34
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9363,
+          "slowest": 0.9952,
+          "service": 0.9717,
+          "bulk": 0.992,
+          "volume": 1.0152,
+          "ping_p95": 0.9762
+        }
+      },
+      "same_probe_period": {
+        "pairs": 13,
+        "faster_interactive": 7,
+        "faster_both": 3,
+        "other_returns": [
+          36,
+          30
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9698,
+          "slowest": 1.0362,
+          "service": 1.0043,
+          "bulk": 0.998,
+          "volume": 0.9964,
+          "ping_p95": 1.0037
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 2,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            20
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0358,
+            "slowest": 1.0556,
+            "service": 1.0462,
+            "bulk": 0.9905,
+            "volume": 0.9898,
+            "ping_p95": 0.9724
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 7,
+          "faster_both": 4,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9088,
+            "slowest": 0.9125,
+            "service": 0.9352,
+            "bulk": 0.9904,
+            "volume": 1.0202,
+            "ping_p95": 0.969
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 2,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9227,
+            "slowest": 1.0464,
+            "service": 0.9,
+            "bulk": 1.0479,
+            "volume": 1.0902,
+            "ping_p95": 1.029
+          }
+        }
+      }
+    },
+    "await42x24x22x1_choose": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 17,
+        "faster_both": 7,
+        "other_returns": [
+          42,
+          35
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.8604,
+          "slowest": 0.8523,
+          "service": 0.954,
+          "bulk": 1.0165,
+          "volume": 1.0216,
+          "ping_p95": 0.938
+        }
+      },
+      "same_probe_period": {
+        "pairs": 11,
+        "faster_interactive": 10,
+        "faster_both": 4,
+        "other_returns": [
+          34,
+          22
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9075,
+          "slowest": 0.9322,
+          "service": 0.9905,
+          "bulk": 1.0147,
+          "volume": 1.019,
+          "ping_p95": 0.9446
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 5,
+          "faster_both": 4,
+          "other_returns": [
+            29,
+            21
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9851,
+            "slowest": 0.9833,
+            "service": 0.9905,
+            "bulk": 0.9763,
+            "volume": 0.9821,
+            "ping_p95": 0.9082
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 9,
+          "faster_both": 3,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8442,
+            "slowest": 0.8103,
+            "service": 0.9479,
+            "bulk": 1.0235,
+            "volume": 1.0275,
+            "ping_p95": 0.9429
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.7953,
+            "slowest": 0.7131,
+            "service": 0.8089,
+            "bulk": 1.188,
+            "volume": 1.1635,
+            "ping_p95": 1.0825
+          }
+        }
+      }
+    },
+    "await22x8x18x0_choose_round": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 14,
+        "faster_both": 7,
+        "other_returns": [
+          42,
+          35
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9338,
+          "slowest": 0.9711,
+          "service": 0.9688,
+          "bulk": 0.9989,
+          "volume": 1.002,
+          "ping_p95": 0.9869
+        }
+      },
+      "same_probe_period": {
+        "pairs": 10,
+        "faster_interactive": 8,
+        "faster_both": 2,
+        "other_returns": [
+          30,
+          24
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9655,
+          "slowest": 0.9889,
+          "service": 0.9742,
+          "bulk": 1.0188,
+          "volume": 0.9967,
+          "ping_p95": 1.0125
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 4,
+          "faster_both": 3,
+          "other_returns": [
+            29,
+            22
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9916,
+            "slowest": 0.9711,
+            "service": 0.9887,
+            "bulk": 0.9696,
+            "volume": 0.985,
+            "ping_p95": 0.9869
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 7,
+          "faster_both": 3,
+          "other_returns": [
+            11,
+            11
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.964,
+            "slowest": 1.0023,
+            "service": 0.9604,
+            "bulk": 1.0161,
+            "volume": 1.0043,
+            "ping_p95": 1.0146
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 3,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.826,
+            "slowest": 0.8022,
+            "service": 0.8911,
+            "bulk": 1.0868,
+            "volume": 1.0734,
+            "ping_p95": 0.9687
+          }
+        }
+      }
+    },
+    "choose": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 11,
+        "faster_both": 6,
+        "other_returns": [
+          42,
+          28
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9898,
+          "slowest": 0.9701,
+          "service": 0.9977,
+          "bulk": 0.9992,
+          "volume": 1.0023,
+          "ping_p95": 0.9734
+        }
+      },
+      "same_probe_period": {
+        "pairs": 13,
+        "faster_interactive": 7,
+        "faster_both": 2,
+        "other_returns": [
+          36,
+          23
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9943,
+          "slowest": 0.9761,
+          "service": 1.0017,
+          "bulk": 1.0052,
+          "volume": 1.0015,
+          "ping_p95": 0.9845
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 3,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            17
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9975,
+            "slowest": 0.9599,
+            "service": 0.9812,
+            "bulk": 0.9818,
+            "volume": 0.9967,
+            "ping_p95": 0.9117
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 7,
+          "faster_both": 3,
+          "other_returns": [
+            11,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9728,
+            "slowest": 0.9724,
+            "service": 1.0009,
+            "bulk": 1.0052,
+            "volume": 1.0029,
+            "ping_p95": 0.9881
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            2
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.1013,
+            "slowest": 1.006,
+            "service": 1.0428,
+            "bulk": 1.0107,
+            "volume": 1.0101,
+            "ping_p95": 0.9713
+          }
+        }
+      }
+    },
+    "round": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 6,
+        "faster_both": 6,
+        "other_returns": [
+          42,
+          22
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0605,
+          "slowest": 1.1027,
+          "service": 1.054,
+          "bulk": 0.9661,
+          "volume": 0.9449,
+          "ping_p95": 1.023
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 4,
+        "faster_both": 4,
+        "other_returns": [
+          32,
+          14
+        ],
+        "paired_median_ratios": {
+          "foreground": 1.0528,
+          "slowest": 1.0962,
+          "service": 1.0378,
+          "bulk": 0.9513,
+          "volume": 0.9555,
+          "ping_p95": 1.0207
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 5,
+          "faster_both": 5,
+          "other_returns": [
+            29,
+            9
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9929,
+            "slowest": 0.9638,
+            "service": 0.9918,
+            "bulk": 0.9283,
+            "volume": 0.9831,
+            "ping_p95": 0.9109
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.0839,
+            "slowest": 1.133,
+            "service": 1.0692,
+            "bulk": 0.9453,
+            "volume": 0.9431,
+            "ping_p95": 1.0403
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 0,
+          "faster_both": 0,
+          "other_returns": [
+            2,
+            3
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.2834,
+            "slowest": 1.2377,
+            "service": 1.1802,
+            "bulk": 1.128,
+            "volume": 0.9164,
+            "ping_p95": 1.073
+          }
+        }
+      }
+    },
+    "await18x8x18x0": {
+      "outcomes": {
+        "complete": 18
+      },
+      "all": {
+        "pairs": 18,
+        "faster_interactive": 13,
+        "faster_both": 4,
+        "other_returns": [
+          42,
+          34
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9179,
+          "slowest": 0.9305,
+          "service": 0.9869,
+          "bulk": 1.0233,
+          "volume": 1.0188,
+          "ping_p95": 0.9575
+        }
+      },
+      "same_probe_period": {
+        "pairs": 12,
+        "faster_interactive": 9,
+        "faster_both": 1,
+        "other_returns": [
+          35,
+          28
+        ],
+        "paired_median_ratios": {
+          "foreground": 0.9338,
+          "slowest": 0.9454,
+          "service": 0.9887,
+          "bulk": 1.0233,
+          "volume": 1.0188,
+          "ping_p95": 0.9575
+        }
+      },
+      "by_direction": {
+        "up": {
+          "pairs": 6,
+          "faster_interactive": 4,
+          "faster_both": 2,
+          "other_returns": [
+            29,
+            19
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.9836,
+            "slowest": 0.9621,
+            "service": 0.9911,
+            "bulk": 1.0127,
+            "volume": 1.0316,
+            "ping_p95": 0.9485
+          }
+        },
+        "down": {
+          "pairs": 9,
+          "faster_interactive": 8,
+          "faster_both": 1,
+          "other_returns": [
+            11,
+            10
+          ],
+          "paired_median_ratios": {
+            "foreground": 0.8607,
+            "slowest": 0.8976,
+            "service": 0.9697,
+            "bulk": 1.0263,
+            "volume": 1.018,
+            "ping_p95": 0.9545
+          }
+        },
+        "duplex": {
+          "pairs": 3,
+          "faster_interactive": 1,
+          "faster_both": 1,
+          "other_returns": [
+            2,
+            5
+          ],
+          "paired_median_ratios": {
+            "foreground": 1.5621,
+            "slowest": 1.4671,
+            "service": 1.3062,
+            "bulk": 0.971,
+            "volume": 0.9706,
+            "ping_p95": 1.1997
+          }
+        }
+      }
+    }
+  }
+}
