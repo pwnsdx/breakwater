@@ -434,7 +434,9 @@ fn omitted_controls_and_partial_reads_never_overstate_resident_cover() {
                     .sum::<usize>();
                 assert!(extra <= resident);
                 if cursor == 0 {
-                    assert_eq!(extra, (2 * q).saturating_sub(ignored));
+                    // A control exactly one quantum long must also be
+                    // debited by the full-length proof.
+                    assert_eq!(extra, if ignored == q { q } else { 2 * q });
                 }
                 if cursor < data.len() {
                     assert!(input.consume(&data[cursor..=cursor]).is_empty());
@@ -443,6 +445,165 @@ fn omitted_controls_and_partial_reads_never_overstate_resident_cover() {
             }
         }
     }
+}
+
+#[test]
+fn delayed_feedback_stays_below_the_exact_authenticated_cover_suffix() {
+    // The test knows the actual frame offsets. The relay sees a length
+    // prefix on TCP and a separate, possibly delayed stream of feedback
+    // with an arbitrary number of omitted control records.
+    let mut seed = 0x4a19_eee3_u32;
+    let mut draw = |n: usize| {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        (seed >> 8) as usize % n
+    };
+    for _ in 0..256 {
+        let mut shape = calibrate_for(Cadence::Responsive, 30, 0).unwrap();
+        let ctrl = &mut shape.controller;
+        let input = &mut shape.ingress;
+        let q = ctrl.cadence().bytes();
+        let mut data = Vec::new();
+        let mut records = Vec::new();
+        for _ in 0..5 {
+            ctrl.paced_slot(ctrl.next_ms(), 0).unwrap().unwrap();
+            let ip = if draw(2) == 0 { q } else { 46 + draw(q) };
+            let control = if draw(3) == 0 { q } else { 3 + draw(2 * q) };
+            let mut frames = [(q, Some(true)), (ip, Some(false)), (control, None)];
+            frames.rotate_left(draw(3));
+            for (size, kind) in frames {
+                data.extend_from_slice(&((size - 2) as u16).to_be_bytes());
+                data.resize(data.len() + size - 2, 0);
+                if let Some(cover) = kind {
+                    records.push((data.len(), size, cover));
+                }
+            }
+        }
+        let (mut cursor, mut passed, mut reported) = (0, 0, 0);
+        while cursor < data.len() {
+            let end = (cursor + 1 + draw(q)).min(data.len());
+            let unread = input.consume(&data[cursor..end]);
+            assert_eq!(unread.len(), end.saturating_sub(passed));
+            passed = passed.max(end);
+            cursor = end;
+            input.settle(ctrl, ctrl.next_ms()).unwrap();
+
+            let extent = draw(input.preview_limit(ctrl) + 1);
+            let limit = (cursor + extent).min(data.len());
+            passed += input.preview(&data[cursor..limit]).len();
+            assert!(passed <= data.len());
+            while let Some(&(end, size, cover)) = records.get(reported) {
+                if end > passed || (cursor != data.len() && draw(3) == 0) {
+                    break;
+                }
+                input
+                    .authenticated(ctrl, ctrl.next_ms(), size, cover)
+                    .unwrap();
+                reported += 1;
+            }
+            let exact = records[..reported]
+                .iter()
+                .filter(|(_, _, cover)| *cover)
+                .map(|&(end, n, _)| end.saturating_sub(cursor).min(n))
+                .sum::<usize>();
+            let extra = input.preview_limit(ctrl) - ctrl.preview_limit();
+            assert!(extra <= exact);
+        }
+        assert_eq!(reported, records.len());
+        assert_eq!(input.preview_ip(), 0);
+        assert_eq!(input.preview_limit(ctrl), ctrl.preview_limit());
+    }
+}
+
+#[test]
+fn repeated_short_controls_and_split_lengths_keep_only_verified_cover_visible() {
+    let mut shape = calibrate_for(Cadence::Responsive, 30, 0).unwrap();
+    let ctrl = &mut shape.controller;
+    let input = &mut shape.ingress;
+    let q = ctrl.cadence().bytes();
+    let frame = |size: usize| {
+        let mut bytes = vec![0; size];
+        bytes[..2].copy_from_slice(&((size - 2) as u16).to_be_bytes());
+        bytes
+    };
+    for _ in 0..3 {
+        ctrl.paced_slot(ctrl.next_ms(), 0).unwrap().unwrap();
+    }
+    // Omitted records can be much larger than the forwarded prefix.
+    for byte in frame(517).repeat(100) {
+        input.handshake(&[byte]);
+    }
+    let data = [frame(q), frame(48), frame(q), frame(q), frame(q)].concat();
+    let base = ctrl.preview_limit();
+    for end in 1..=data.len() {
+        input.preview(&data[..end]);
+        assert_eq!(input.preview_limit(ctrl), base);
+    }
+    for (size, cover) in [(q, true), (48, false), (q, false), (q, true), (q, true)] {
+        input
+            .authenticated(ctrl, ctrl.next_ms(), size, cover)
+            .unwrap();
+    }
+    assert_eq!(input.preview_limit(ctrl), base + 3 * q);
+    assert_eq!(input.preview_ip(), q + 48);
+    let mut start = 0;
+    for (end, extension) in [
+        (1, 3 * q - 1),
+        (2, 2 * q),
+        (q, 2 * q),
+        (q + 1, 2 * q - 1),
+        (q + 2, 2 * q),
+        (q + 48, 2 * q),
+        (q + 50, q),
+        (2 * q + 47, q),
+        // Retiring the full-size IP record accounts for one header.
+        // Only the two authenticated cover records remain.
+        (2 * q + 48, 2 * q),
+        (2 * q + 49, 2 * q - 1),
+        (2 * q + 50, q),
+        (data.len(), 0),
+    ] {
+        assert!(input.consume(&data[start..end]).is_empty());
+        input.settle(ctrl, ctrl.next_ms()).unwrap();
+        assert_eq!(input.preview_limit(ctrl) - ctrl.preview_limit(), extension);
+        start = end;
+    }
+    assert_eq!(input.preview_ip(), 0);
+}
+
+#[test]
+fn settled_full_size_ip_only_cancels_its_own_debit() {
+    let mut shape = calibrate_for(Cadence::Responsive, 30, 0).unwrap();
+    let ctrl = &mut shape.controller;
+    let input = &mut shape.ingress;
+    let q = ctrl.cadence().bytes();
+    let frame = |n: usize| {
+        let mut bytes = vec![0; n];
+        bytes[..2].copy_from_slice(&((n - 2) as u16).to_be_bytes());
+        bytes
+    };
+    for _ in 0..3 {
+        ctrl.paced_slot(ctrl.next_ms(), 0).unwrap().unwrap();
+    }
+
+    // Hide the generic byte bound behind omitted key exchanges. An
+    // unknown full-sized record must still cost a complete debit.
+    input.handshake(&frame(600).repeat(100));
+    input.handshake(&frame(q));
+    let packet = frame(q);
+    for _ in 0..4 {
+        assert_eq!(input.consume(&packet), packet);
+        input.authenticated(ctrl, ctrl.next_ms(), q, false).unwrap();
+    }
+    let incoming = packet.repeat(3);
+    assert_eq!(input.preview(&incoming), incoming);
+    let base = ctrl.preview_limit();
+    for n in 1_usize..=3 {
+        input.authenticated(ctrl, ctrl.next_ms(), q, true).unwrap();
+        assert_eq!(input.preview_limit(ctrl), base + (n - 1) * q);
+    }
+    assert!(input.consume(&incoming).is_empty());
+    input.settle(ctrl, ctrl.next_ms()).unwrap();
+    assert_eq!(input.preview_limit(ctrl), ctrl.preview_limit());
 }
 
 #[test]
@@ -609,10 +770,10 @@ fn preview_never_reopens_a_window_early_or_decodes_a_record_twice() {
     for (cadence, delay, count, lookahead) in [
         (Cadence::Reference, 30, 3, 2),
         (Cadence::Reference, 180, 3, 0),
-        // With the initial two-slot surplus, twelve slots of preview
+        // With the initial one-slot surplus, thirteen slots of preview
         // fit before the guard for a record crossing the read head.
-        (Cadence::Responsive, 30, 22, 12),
-        (Cadence::Responsive, 334, 22, 12),
+        (Cadence::Responsive, 30, 22, 13),
+        (Cadence::Responsive, 334, 22, 13),
     ] {
         let q = cadence.bytes();
         let mut buf = vec![0; count * q];

@@ -126,20 +126,50 @@ from the stream, including the handshake. At most C of those A bytes
 can have left the receive queue. Cap the positive difference by the
 forwarded prefix, then subtract every unsettled IP byte, including any
 record that spans the read head. The positive remainder is a lower
-bound on buffered cover. Only that many bytes may extend the ordinary
-preview, still within 23 slots. Missing verdicts and control traffic
-can reduce the benefit. The calculation relies on the negotiated fixed
-record overhead. Peeking never creates an extra read or a write.
+bound on buffered cover.
+
+A second bound survives frequent key changes. Count only authenticated
+full-slot cover. Debit a whole slot as soon as the second length byte
+identifies any full-slot record at the read head. A split prefix costs
+one extra byte. A full-size IP record cancels its own debit only after
+retirement. Unreported control frames of other sizes cannot consume
+this bound. The two bounds may overlap, so use the larger one once.
+Only that many bytes may extend the ordinary preview, still within
+23 slots. Both bounds rely on the negotiated fixed record overhead.
+Peeking never creates an extra read or a write.
 
 The [ledger](core/src/controller.rs) can substitute equally sized one-way
 padding for a request while another remains outstanding. This keeps small
-mandatory replies from filling a busy download queue. After the opening
-two-slot surplus, each ordinary reduction requires authenticated bytes.
+mandatory replies from filling a busy download queue. After the one-slot
+opening surplus, each ordinary reduction requires authenticated bytes.
 An earlier slow reply cannot keep reducing cover after a burst ends.
-At 32 outstanding receipts the relay always pads. Device traffic can
-share these slots only while authenticated service is less than three
-intervals old. At 84 slots of service behind one request, new input
-waits even during a continuous download. Already started records finish.
+
+The responsive controller also stops requesting more cover once it
+already has 28 slots' worth outstanding. This leaves four slots above
+the receive window to absorb a partially read frame and interruptions
+during key changes. Excess requests suppressed at this mark incur no
+new deficit and grant no service credit. A short reply uses one whole
+receipt position. For a slot of Q bytes, n outstanding requests and P
+outstanding bytes, the next nonzero request must be at least
+`28Q - P - (31 - n)Q` bytes. That keeps 28Q reachable within the 32
+positions. Retiring a receipt frees a position and removes at most Q
+bytes, so retirement preserves this bound. A run of short messages
+cannot permanently drain the standing queue.
+
+After three receive windows (72 slots) of authenticated service behind
+the current oldest request, the relay may advance one slot to ease the
+queue before the input brake. It records the unpaid bytes as a deficit.
+Only a full substitution can draw on the advance. It never makes a
+fractional reply smaller. A fresh request, an unconsumed preview or
+waiting longer cannot renew that slot of credit. At 28Q the relay
+already suppresses further requests and takes no advance.
+
+At 32 outstanding receipts the relay always pads. Suppressed requests
+count toward the same input brake until a receipt settles. At this
+limit device traffic can share slots only while authenticated service
+is less than three intervals old. At 84 slots of service behind one
+request, new input waits even during a continuous download. Already
+started records finish.
 The reference policy keeps its original delay test, 24-receipt input
 threshold and 24-slot service brake.
 

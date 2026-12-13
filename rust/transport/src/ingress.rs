@@ -36,7 +36,14 @@ enum Frame {
 impl Frame {
     /// Return the last complete boundary relative to the start of this slice.
     fn advance(&mut self, data: &[u8]) -> usize {
+        self.scan(data).0
+    }
+
+    /// Also debit a full quantum at the *second length byte* of every
+    /// matching frame, even when its body is incomplete or goes unreported.
+    fn scan(&mut self, data: &[u8]) -> (usize, u64) {
         let (mut pos, mut complete) = (0, 0);
+        let mut charged = 0;
         while pos < data.len() {
             match *self {
                 Self::Start => {
@@ -44,7 +51,11 @@ impl Frame {
                     pos += 1;
                 }
                 Self::Length(high) => {
-                    *self = Self::Body(usize::from(u16::from_be_bytes([high, data[pos]])));
+                    let size = usize::from(u16::from_be_bytes([high, data[pos]]));
+                    if size + 2 == Cadence::Responsive.bytes() {
+                        charged += (size + 2) as u64;
+                    }
+                    *self = Self::Body(size);
                     pos += 1;
                 }
                 Self::Body(remaining) => {
@@ -59,7 +70,7 @@ impl Frame {
                 }
             }
         }
-        complete
+        (complete, charged)
     }
 }
 
@@ -79,6 +90,10 @@ pub struct Ingress {
     // entire handshake in reads, but no probes or control traffic in proofs.
     drained: u64,
     verified: u64,
+    // Independent lower bound. Apart from a possible first length byte,
+    // every consumed full-sized receipt must have paid a whole quantum.
+    charged_full: u64,
+    verified_full_cover: u64,
     // Only metadata. Never retain decrypted payloads here.
     waiting: VecDeque<Feedback>,
     // Only the scheduled path may lower upper bounds on receipt positions.
@@ -96,7 +111,8 @@ impl Ingress {
 
     pub fn handshake(&mut self, data: &[u8]) {
         self.drained = self.drained.saturating_add(data.len() as u64);
-        self.frame.advance(data);
+        let (_, charged) = self.frame.scan(data);
+        self.charged_full = self.charged_full.saturating_add(charged);
     }
 
     fn consumed(&mut self, data: &[u8]) {
@@ -230,7 +246,8 @@ impl Ingress {
         if self.forwarded == 0 {
             debug_assert!(self.waiting.is_empty());
             ctrl.observe(now, size, cover).map_err(io::Error::other)?;
-            self.verified = self.verified.saturating_add(size as u64);
+            self.count_verified(size, cover);
+            self.retire_ip(size, cover);
             return Ok(());
         }
         let pending = self.waiting.iter().map(|r| (r.bytes, r.cover));
@@ -256,8 +273,24 @@ impl Ingress {
         self.settle(ctrl, now)
     }
 
-    fn record(&mut self, size: usize, cover: bool) {
+    fn count_verified(&mut self, size: usize, cover: bool) {
         self.verified = self.verified.saturating_add(size as u64);
+        if cover && size == Cadence::Responsive.bytes() {
+            self.verified_full_cover = self.verified_full_cover.saturating_add(size as u64);
+        }
+    }
+
+    // At retirement this authenticated frame lies entirely behind the
+    // read head. Its header was charged and can no longer be a cover
+    // receipt. Never cancel a debit for a preview or an omitted frame.
+    fn retire_ip(&mut self, size: usize, cover: bool) {
+        if !cover && size == Cadence::Responsive.bytes() {
+            self.charged_full = self.charged_full.saturating_sub(size as u64);
+        }
+    }
+
+    fn record(&mut self, size: usize, cover: bool) {
+        self.count_verified(size, cover);
         // This record ends no later than the last byte sent to the codec.
         // FIFO order puts each previous end at or before the next start.
         // Internally consumed control frames can only delay settlement.
@@ -303,14 +336,27 @@ impl Ingress {
             .verified
             .saturating_sub(self.drained)
             .min(self.forwarded as u64);
-        (base + (proved as usize).saturating_sub(self.preview_ip())).min(cap)
+        let any_size = (proved as usize).saturating_sub(self.preview_ip());
+        // A rekey can add many unreported small control frames. Each
+        // counted cover record has the same authenticated wire length.
+        // Debit every matching header except known, retired IP frames,
+        // and one more byte for a length split across two reads. This
+        // proof can overlap the byte bound above, so never add the two.
+        let split = u64::from(matches!(self.frame, Frame::Length(_)));
+        let full = self
+            .verified_full_cover
+            .saturating_sub(self.charged_full)
+            .saturating_sub(split)
+            .min(self.forwarded as u64);
+        (base + any_size.max(full as usize)).min(cap)
     }
 
     pub fn settle(&mut self, ctrl: &mut Controller, now: u64) -> io::Result<()> {
         while let Some(item) = self.waiting.front().filter(|r| r.ahead == 0) {
-            ctrl.observe(now, item.bytes, item.cover)
-                .map_err(io::Error::other)?;
+            let (bytes, cover) = (item.bytes, item.cover);
+            ctrl.observe(now, bytes, cover).map_err(io::Error::other)?;
             self.waiting.pop_front();
+            self.retire_ip(bytes, cover);
         }
         Ok(())
     }
