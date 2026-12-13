@@ -213,11 +213,23 @@ UDP and simultaneous senders can still exceed capacity.
 
 The exit connection coalesces ACKs for up to 6 ms. A single missing
 full-sized segment can stall every application. The [recovery path](transport/src/recovery.rs)
-permits one early repeat of that exact ciphertext when the peer selectively
-acknowledges at least three full segments immediately beyond it. It requires
-an exact match to the outstanding send queue. Ambiguous feedback stays with
-the TCP stack. Neither a retransmission nor an ACK credits an application
-read. Loss, queue pressure, partial segments and timing can remain visible.
+keeps a run of at most 24 transmitted segments and requires an exact match
+to the TCP send queue. It maps up to four separate selective ACK ranges to
+bits relative to the cumulative ACK. At least three distinct full segments
+past a gap must be present. Each qualifying packet can trigger one early
+repeat of the original ciphertext, once per segment. To move further into
+the first gap before its head advances, every previous repeat in that gap
+must have strictly less evidence with the same nearest received segment.
+Partial gaps, ambiguous feedback and a retry by TCP at the head fall back
+to the stack. The [tests](transport/src/recovery_tests.rs) cover sequence
+wrap, reordered ranges, repeated reports and a busy peer.
+
+The responsive sender reserves space for at least 16 slots in its upper
+limit on outstanding data, including the write in preparation. This gives
+room for twelve missing segments and three later ones without changing the
+scheduled rate. It does not guarantee recovery of a particular burst.
+Neither a repeat nor an ACK credits an application read. Loss, queue
+pressure, partial segments and timing can remain visible.
 
 On the receive side, smoltcp 0.14 can discard a delayed data segment
 when a later segment already advanced the cumulative acknowledgment.

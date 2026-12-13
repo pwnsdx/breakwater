@@ -301,11 +301,12 @@ impl Link {
     }
 
     // One calibrated flight with headroom, including the reserved write.
-    // Keep at least eight segments so a single loss has room for SACK
-    // evidence. Only TCP ACKs free space, never application demand.
+    // Leave room for a run of twelve lost writes, three later segments
+    // of SACK evidence and one write in preparation. This only bounds
+    // unacknowledged data. It cannot speed up the scheduled clock.
     pub(super) fn ready_for_slot(&mut self, ctrl: &Controller) -> bool {
         debug_assert_eq!(ctrl.cadence(), self.cadence);
-        let ceiling = ctrl.reserve_slots().max(8);
+        let ceiling = ctrl.reserve_slots().max(16);
         self.cadence == Cadence::Reference
             || self.space() >= (SEND_SLOTS + 1 - ceiling) * self.cadence.bytes()
     }
